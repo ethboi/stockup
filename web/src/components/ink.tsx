@@ -61,7 +61,7 @@ function fold(candles: Candle[], max: number): Candle[] {
 }
 
 /**
- * Candlesticks drawn as ink strokes: red bodies for rises, black for falls.
+ * Candlesticks drawn as ink strokes: red bodies for rises, indigo for falls.
  * `progress` (0 to 1) inks them in from the left. `markAt` draws a flagged
  * line at the moment a call was posted.
  */
@@ -152,7 +152,7 @@ export function Candles({
               y={b.top}
               width={b.width}
               height={b.height}
-              fill={b.up ? "var(--shu)" : "var(--ink)"}
+              fill={b.up ? "var(--shu)" : "var(--ai)"}
               stroke="var(--ink)"
               strokeWidth="1.4"
               vectorEffect="non-scaling-stroke"

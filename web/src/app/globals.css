@@ -1,15 +1,28 @@
 /*
-  Stock Up: manga ink.
+  Stock Up: a colour manga page.
 
-  White paper, black ink, one red. Shading is screentone dots, never grey
-  fills or gradients. The red is the seal's vermilion and also means "up",
-  as on Japanese market boards.
+  Black ink lines on white paper, filled with flat colour the way a manga
+  magazine cover is. Shading is screentone dots, never grey fills or soft
+  gradients.
+
+  Two colours carry meaning and are used for nothing else: vermilion is "up"
+  (and the seal, and buying), indigo is "down", as on Japanese market boards.
+  Every stock also has one colour of its own, set as --hue wherever that
+  stock is drawn.
 */
 
 :root {
   --ink: #000;
   --paper: #fff;
-  --shu: #e5341f; /* vermilion seal ink */
+  --shu: #e5341f; /* 朱 vermilion: up, the seal, buying */
+  --ai: #2438a6; /* 藍 indigo: down */
+
+  /* The stock colours. */
+  --yamabuki: #ffc21a; /* 山吹 kerria yellow */
+  --sora: #56c4f0; /* 空 sky */
+  --wakatake: #45cf9c; /* 若竹 young bamboo */
+  --fuji: #b6a1f4; /* 藤 wisteria */
+  --momo: #ff9cc0; /* 桃 peach blossom */
 
   --line: 3px; /* panel frames and every other drawn line */
   --gutter: 7px; /* white space between panels */
@@ -68,19 +81,17 @@ a {
   height: 100dvh;
   display: grid;
   place-items: center;
-  background: var(--tone-light), var(--ink);
-  background-color: var(--ink);
+  background: var(--yamabuki);
   overflow: hidden;
 }
 
-/* The dots are black, so on the black stage they are drawn in white. */
+/* Heavy tone coming in from two corners. */
 .stage::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at center, #fff 0 0.8px, transparent 1px) 0 0 / 7px 7px;
-  opacity: 0.28;
-  mask-image: linear-gradient(115deg, #000 0%, transparent 38%, transparent 62%, #000 100%);
+  background: radial-gradient(circle at center, var(--ink) 0 2.1px, transparent 2.4px) 0 0 / 10px 10px;
+  mask-image: linear-gradient(115deg, #000 0%, transparent 30%, transparent 70%, #000 100%);
 }
 
 .stage-rail {
@@ -99,7 +110,7 @@ a {
     font-size: min(11vh, 6.4vw);
     line-height: 1;
     letter-spacing: 0.04em;
-    color: var(--paper);
+    color: var(--ink);
     white-space: nowrap;
     user-select: none;
   }
@@ -110,7 +121,11 @@ a {
     left: calc(50% + 215px + 4vw);
     transform: translateY(-50%);
     width: min(24vw, 300px);
-    color: var(--paper);
+    border: var(--line) solid var(--ink);
+    background: var(--paper);
+    box-shadow: 8px 8px 0 var(--ink);
+    padding: 18px 20px 20px;
+    color: var(--ink);
   }
 
   .stage-note h1 {
@@ -124,8 +139,8 @@ a {
   .stage-note p {
     margin: 0;
     font-size: 15px;
+    font-weight: 500;
     line-height: 1.6;
-    opacity: 0.86;
   }
 }
 
@@ -148,8 +163,8 @@ a {
 @media (min-width: 500px) {
   .app {
     height: min(100dvh, 900px);
-    outline: var(--line) solid var(--paper);
-    outline-offset: 5px;
+    outline: var(--line) solid var(--ink);
+    box-shadow: 14px 14px 0 var(--ink);
   }
 }
 
@@ -175,6 +190,7 @@ a {
   font-size: 17px;
   line-height: 1;
   letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
 .logo-mark {
@@ -182,7 +198,7 @@ a {
   place-items: center;
   width: 30px;
   height: 30px;
-  background: var(--ink);
+  background: var(--shu);
   color: var(--paper);
   font-size: 20px;
   padding-bottom: 1px;
@@ -207,6 +223,7 @@ a {
   font-size: 12px;
   font-weight: 700;
   line-height: 1.4;
+  white-space: nowrap;
 }
 
 .lang button[aria-pressed="true"] {
@@ -253,7 +270,8 @@ a {
 }
 
 .tabs a[aria-current="page"] {
-  border-top-color: var(--shu);
+  border-top-color: var(--yamabuki);
+  color: var(--yamabuki);
 }
 
 .main {
@@ -297,6 +315,7 @@ a {
   font-family: var(--font-display);
   font-size: 64px;
   line-height: 1;
+  color: var(--shu);
 }
 
 /* ------------------------------------------------------------------ */
@@ -312,8 +331,14 @@ a {
   grid-template-rows: 29fr 36fr 35fr auto;
   gap: var(--gutter);
   background: var(--paper);
-  --slant-a: 7cqw; /* the cut between panels one and two */
-  --slant-b: 4.5cqw; /* and between two and three, leaning the other way */
+  --hue: var(--yamabuki); /* this stock's colour */
+  /* The unit everything on the page is drawn in: a hundredth of the page's
+     width, or less when the page is short, so a squat screen gets the same
+     drawing smaller instead of a crowded one. The 99px is the part of the
+     height the panels never get: the padding, the gutters and the buy bar. */
+  --u: min(1cqw, calc((100cqh - 99px) * 0.00584));
+  --slant-a: calc(7 * var(--u)); /* the cut between panels one and two */
+  --slant-b: calc(4.5 * var(--u)); /* and between two and three, leaning the other way */
 }
 
 /* Four marks along the top show where the clip is. */
@@ -382,6 +407,20 @@ a {
   margin-top: calc(-1 * var(--slant-b));
 }
 
+/* Each panel takes the stock's colour at a different strength: flat in the
+   first, as tone in the second, as a wash in the third. */
+.koma-a .koma-in {
+  background: var(--hue);
+}
+
+.koma-b .koma-in {
+  background: color-mix(in srgb, var(--hue) 14%, var(--paper));
+}
+
+.koma-c .koma-in {
+  background: color-mix(in srgb, var(--hue) 42%, var(--paper));
+}
+
 /* Panel one: the stock, with speed lines and a sound effect */
 
 .speed {
@@ -393,29 +432,29 @@ a {
 
 .rail {
   position: absolute;
-  top: 2.4cqw;
-  left: 2.2cqw;
+  top: calc(2.4 * var(--u));
+  left: calc(2.2 * var(--u));
   writing-mode: vertical-rl;
   font-family: var(--font-display);
-  font-size: 3.5cqw;
+  font-size: calc(3.5 * var(--u));
   line-height: 1;
   letter-spacing: 0.08em;
   background: var(--ink);
   color: var(--paper);
-  padding: 1.6cqw 0.7cqw;
+  padding: calc(1.6 * var(--u)) calc(0.7 * var(--u));
 }
 
 .who {
   position: absolute;
-  left: 11cqw;
-  top: 3cqw;
-  right: 3cqw;
+  left: calc(11 * var(--u));
+  top: calc(3 * var(--u));
+  right: calc(3 * var(--u));
 }
 
 .kicker {
   display: flex;
   align-items: center;
-  gap: 1.6cqw;
+  gap: calc(1.6 * var(--u));
   margin: 0;
 }
 
@@ -424,16 +463,16 @@ a {
   border: 2px solid var(--ink);
   background: var(--ink);
   color: var(--paper);
-  padding: 0 1.6cqw;
-  font-size: 3.3cqw;
+  padding: 0 calc(1.6 * var(--u));
+  font-size: max(10px, calc(3.3 * var(--u)));
   font-weight: 900;
   line-height: 1.5;
 }
 
 .co {
   background: var(--paper);
-  padding: 0 1.2cqw;
-  font-size: 3.9cqw;
+  padding: 0 calc(1.2 * var(--u));
+  font-size: max(11px, calc(3.9 * var(--u)));
   font-weight: 900;
   line-height: 1.4;
   white-space: nowrap;
@@ -442,33 +481,36 @@ a {
 }
 
 .ticker {
-  margin: 0.4cqw 0 0;
+  margin: calc(0.4 * var(--u)) 0 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 19cqw;
+  font-size: calc(19 * var(--u));
   line-height: 1;
   letter-spacing: -0.02em;
   /* White edge so the letters stay clear of the speed lines. */
   paint-order: stroke fill;
-  -webkit-text-stroke: 2.2cqw var(--paper);
+  -webkit-text-stroke: calc(2.2 * var(--u)) var(--paper);
 }
 
 .ticker[data-long="true"] {
-  font-size: 15.5cqw;
+  font-size: calc(15.5 * var(--u));
 }
 
 .move {
   position: absolute;
-  left: 11cqw;
-  bottom: calc(var(--slant-a) - 5cqw);
+  left: calc(11 * var(--u));
+  bottom: calc(var(--slant-a) + calc(1.4 * var(--u)));
+  margin: 0;
   display: flex;
   align-items: baseline;
-  gap: 1.6cqw;
-  background: var(--ink);
+  gap: calc(1.6 * var(--u));
+  border: calc(0.6 * var(--u)) solid var(--ink);
+  background: var(--ai);
   color: var(--paper);
-  padding: 0.6cqw 2.4cqw 1cqw;
+  box-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+  padding: calc(0.2 * var(--u)) calc(2.4 * var(--u)) calc(0.6 * var(--u));
   font-family: var(--font-display);
-  font-size: 6.4cqw;
+  font-size: calc(6.4 * var(--u));
   line-height: 1.15;
   transform: rotate(-3deg);
   transform-origin: left bottom;
@@ -480,7 +522,7 @@ a {
 
 .move small {
   font-family: var(--font-body);
-  font-size: 3.1cqw;
+  font-size: max(9.5px, calc(3.1 * var(--u)));
   font-weight: 700;
 }
 
@@ -489,15 +531,15 @@ a {
 .sfx {
   position: absolute;
   z-index: 2;
-  right: 3cqw;
-  top: calc(16px + (100cqh - 99px) * 0.29 - 13cqw);
+  right: calc(3 * var(--u));
+  top: calc(16px + (100cqh - 99px) * 0.29 - calc(13 * var(--u)));
   font-family: var(--font-display);
-  font-size: 11.5cqw;
+  font-size: calc(11.5 * var(--u));
   line-height: 1;
   white-space: nowrap;
   color: var(--paper);
   paint-order: stroke fill;
-  -webkit-text-stroke: 1.5cqw var(--ink);
+  -webkit-text-stroke: calc(1.5 * var(--u)) var(--ink);
   transform: rotate(-11deg) scale(2.2);
   opacity: 0;
   transition:
@@ -518,19 +560,19 @@ a {
 
 .chart-tone {
   position: absolute;
-  inset: 45% 0 0;
-  background: var(--tone-light);
-  mask-image: linear-gradient(to top, #000, transparent);
+  inset: 30% 0 0;
+  background: radial-gradient(circle at center, var(--hue) 0 2px, transparent 2.3px) 0 0 / 6px 6px;
+  mask-image: linear-gradient(to top, #000 10%, transparent);
 }
 
 .candles {
   position: absolute;
-  left: 3cqw;
-  right: 3cqw;
-  top: calc(var(--slant-a) + 2cqw);
-  bottom: calc(var(--slant-b) + 13cqw);
-  width: calc(100% - 6cqw);
-  height: calc(100% - var(--slant-a) - var(--slant-b) - 15cqw);
+  left: calc(3 * var(--u));
+  right: calc(3 * var(--u));
+  top: calc(var(--slant-a) + calc(2 * var(--u)));
+  bottom: calc(var(--slant-b) + calc(13 * var(--u)));
+  width: calc(100% - calc(6 * var(--u)));
+  height: calc(100% - var(--slant-a) - var(--slant-b) - calc(15 * var(--u)));
   overflow: visible;
 }
 
@@ -538,28 +580,28 @@ a {
   position: absolute;
   inset: 40% 0 auto;
   text-align: center;
-  font-size: 3.4cqw;
+  font-size: max(10px, calc(3.4 * var(--u)));
   font-weight: 700;
 }
 
 .prices {
   position: absolute;
-  left: 3.4cqw;
-  right: 3.4cqw;
-  bottom: calc(var(--slant-b) + 1.4cqw);
+  left: calc(3.4 * var(--u));
+  right: calc(3.4 * var(--u));
+  bottom: calc(var(--slant-b) + calc(1.4 * var(--u)));
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 3cqw;
+  gap: calc(3 * var(--u));
 }
 
 .px {
   background: var(--paper);
-  padding: 0 1cqw;
+  padding: 0 calc(1 * var(--u));
 }
 
 .px dt {
-  font-size: 3.1cqw;
+  font-size: max(10px, calc(3.1 * var(--u)));
   font-weight: 700;
   line-height: 1.3;
 }
@@ -567,13 +609,13 @@ a {
 .px dd {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 8.4cqw;
+  font-size: calc(8.4 * var(--u));
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
 
 .px-then dd {
-  font-size: 4.8cqw;
+  font-size: calc(4.8 * var(--u));
   white-space: nowrap;
 }
 
@@ -583,10 +625,14 @@ a {
 
 .px-since {
   display: inline-block;
-  margin-left: 1.4cqw;
+  margin-left: calc(1.4 * var(--u));
   font-family: var(--font-body);
-  font-size: 3.4cqw;
+  font-size: max(10px, calc(3.4 * var(--u)));
   font-weight: 900;
+}
+
+.px-since {
+  color: var(--ai);
 }
 
 .px-since[data-up="true"] {
@@ -597,12 +643,12 @@ a {
 
 .says {
   position: absolute;
-  inset: calc(var(--slant-b) + 2cqw) 3cqw 3cqw;
+  inset: calc(var(--slant-b) + calc(2 * var(--u))) calc(3 * var(--u)) calc(3 * var(--u));
   display: grid;
   grid-template-columns: 1fr auto;
   grid-template-rows: 1fr auto;
-  column-gap: 2cqw;
-  row-gap: 1.6cqw;
+  column-gap: calc(2 * var(--u));
+  row-gap: calc(1.6 * var(--u));
 }
 
 .bubble {
@@ -610,13 +656,13 @@ a {
   position: relative;
   align-self: center;
   min-height: 0;
-  margin: 0 0 2.6cqw;
+  margin: 0 0 calc(2.6 * var(--u));
   border: var(--line) solid var(--ink);
-  border-radius: 9cqw 11cqw 10cqw 9cqw / 8cqw 9cqw 11cqw 10cqw;
+  border-radius: calc(9 * var(--u)) calc(11 * var(--u)) calc(10 * var(--u)) calc(9 * var(--u)) / calc(8 * var(--u)) calc(9 * var(--u)) calc(11 * var(--u)) calc(10 * var(--u));
   background: var(--paper);
-  padding: 3.6cqw 5cqw;
+  padding: calc(3.6 * var(--u)) calc(5 * var(--u));
   font-family: var(--font-hand), var(--font-body);
-  font-size: 5.5cqw;
+  font-size: max(14px, calc(5.5 * var(--u)));
   line-height: 1.4;
   text-align: center;
   text-wrap: balance;
@@ -624,12 +670,12 @@ a {
 }
 
 .bubble[data-size="m"] {
-  font-size: 4.7cqw;
+  font-size: max(13px, calc(4.7 * var(--u)));
 }
 
 .bubble[data-size="s"] {
-  font-size: 4.1cqw;
-  padding: 3cqw 4.4cqw;
+  font-size: max(12px, calc(4.1 * var(--u)));
+  padding: calc(3 * var(--u)) calc(4.4 * var(--u));
 }
 
 /* The tail points down at whoever is speaking. */
@@ -637,9 +683,9 @@ a {
   content: "";
   position: absolute;
   left: 13%;
-  bottom: calc(-2.5cqw - var(--line));
-  width: 5cqw;
-  height: 5cqw;
+  bottom: calc(calc(-2.5 * var(--u)) - var(--line));
+  width: calc(5 * var(--u));
+  height: calc(5 * var(--u));
   background: var(--paper);
   border-right: var(--line) solid var(--ink);
   border-bottom: var(--line) solid var(--ink);
@@ -649,15 +695,15 @@ a {
 .by {
   display: flex;
   align-items: center;
-  gap: 2.4cqw;
+  gap: calc(2.4 * var(--u));
   min-width: 0;
   text-decoration: none;
 }
 
 .seal {
   flex: none;
-  width: 15.5cqw;
-  height: 15.5cqw;
+  width: calc(15.5 * var(--u));
+  height: calc(15.5 * var(--u));
   transform: rotate(-9deg) scale(1.9);
   opacity: 0;
   transition:
@@ -676,7 +722,7 @@ a {
 
 .by-name {
   display: block;
-  font-size: 4.2cqw;
+  font-size: max(12px, calc(4.2 * var(--u)));
   font-weight: 900;
   line-height: 1.2;
   overflow: hidden;
@@ -686,7 +732,7 @@ a {
 
 .by-proof {
   display: block;
-  font-size: 3.2cqw;
+  font-size: max(10px, calc(3.2 * var(--u)));
   font-weight: 700;
   line-height: 1.3;
   white-space: nowrap;
@@ -695,19 +741,21 @@ a {
 }
 
 .by-proof strong {
+  background: var(--paper);
   color: var(--shu);
+  padding: 0 calc(1 * var(--u));
   font-weight: 900;
 }
 
 .sold-stamp {
   position: absolute;
-  right: 3cqw;
-  bottom: 1cqw;
-  border: 1cqw solid var(--shu);
+  right: calc(3 * var(--u));
+  bottom: calc(1 * var(--u));
+  border: calc(1 * var(--u)) solid var(--shu);
   color: var(--shu);
-  padding: 0.4cqw 3cqw 1cqw;
+  padding: calc(0.4 * var(--u)) calc(3 * var(--u)) calc(1 * var(--u));
   font-family: var(--font-display);
-  font-size: 9cqw;
+  font-size: calc(9 * var(--u));
   line-height: 1.1;
   transform: rotate(-14deg);
   background: color-mix(in srgb, var(--paper) 82%, transparent);
@@ -717,7 +765,7 @@ a {
 .sold-stamp small {
   display: block;
   font-family: var(--font-body);
-  font-size: 3.1cqw;
+  font-size: max(9.5px, calc(3.1 * var(--u)));
   font-weight: 900;
 }
 
@@ -728,9 +776,9 @@ a {
   margin: 0;
   border: var(--line) solid var(--ink);
   background: var(--paper);
-  box-shadow: 1.6cqw 1.6cqw 0 var(--ink);
-  padding: 3.4cqw 4cqw;
-  font-size: 4.5cqw;
+  box-shadow: calc(1.6 * var(--u)) calc(1.6 * var(--u)) 0 var(--ink);
+  padding: calc(3.4 * var(--u)) calc(4 * var(--u));
+  font-size: max(12.5px, calc(4.5 * var(--u)));
   font-weight: 700;
   line-height: 1.5;
 }
@@ -738,7 +786,7 @@ a {
 .desk {
   grid-column: 1 / -1;
   margin: 0;
-  font-size: 3.2cqw;
+  font-size: max(10px, calc(3.2 * var(--u)));
   font-weight: 900;
 }
 
@@ -755,19 +803,19 @@ a {
 .buy {
   flex: 1;
   border: var(--line) solid var(--ink);
-  background: var(--ink);
+  background: var(--shu);
   color: var(--paper);
   padding: 9px 12px 11px;
   font-family: var(--font-display);
   font-size: 18px;
   line-height: 1.2;
-  box-shadow: 4px 4px 0 var(--shu);
+  box-shadow: 4px 4px 0 var(--ink);
   transition: transform 80ms linear, box-shadow 80ms linear;
 }
 
 .buy:active:not(:disabled) {
   transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 var(--shu);
+  box-shadow: 1px 1px 0 var(--ink);
 }
 
 .buy:disabled {
@@ -871,8 +919,8 @@ a {
 }
 
 .amounts button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--hue, var(--yamabuki));
+  box-shadow: 3px 3px 0 var(--ink);
 }
 
 .lines {
@@ -906,12 +954,12 @@ a {
   line-height: 1.2;
 }
 
-/* Hold to buy: the button fills with red while it is held. */
+/* Hold to buy: the red button floods with ink while it is held. */
 .hold {
   position: relative;
   width: 100%;
   border: var(--line) solid var(--ink);
-  background: var(--ink);
+  background: var(--shu);
   color: var(--paper);
   padding: 13px 12px 15px;
   font-family: var(--font-display);
@@ -927,7 +975,7 @@ a {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--shu);
+  background: var(--ink);
   transform: scaleX(0);
   transform-origin: left;
 }
@@ -965,21 +1013,23 @@ a {
 }
 
 .btn-ink {
-  background: var(--ink);
+  background: var(--shu);
   color: var(--paper);
+  box-shadow: 4px 4px 0 var(--ink);
+  margin-bottom: 4px;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 18px;
 }
 
-/* Anything switched off is shaded with tone, its words kept clear by a
-   paper edge around each letter. */
+/* Anything switched off is drawn as an outline only: dashed, on bare paper,
+   like the closed link on a clip. */
 .btn:disabled,
 .chip:disabled {
-  background: var(--tone-light), var(--paper);
+  border-style: dashed;
+  background: var(--paper);
   color: var(--ink);
-  -webkit-text-stroke: 5px var(--paper);
-  paint-order: stroke fill;
+  box-shadow: none;
   cursor: not-allowed;
 }
 
@@ -1011,7 +1061,7 @@ a {
   margin: 2px 0 14px;
   border: var(--line) solid var(--ink);
   padding: 14px 14px 16px;
-  background: var(--paper);
+  background: color-mix(in srgb, var(--hue, var(--yamabuki)) 42%, var(--paper));
   box-shadow: 5px 5px 0 var(--ink);
 }
 
@@ -1099,8 +1149,8 @@ a {
 }
 
 .chip[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--hue, var(--yamabuki));
+  box-shadow: 3px 3px 0 var(--ink);
 }
 
 
@@ -1168,6 +1218,18 @@ a {
   line-height: 1.1;
 }
 
+/* The stock's colour, as a block before its name. */
+.row-ticker::before {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 19px;
+  margin-right: 8px;
+  border: 2px solid var(--ink);
+  background: var(--hue, var(--yamabuki));
+  vertical-align: -2px;
+}
+
 .row-sub {
   grid-column: 1;
   font-size: 13px;
@@ -1193,6 +1255,10 @@ a {
 
 .up {
   color: var(--shu);
+}
+
+.down {
+  color: var(--ai);
 }
 
 .pill {

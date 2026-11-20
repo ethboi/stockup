@@ -11,6 +11,7 @@ import { byteLength, usd } from "@/lib/format";
 import { useHoldings } from "@/lib/holdings";
 import { useFeed, useMounted } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
+import { hueStyle } from "@/lib/stocks";
 import { postCall, TradeError } from "@/lib/trade";
 import type { Band, CallView } from "@/lib/types";
 
@@ -160,6 +161,7 @@ export function NewCall() {
                   key={h.stock.ticker}
                   type="button"
                   className="chip"
+                  style={hueStyle(h.stock.ticker)}
                   aria-pressed={h.stock.ticker === ticker}
                   disabled={!canPost(h)}
                   onClick={() => setTicker(h.stock.ticker)}

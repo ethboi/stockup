@@ -1,3 +1,4 @@
+import type React from "react";
 import registry from "./stocks.json";
 
 export type Stock = {
@@ -20,3 +21,16 @@ export function stockByTicker(ticker: string): Stock | undefined {
 
 /** A stock is only sold while its main USDC pool on Base holds this much. */
 export const MIN_POOL_USD = 200_000;
+
+const HUES = ["var(--yamabuki)", "var(--sora)", "var(--momo)", "var(--wakatake)", "var(--fuji)"];
+
+/** Each stock has one colour of its own, the same wherever it is drawn. */
+export function hueOf(ticker: string): string {
+  const index = STOCKS.findIndex((s) => s.ticker === ticker.toUpperCase());
+  return HUES[(index < 0 ? ticker.length : index) % HUES.length];
+}
+
+/** The same, as a style that sets `--hue` on an element. */
+export function hueStyle(ticker: string): React.CSSProperties {
+  return { "--hue": hueOf(ticker) } as React.CSSProperties;
+}

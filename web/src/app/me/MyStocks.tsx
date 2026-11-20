@@ -10,6 +10,7 @@ import { shares, usd } from "@/lib/format";
 import { useHoldings, type Holding } from "@/lib/holdings";
 import { useFeed, useMounted } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
+import { hueStyle } from "@/lib/stocks";
 import { sellStock, TradeError } from "@/lib/trade";
 
 /** The listed stocks in the connected wallet, each with a way to sell. */
@@ -81,7 +82,7 @@ export function MyStocks() {
           ) : (
             <ul className="rows">
               {held.map((h) => (
-                <li className="row" key={h.stock.ticker}>
+                <li className="row" key={h.stock.ticker} style={hueStyle(h.stock.ticker)}>
                   <span className="row-ticker">{h.stock.ticker}</span>
                   <span className="row-sub">
                     {t("sharesOf", { n: shares(h.shares), ticker: lang === "ja" ? h.stock.ja : h.stock.name })}

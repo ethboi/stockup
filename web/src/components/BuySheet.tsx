@@ -9,6 +9,7 @@ import { STOCK_DECIMALS, USDC_DECIMALS } from "@/lib/chain";
 import { shares, usd } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
 import { nameOf, sealOf } from "@/lib/names";
+import { hueStyle } from "@/lib/stocks";
 import { buyStock, TradeError, type BuyResult } from "@/lib/trade";
 import type { CallView, StockView } from "@/lib/types";
 import { Seal } from "./ink";
@@ -103,7 +104,7 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
     const feePaid = Number(formatUnits(phase.result.fee, USDC_DECIMALS));
     return (
       <div className="scrim" onClick={onClose}>
-        <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <div className="sheet" role="dialog" aria-modal="true" style={hueStyle(stock.ticker)} onClick={(e) => e.stopPropagation()}>
           <div className="receipt">
             {call && <Seal text={sealOf(call.creator)} />}
             <p className="receipt-sfx" aria-hidden="true">
@@ -132,7 +133,7 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
 
   return (
     <div className="scrim" onClick={close}>
-      <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+      <div className="sheet" role="dialog" aria-modal="true" style={hueStyle(stock.ticker)} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <h2 className="sheet-title">{t("buyOf", { usd: `$${amount}`, ticker: stock.ticker })}</h2>
           <button type="button" className="x" onClick={close} disabled={working} aria-label={t("done")}>

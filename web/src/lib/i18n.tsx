@@ -98,6 +98,7 @@ const en = {
 
   creatorTitle: "Calls by {name}",
   creatorBuyers: "{n} wallets bought through them",
+  creatorBuyersOne: "1 wallet bought through them",
   holding: "Holding",
   noCalls: "No calls yet.",
   sinceCall: "since the call",
@@ -119,7 +120,7 @@ const ja: Record<Key, string> = {
   feed: "フィード",
   post: "コールを投稿",
   mine: "保有株",
-  connect: "ウォレットを接続",
+  connect: "接続",
   disconnect: "接続を解除",
   chooseWallet: "ウォレットを選ぶ",
 
@@ -201,6 +202,7 @@ const ja: Record<Key, string> = {
 
   creatorTitle: "{name}のコール",
   creatorBuyers: "{n}のウォレットがこの人経由で購入",
+  creatorBuyersOne: "1つのウォレットがこの人経由で購入",
   holding: "保有中",
   noCalls: "コールはまだありません。",
   sinceCall: "コール以降",

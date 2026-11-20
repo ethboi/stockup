@@ -113,9 +113,10 @@ The contract never holds stock, and holds USDC only for the length of one buy.
 
 ## The look
 
-Black ink on white paper with one red, in the manner of a manga page: panel
-frames, screentone dots, speed lines, a sound effect, and a red seal (hanko)
-as the creator's proof of holding. Red means up, as on Japanese market boards.
+A colour manga page: black ink panel frames filled with flat colour,
+screentone dots, speed lines, a sound effect, and a red seal (hanko) as the
+creator's proof of holding. Every stock has one colour of its own. Red means
+up and indigo means down, as on Japanese market boards.
 
 ## Environment
 

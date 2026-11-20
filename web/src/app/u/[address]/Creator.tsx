@@ -7,6 +7,7 @@ import { day, pct } from "@/lib/format";
 import { useFeed } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
 import { nameOf, sealOf } from "@/lib/names";
+import { hueStyle } from "@/lib/stocks";
 
 /** Every call a creator has made, newest first, with whether they still hold. */
 export function Creator() {
@@ -26,7 +27,7 @@ export function Creator() {
         <div>
           <h1 className="h1">{t("creatorTitle", { name })}</h1>
           <p className="lede" style={{ margin: 0 }}>
-            {t("creatorBuyers", { n: buyers })}
+            {buyers === 1 ? t("creatorBuyersOne") : t("creatorBuyers", { n: buyers })}
           </p>
         </div>
       </div>
@@ -40,7 +41,7 @@ export function Creator() {
           {calls.map((c) => {
             const stock = stocks.get(c.ticker);
             return (
-              <li key={c.id}>
+              <li key={c.id} style={hueStyle(c.ticker)}>
                 <Link className="row" href={`/c/${c.id}`}>
                   <span className="row-ticker">
                     {c.ticker}{" "}
@@ -48,7 +49,7 @@ export function Creator() {
                   </span>
                   <span className="row-sub">{c.line}</span>
                   <span className="row-side">
-                    <strong className={stock && stock.change >= 0 ? "up" : undefined}>
+                    <strong className={stock && stock.change >= 0 ? "up" : "down"}>
                       {stock ? pct(stock.change, 1) : ""}
                     </strong>
                     {t("calledOn", { date: day(c.postedAt, lang) })}

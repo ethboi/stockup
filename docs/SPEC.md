@@ -98,13 +98,17 @@ event Bought(uint256 indexed callId, address indexed buyer, address indexed crea
 
 Japan is the style, not the concept.
 
-- Black and white with one red. Shading is screentone dots.
+- Black ink lines filled with flat colour, like a manga magazine cover.
+  Shading is screentone dots.
+- Every stock has one colour of its own: kerria yellow, sky, peach blossom,
+  young bamboo or wisteria.
 - The character 株 (stock) as the logo mark.
 - ストックアップ (Stock Up) running down the edge of each clip.
 - A round red seal as the "holds it" stamp, and 売 (sold) stamped on a closed call.
 - Speed lines and one katakana sound effect per clip.
 - Candlesticks drawn as ink strokes.
-- Red for up, as on Japanese market boards, always with an arrow and a sign.
+- Red for up and indigo for down, as on Japanese market boards, always with
+  an arrow and a sign.
 
 ## Not tested yet
 

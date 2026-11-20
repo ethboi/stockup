@@ -5,6 +5,7 @@ import { byteLength, day, pct, usd, usdCompact } from "@/lib/format";
 import { CLIP_SECONDS, priceAt, useCandles, useClipClock } from "@/lib/hooks";
 import { useLang, type Translate } from "@/lib/i18n";
 import { nameOf, sealOf } from "@/lib/names";
+import { hueStyle } from "@/lib/stocks";
 import type { CallView, StockView } from "@/lib/types";
 import { Candles, Seal, SpeedLines, soundFor } from "./ink";
 
@@ -66,8 +67,8 @@ export type ClipProps = {
 };
 
 /**
- * One clip: a manga page of three panels that inks itself in over fifteen
- * seconds. The stock, then its chart, then the creator's words and seal.
+ * One clip: a manga page of three panels, in the stock's own colour, that
+ * inks itself in over fifteen seconds. The stock, then its chart, then the creator's words and seal.
  */
 export function Clip({ stock, call, active, canBuy, onBuy, still, lineOverride }: ClipProps) {
   const { lang, t } = useLang();
@@ -100,7 +101,7 @@ export function Clip({ stock, call, active, canBuy, onBuy, still, lineOverride }
         : t("boughtCount", { n: call.buyers });
 
   return (
-    <article className="page" data-still={!!still} aria-label={`${stock.ticker} ${pct(stock.change)}`}>
+    <article className="page" style={hueStyle(stock.ticker)} data-still={!!still} aria-label={`${stock.ticker} ${pct(stock.change)}`}>
       <div className="beats" aria-hidden="true">
         {BEATS.map(([from, to], i) => (
           <i key={i}>
