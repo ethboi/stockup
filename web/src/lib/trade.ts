@@ -1,0 +1,171 @@
+"use client";
+
+import { Attribution } from "ox/erc8021";
+import { erc20Abi, parseEventLogs, type Address, type Hex } from "viem";
+import type { Config } from "wagmi";
+import { readContract, waitForTransactionReceipt, writeContract } from "wagmi/actions";
+import { stockUpAbi } from "@/chain/abi";
+import { STOCKUP, USDC, tokenOf } from "./chain";
+import type { BuyQuote, SellQuote } from "./types";
+
+/**
+ * Every transaction the site sends carries Stock Up's Builder Code, so Base
+ * counts it towards the app. The code comes from base.dev once registered.
+ */
+const builderCode = process.env.NEXT_PUBLIC_BUILDER_CODE;
+const dataSuffix: Hex | undefined = builderCode ? Attribution.toDataSuffix({ codes: [builderCode] }) : undefined;
+
+export class TradeError extends Error {
+  constructor(
+    public kind: "funds" | "rejected" | "closed" | "blocked" | "failed",
+    message: string,
+    public detail?: { have: bigint; need: bigint },
+  ) {
+    super(message);
+  }
+}
+
+async function quote<T>(params: Record<string, string>): Promise<T> {
+  const res = await fetch(`/api/quote?${new URLSearchParams(params)}`);
+  const body = await res.json().catch(() => ({}));
+  if (res.status === 451) throw new TradeError("blocked", body.error);
+  if (res.status === 409) throw new TradeError("closed", body.error);
+  if (!res.ok) throw new TradeError("failed", body.error ?? "Could not price this trade.");
+  return body as T;
+}
+
+function asTradeError(err: unknown): TradeError {
+  if (err instanceof TradeError) return err;
+  const text = err instanceof Error ? `${err.name} ${err.message}` : String(err);
+  if (/reject|denied|cancel/i.test(text)) return new TradeError("rejected", text);
+  if (/BelowFloor|CallIsClosed/.test(text)) return new TradeError("closed", text);
+  return new TradeError("failed", text);
+}
+
+export type BuyResult = { hash: Hex; stockOut: bigint; fee: bigint; usdcIn: bigint };
+
+/**
+ * Buys a stock with USDC, either through a creator's call or directly.
+ * `onStep` reports "approve" when the wallet is asked to allow the spend,
+ * and "buy" when the buy itself is sent.
+ */
+export async function buyStock(
+  config: Config,
+  args: { buyer: Address; usd: number; callId?: number; ticker: string; onStep: (step: "approve" | "buy") => void },
+): Promise<BuyResult> {
+  try {
+    const params: Record<string, string> = { side: "buy", usd: String(args.usd), buyer: args.buyer };
+    if (args.callId) params.call = String(args.callId);
+    else params.ticker = args.ticker;
+    const q = await quote<BuyQuote>(params);
+    const usdcIn = BigInt(q.usdcIn);
+
+    const [balance, allowance] = await Promise.all([
+      readContract(config, { address: USDC, abi: erc20Abi, functionName: "balanceOf", args: [args.buyer] }),
+      readContract(config, { address: USDC, abi: erc20Abi, functionName: "allowance", args: [args.buyer, STOCKUP] }),
+    ]);
+    if (balance < usdcIn) throw new TradeError("funds", "Not enough USDC", { have: balance, need: usdcIn });
+
+    if (allowance < usdcIn) {
+      args.onStep("approve");
+      const approval = await writeContract(config, {
+        address: USDC,
+        abi: erc20Abi,
+        functionName: "approve",
+        args: [STOCKUP, usdcIn],
+        dataSuffix,
+      });
+      await waitForTransactionReceipt(config, { hash: approval });
+    }
+
+    args.onStep("buy");
+    const minOut = BigInt(q.minStockOut);
+    const hash = args.callId
+      ? await writeContract(config, {
+          address: STOCKUP,
+          abi: stockUpAbi,
+          functionName: "buy",
+          args: [BigInt(args.callId), usdcIn, minOut, q.route],
+          dataSuffix,
+        })
+      : await writeContract(config, {
+          address: STOCKUP,
+          abi: stockUpAbi,
+          functionName: "buyDirect",
+          args: [tokenOf(args.ticker)!, usdcIn, minOut, q.route],
+          dataSuffix,
+        });
+
+    const receipt = await waitForTransactionReceipt(config, { hash });
+    if (receipt.status !== "success") throw new TradeError("failed", "The buy reverted");
+
+    const [bought] = parseEventLogs({ abi: stockUpAbi, eventName: "Bought", logs: receipt.logs });
+    return {
+      hash,
+      usdcIn,
+      stockOut: bought?.args.stockOut ?? BigInt(q.estStockOut),
+      fee: bought?.args.fee ?? BigInt(q.fee),
+    };
+  } catch (err) {
+    throw asTradeError(err);
+  }
+}
+
+/** Sells stock back to USDC from the seller's own wallet. No fee. */
+export async function sellStock(
+  config: Config,
+  args: { seller: Address; ticker: string; amount: bigint; shares: string },
+): Promise<{ hash: Hex; usdcOut: bigint }> {
+  try {
+    const token = tokenOf(args.ticker)!;
+    const q = await quote<SellQuote>({ side: "sell", ticker: args.ticker, shares: args.shares, seller: args.seller });
+
+    const allowance = await readContract(config, {
+      address: token,
+      abi: erc20Abi,
+      functionName: "allowance",
+      args: [args.seller, q.router],
+    });
+    if (allowance < args.amount) {
+      const approval = await writeContract(config, {
+        address: token,
+        abi: erc20Abi,
+        functionName: "approve",
+        args: [q.router, args.amount],
+        dataSuffix,
+      });
+      await waitForTransactionReceipt(config, { hash: approval });
+    }
+
+    const { sendTransaction } = await import("wagmi/actions");
+    const data = dataSuffix ? ((q.route + dataSuffix.slice(2)) as Hex) : q.route;
+    const hash = await sendTransaction(config, { to: q.router, data });
+    const receipt = await waitForTransactionReceipt(config, { hash });
+    if (receipt.status !== "success") throw new TradeError("failed", "The sale reverted");
+    return { hash, usdcOut: BigInt(q.estUsdcOut) };
+  } catch (err) {
+    throw asTradeError(err);
+  }
+}
+
+/** Posts a call for a stock the wallet holds. Returns the new call's id. */
+export async function postCall(
+  config: Config,
+  args: { ticker: string; style: number; line: string },
+): Promise<{ hash: Hex; callId: number }> {
+  try {
+    const hash = await writeContract(config, {
+      address: STOCKUP,
+      abi: stockUpAbi,
+      functionName: "postCall",
+      args: [tokenOf(args.ticker)!, args.style, args.line],
+      dataSuffix,
+    });
+    const receipt = await waitForTransactionReceipt(config, { hash });
+    if (receipt.status !== "success") throw new TradeError("failed", "The call reverted");
+    const [posted] = parseEventLogs({ abi: stockUpAbi, eventName: "CallPosted", logs: receipt.logs });
+    return { hash, callId: Number(posted.args.callId) };
+  } catch (err) {
+    throw asTradeError(err);
+  }
+}

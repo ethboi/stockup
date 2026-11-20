@@ -68,7 +68,7 @@ contract MainnetSim {
         // 2. Deploy Stock Up, list the stock, post a call.
         StockUp stockUp = new StockUp(p.usdc, p.router, address(this));
         stockUp.setStock(address(p.stock), r.creatorStock / 2);
-        uint256 callId = stockUp.postCall(address(p.stock), bytes32("sim"));
+        uint256 callId = stockUp.postCall(address(p.stock), 1, "simulated call");
         r.stockUp = address(stockUp);
 
         // 3. A separate buyer buys through the call.

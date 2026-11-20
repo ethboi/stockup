@@ -34,12 +34,18 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
     /// @notice The swap router that buy routes are executed against.
     address public router;
 
+    /// @notice Longest line a creator can attach to a call, in bytes.
+    uint256 public constant MAX_LINE_BYTES = 140;
+
     struct Call {
         address creator;
-        address stock;
         uint64 postedAt; // the stamp: block time of postCall
+        uint32 buyers; // wallets that bought through the call, creator excluded
+        address stock;
         uint64 closedAt; // 0 while open
-        bytes32 clip; // hash of the clip the creator posted with the call
+        uint8 style; // which clip the site draws for the call
+        uint128 usdcIn; // all USDC spent through the call
+        string line; // the creator's own words, kept on Base with the call
     }
 
     /// @notice Minimum raw units of a stock a creator must hold. Zero means
@@ -53,7 +59,15 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
     /// @notice A creator's open call for a stock, or 0. One per stock.
     mapping(address creator => mapping(address stock => uint256)) public openCall;
 
-    event CallPosted(uint256 indexed callId, address indexed creator, address indexed stock, bytes32 clip);
+    /// @notice Whether a wallet has bought through a call.
+    mapping(uint256 callId => mapping(address buyer => bool)) public hasBought;
+
+    /// @notice Whether a wallet has bought through any of a creator's calls,
+    ///         and how many wallets have. A creator's own wallet never counts.
+    mapping(address creator => mapping(address buyer => bool)) public boughtThrough;
+    mapping(address creator => uint32) public buyersOf;
+
+    event CallPosted(uint256 indexed callId, address indexed creator, address indexed stock, uint8 style, string line);
     event CallClosed(uint256 indexed callId, address indexed creator, address indexed stock);
     event Bought(
         uint256 indexed callId,
@@ -75,6 +89,7 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
     error CreatorStillHolds();
     error ZeroAmount();
     error ZeroAddress();
+    error LineTooLong();
     error SwapFailed();
     error TooLittleStock(uint256 stockOut, uint256 minStockOut);
 
@@ -91,8 +106,14 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
 
     /// @notice Post a call for a stock you hold. The block time is the stamp.
     /// @param stock The stock token.
-    /// @param clip  Hash of the clip that goes with the call.
-    function postCall(address stock, bytes32 clip) external whenNotPaused returns (uint256 callId) {
+    /// @param style Which clip the site draws for the call.
+    /// @param line  The creator's own line. It cannot be edited or removed.
+    function postCall(address stock, uint8 style, string calldata line)
+        external
+        whenNotPaused
+        returns (uint256 callId)
+    {
+        if (bytes(line).length > MAX_LINE_BYTES) revert LineTooLong();
         uint256 min = floor[stock];
         if (min == 0) revert NotListed();
         if (IERC20(stock).balanceOf(msg.sender) < min) revert BelowFloor();
@@ -101,11 +122,15 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
         if (existing != 0) revert CallAlreadyOpen(existing);
 
         callId = ++callCount;
-        _calls[callId] =
-            Call({creator: msg.sender, stock: stock, postedAt: uint64(block.timestamp), closedAt: 0, clip: clip});
+        Call storage c = _calls[callId];
+        c.creator = msg.sender;
+        c.postedAt = uint64(block.timestamp);
+        c.stock = stock;
+        c.style = style;
+        c.line = line;
         openCall[msg.sender][stock] = callId;
 
-        emit CallPosted(callId, msg.sender, stock, clip);
+        emit CallPosted(callId, msg.sender, stock, style, line);
     }
 
     /// @notice Close a call whose creator no longer holds the floor. Anyone
@@ -148,6 +173,18 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
         if (!_holds(creator, stock)) revert BelowFloor();
         if (usdcIn == 0) revert ZeroAmount();
 
+        if (msg.sender != creator) {
+            if (!hasBought[callId][msg.sender]) {
+                hasBought[callId][msg.sender] = true;
+                c.buyers += 1;
+            }
+            if (!boughtThrough[creator][msg.sender]) {
+                boughtThrough[creator][msg.sender] = true;
+                buyersOf[creator] += 1;
+            }
+        }
+        c.usdcIn += uint128(usdcIn);
+
         uint256 fee = usdcIn * FEE_BPS / BPS;
         uint256 held = usdc.balanceOf(address(this));
 
@@ -188,9 +225,32 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
     }
 
     /// @notice True while a buy through the call would pass the hold check.
-    function isOpen(uint256 callId) external view returns (bool) {
+    function isOpen(uint256 callId) public view returns (bool) {
         Call storage c = _calls[callId];
         return c.creator != address(0) && c.closedAt == 0 && _holds(c.creator, c.stock);
+    }
+
+    /// @notice Up to `count` calls starting at id `from`, with whether each
+    ///         is open and how much of the stock its creator holds right now.
+    function page(uint256 from, uint256 count)
+        external
+        view
+        returns (Call[] memory calls, bool[] memory open, uint256[] memory creatorHolds)
+    {
+        if (from == 0) from = 1;
+        uint256 last = callCount;
+        if (from > last) count = 0;
+        else if (count > last - from + 1) count = last - from + 1;
+
+        calls = new Call[](count);
+        open = new bool[](count);
+        creatorHolds = new uint256[](count);
+        for (uint256 i; i < count; ++i) {
+            Call storage c = _calls[from + i];
+            calls[i] = c;
+            open[i] = isOpen(from + i);
+            creatorHolds[i] = IERC20(c.stock).balanceOf(c.creator);
+        }
     }
 
     // ------------------------------------------------------------------

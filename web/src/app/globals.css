@@ -1,0 +1,1263 @@
+/*
+  Stock Up: manga ink.
+
+  White paper, black ink, one red. Shading is screentone dots, never grey
+  fills or gradients. The red is the seal's vermilion and also means "up",
+  as on Japanese market boards.
+*/
+
+:root {
+  --ink: #000;
+  --paper: #fff;
+  --shu: #e5341f; /* vermilion seal ink */
+
+  --line: 3px; /* panel frames and every other drawn line */
+  --gutter: 7px; /* white space between panels */
+
+  --bar: 48px; /* top bar */
+  --tabs: 54px; /* bottom tabs */
+
+  /* Screentone at two weights. */
+  --tone-light: radial-gradient(circle at center, var(--ink) 0 0.9px, transparent 1.1px) 0 0 / 5px 5px;
+  --tone-heavy: radial-gradient(circle at center, var(--ink) 0 1.5px, transparent 1.7px) 0 0 / 5px 5px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--ink);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--shu);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Shell: a phone-width column, with the wordmark beside it on desktop */
+/* ------------------------------------------------------------------ */
+
+.stage {
+  position: relative;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: var(--tone-light), var(--ink);
+  background-color: var(--ink);
+  overflow: hidden;
+}
+
+/* The dots are black, so on the black stage they are drawn in white. */
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, #fff 0 0.8px, transparent 1px) 0 0 / 7px 7px;
+  opacity: 0.28;
+  mask-image: linear-gradient(115deg, #000 0%, transparent 38%, transparent 62%, #000 100%);
+}
+
+.stage-rail {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .stage-rail {
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: calc(50% - 215px - 9vw);
+    transform: translate(-50%, -50%);
+    writing-mode: vertical-rl;
+    font-family: var(--font-display);
+    font-size: min(11vh, 6.4vw);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: var(--paper);
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .stage-note {
+    position: absolute;
+    top: 50%;
+    left: calc(50% + 215px + 4vw);
+    transform: translateY(-50%);
+    width: min(24vw, 300px);
+    color: var(--paper);
+  }
+
+  .stage-note h1 {
+    margin: 0 0 14px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(22px, 2.3vw, 34px);
+    line-height: 1.15;
+  }
+
+  .stage-note p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    opacity: 0.86;
+  }
+}
+
+@media (max-width: 899px) {
+  .stage-note {
+    display: none;
+  }
+}
+
+.app {
+  position: relative;
+  width: min(100vw, 430px);
+  height: 100dvh;
+  background: var(--paper);
+  display: grid;
+  grid-template-rows: var(--bar) 1fr var(--tabs);
+  overflow: hidden;
+}
+
+@media (min-width: 500px) {
+  .app {
+    height: min(100dvh, 900px);
+    outline: var(--line) solid var(--paper);
+    outline-offset: 5px;
+  }
+}
+
+/* Top bar */
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+  border-bottom: var(--line) solid var(--ink);
+  background: var(--paper);
+  z-index: 5;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.logo-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 20px;
+  padding-bottom: 1px;
+}
+
+.bar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lang {
+  display: flex;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+.lang button {
+  border: 0;
+  background: none;
+  padding: 3px 7px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.lang button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.wallet {
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  max-width: 132px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wallet[data-on="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Bottom tabs */
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--ink);
+  z-index: 5;
+}
+
+.tabs a {
+  display: grid;
+  place-items: center;
+  color: var(--paper);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  border-top: 4px solid transparent;
+  padding-bottom: 4px;
+}
+
+.tabs a[aria-current="page"] {
+  border-top-color: var(--shu);
+}
+
+.main {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------------ */
+/* Feed: one clip per screen                                           */
+/* ------------------------------------------------------------------ */
+
+.feed {
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+.feed::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.notice {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  gap: 14px;
+  padding: 28px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.notice-mark {
+  font-family: var(--font-display);
+  font-size: 64px;
+  line-height: 1;
+}
+
+/* ------------------------------------------------------------------ */
+/* The clip: a manga page of three panels that inks itself in          */
+/* ------------------------------------------------------------------ */
+
+.page {
+  container-type: size;
+  position: relative;
+  height: 100%;
+  padding: 16px 9px 0;
+  display: grid;
+  grid-template-rows: 29fr 36fr 35fr auto;
+  gap: var(--gutter);
+  background: var(--paper);
+  --slant-a: 7cqw; /* the cut between panels one and two */
+  --slant-b: 4.5cqw; /* and between two and three, leaning the other way */
+}
+
+/* Four marks along the top show where the clip is. */
+.beats {
+  position: absolute;
+  top: 6px;
+  left: 9px;
+  right: 9px;
+  display: grid;
+  grid-template-columns: 3fr 5fr 4fr 3fr;
+  gap: 4px;
+}
+
+.beats i {
+  display: block;
+  height: 4px;
+  background: var(--tone-heavy);
+  overflow: hidden;
+}
+
+.beats b {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: left;
+}
+
+/* A panel is a black shape with a white shape set inside it, so the frame
+   follows the slanted cuts. */
+.koma {
+  position: relative;
+  min-height: 0;
+  background: var(--ink);
+  clip-path: var(--shape);
+  opacity: 0;
+  transform: translateY(10px) scale(0.985);
+  transition:
+    opacity 140ms linear,
+    transform 260ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.koma[data-on="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.koma-in {
+  position: absolute;
+  inset: var(--line);
+  background: var(--paper);
+  clip-path: var(--shape);
+  overflow: hidden;
+}
+
+.koma-a {
+  --shape: polygon(0 0, 100% 0, 100% calc(100% - var(--slant-a)), 0 100%);
+}
+
+.koma-b {
+  --shape: polygon(0 var(--slant-a), 100% 0, 100% 100%, 0 calc(100% - var(--slant-b)));
+  margin-top: calc(-1 * var(--slant-a));
+}
+
+.koma-c {
+  --shape: polygon(0 0, 100% var(--slant-b), 100% 100%, 0 100%);
+  margin-top: calc(-1 * var(--slant-b));
+}
+
+/* Panel one: the stock, with speed lines and a sound effect */
+
+.speed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rail {
+  position: absolute;
+  top: 2.4cqw;
+  left: 2.2cqw;
+  writing-mode: vertical-rl;
+  font-family: var(--font-display);
+  font-size: 3.5cqw;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 1.6cqw 0.7cqw;
+}
+
+.who {
+  position: absolute;
+  left: 11cqw;
+  top: 3cqw;
+  right: 3cqw;
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  margin: 0;
+}
+
+.tag {
+  flex: none;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0 1.6cqw;
+  font-size: 3.3cqw;
+  font-weight: 900;
+  line-height: 1.5;
+}
+
+.co {
+  background: var(--paper);
+  padding: 0 1.2cqw;
+  font-size: 3.9cqw;
+  font-weight: 900;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ticker {
+  margin: 0.4cqw 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 19cqw;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  /* White edge so the letters stay clear of the speed lines. */
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.2cqw var(--paper);
+}
+
+.ticker[data-long="true"] {
+  font-size: 15.5cqw;
+}
+
+.move {
+  position: absolute;
+  left: 11cqw;
+  bottom: calc(var(--slant-a) - 5cqw);
+  display: flex;
+  align-items: baseline;
+  gap: 1.6cqw;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.6cqw 2.4cqw 1cqw;
+  font-family: var(--font-display);
+  font-size: 6.4cqw;
+  line-height: 1.15;
+  transform: rotate(-3deg);
+  transform-origin: left bottom;
+}
+
+.move[data-up="true"] {
+  background: var(--shu);
+}
+
+.move small {
+  font-family: var(--font-body);
+  font-size: 3.1cqw;
+  font-weight: 700;
+}
+
+/* The sound effect sits across the cut between the first two panels, the
+   way lettering in manga breaks out of its frame. */
+.sfx {
+  position: absolute;
+  z-index: 2;
+  right: 3cqw;
+  top: calc(16px + (100cqh - 99px) * 0.29 - 13cqw);
+  font-family: var(--font-display);
+  font-size: 11.5cqw;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--paper);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 1.5cqw var(--ink);
+  transform: rotate(-11deg) scale(2.2);
+  opacity: 0;
+  transition:
+    transform 170ms cubic-bezier(0.2, 1.7, 0.4, 1),
+    opacity 60ms linear;
+}
+
+.sfx[data-on="true"] {
+  transform: rotate(-11deg) scale(1);
+  opacity: 1;
+}
+
+.sfx[data-up="true"] {
+  color: var(--shu);
+}
+
+/* Panel two: the chart */
+
+.chart-tone {
+  position: absolute;
+  inset: 45% 0 0;
+  background: var(--tone-light);
+  mask-image: linear-gradient(to top, #000, transparent);
+}
+
+.candles {
+  position: absolute;
+  left: 3cqw;
+  right: 3cqw;
+  top: calc(var(--slant-a) + 2cqw);
+  bottom: calc(var(--slant-b) + 13cqw);
+  width: calc(100% - 6cqw);
+  height: calc(100% - var(--slant-a) - var(--slant-b) - 15cqw);
+  overflow: visible;
+}
+
+.chart-empty {
+  position: absolute;
+  inset: 40% 0 auto;
+  text-align: center;
+  font-size: 3.4cqw;
+  font-weight: 700;
+}
+
+.prices {
+  position: absolute;
+  left: 3.4cqw;
+  right: 3.4cqw;
+  bottom: calc(var(--slant-b) + 1.4cqw);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3cqw;
+}
+
+.px {
+  background: var(--paper);
+  padding: 0 1cqw;
+}
+
+.px dt {
+  font-size: 3.1cqw;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.px dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 8.4cqw;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.px-then dd {
+  font-size: 4.8cqw;
+  white-space: nowrap;
+}
+
+.px-then {
+  text-align: right;
+}
+
+.px-since {
+  display: inline-block;
+  margin-left: 1.4cqw;
+  font-family: var(--font-body);
+  font-size: 3.4cqw;
+  font-weight: 900;
+}
+
+.px-since[data-up="true"] {
+  color: var(--shu);
+}
+
+/* Panel three: the creator's words and their seal */
+
+.says {
+  position: absolute;
+  inset: calc(var(--slant-b) + 2cqw) 3cqw 3cqw;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: 1fr auto;
+  column-gap: 2cqw;
+  row-gap: 1.6cqw;
+}
+
+.bubble {
+  grid-column: 1 / -1;
+  position: relative;
+  align-self: center;
+  min-height: 0;
+  margin: 0 0 2.6cqw;
+  border: var(--line) solid var(--ink);
+  border-radius: 9cqw 11cqw 10cqw 9cqw / 8cqw 9cqw 11cqw 10cqw;
+  background: var(--paper);
+  padding: 3.6cqw 5cqw;
+  font-family: var(--font-hand), var(--font-body);
+  font-size: 5.5cqw;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.bubble[data-size="m"] {
+  font-size: 4.7cqw;
+}
+
+.bubble[data-size="s"] {
+  font-size: 4.1cqw;
+  padding: 3cqw 4.4cqw;
+}
+
+/* The tail points down at whoever is speaking. */
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 13%;
+  bottom: calc(-2.5cqw - var(--line));
+  width: 5cqw;
+  height: 5cqw;
+  background: var(--paper);
+  border-right: var(--line) solid var(--ink);
+  border-bottom: var(--line) solid var(--ink);
+  transform: skewX(28deg) rotate(42deg);
+}
+
+.by {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.seal {
+  flex: none;
+  width: 15.5cqw;
+  height: 15.5cqw;
+  transform: rotate(-9deg) scale(1.9);
+  opacity: 0;
+  transition:
+    transform 150ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    opacity 50ms linear;
+}
+
+.seal[data-on="true"] {
+  transform: rotate(-9deg) scale(1);
+  opacity: 1;
+}
+
+.by-text {
+  min-width: 0;
+}
+
+.by-name {
+  display: block;
+  font-size: 4.2cqw;
+  font-weight: 900;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.by-proof {
+  display: block;
+  font-size: 3.2cqw;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.by-proof strong {
+  color: var(--shu);
+  font-weight: 900;
+}
+
+.sold-stamp {
+  position: absolute;
+  right: 3cqw;
+  bottom: 1cqw;
+  border: 1cqw solid var(--shu);
+  color: var(--shu);
+  padding: 0.4cqw 3cqw 1cqw;
+  font-family: var(--font-display);
+  font-size: 9cqw;
+  line-height: 1.1;
+  transform: rotate(-14deg);
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  text-align: center;
+}
+
+.sold-stamp small {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 3.1cqw;
+  font-weight: 900;
+}
+
+/* An automatic clip has a narration box instead of a speaker. */
+.narration {
+  grid-column: 1 / -1;
+  align-self: center;
+  margin: 0;
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  box-shadow: 1.6cqw 1.6cqw 0 var(--ink);
+  padding: 3.4cqw 4cqw;
+  font-size: 4.5cqw;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.desk {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 3.2cqw;
+  font-weight: 900;
+}
+
+/* The buy bar */
+
+.buybar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0 9px;
+  min-height: 62px;
+}
+
+.buy {
+  flex: 1;
+  border: var(--line) solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 9px 12px 11px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.2;
+  box-shadow: 4px 4px 0 var(--shu);
+  transition: transform 80ms linear, box-shadow 80ms linear;
+}
+
+.buy:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--shu);
+}
+
+.buy:disabled {
+  border-style: dashed;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: none;
+  cursor: not-allowed;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+.count {
+  flex: none;
+  max-width: 34%;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.25;
+  text-align: right;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sheets: buy, wallet                                                 */
+/* ------------------------------------------------------------------ */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+  display: grid;
+  align-items: end;
+}
+
+.sheet {
+  background: var(--paper);
+  border-top: var(--line) solid var(--ink);
+  padding: 16px 14px 18px;
+  max-height: 92%;
+  overflow-y: auto;
+  animation: sheet-up 180ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.sheet-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.x {
+  flex: none;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  width: 32px;
+  height: 32px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.amounts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.amounts legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.amounts button {
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  padding: 8px 0 10px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.amounts button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lines {
+  margin: 0 0 16px;
+  border-top: 2px solid var(--ink);
+}
+
+.lines div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 2px solid var(--ink);
+  font-size: 14px;
+}
+
+.lines dt {
+  font-weight: 500;
+}
+
+.lines dd {
+  margin: 0;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.lines .sum dd {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+/* Hold to buy: the button fills with red while it is held. */
+.hold {
+  position: relative;
+  width: 100%;
+  border: var(--line) solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 13px 12px 15px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.2;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hold::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--shu);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.hold[data-holding="true"]::before {
+  transform: scaleX(1);
+  transition: transform var(--hold-ms, 650ms) linear;
+}
+
+.hold span {
+  position: relative;
+}
+
+.hold:disabled {
+  background: var(--tone-heavy), var(--paper);
+  color: var(--ink);
+  cursor: progress;
+}
+
+.hold:disabled span {
+  background: var(--paper);
+  padding: 0 8px;
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  padding: 10px 12px 12px;
+  font-weight: 900;
+  font-size: 15px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.btn-ink {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 18px;
+}
+
+/* Anything switched off is shaded with tone, its words kept clear by a
+   paper edge around each letter. */
+.btn:disabled,
+.chip:disabled {
+  background: var(--tone-light), var(--paper);
+  color: var(--ink);
+  -webkit-text-stroke: 5px var(--paper);
+  paint-order: stroke fill;
+  cursor: not-allowed;
+}
+
+.stack {
+  display: grid;
+  gap: 8px;
+}
+
+.fine {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.alert {
+  margin: 0 0 12px;
+  border: var(--line) solid var(--shu);
+  padding: 9px 11px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* The receipt after a buy */
+
+.receipt {
+  position: relative;
+  margin: 2px 0 14px;
+  border: var(--line) solid var(--ink);
+  padding: 14px 14px 16px;
+  background: var(--paper);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.receipt-sfx {
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 1;
+  color: var(--shu);
+  transform: rotate(-4deg);
+  transform-origin: left;
+  margin: 0 0 8px;
+}
+
+.receipt p {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.receipt .seal {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  width: 62px;
+  height: 62px;
+  opacity: 1;
+  transform: rotate(-9deg);
+}
+
+/* ------------------------------------------------------------------ */
+/* Plain pages: post a call, creator, my stocks                        */
+/* ------------------------------------------------------------------ */
+
+.sheetpage {
+  height: 100%;
+  overflow-y: auto;
+  padding: 18px 14px 28px;
+}
+
+.h1 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.lede {
+  margin: 0 0 18px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.field {
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.field > legend,
+.field > label {
+  display: block;
+  padding: 0;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.chip {
+  border: var(--line) solid var(--ink);
+  background: var(--paper);
+  padding: 5px 11px 7px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+
+.chip small {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.textarea {
+  display: block;
+  width: 100%;
+  border: var(--line) solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  padding: 10px 12px;
+  font-family: var(--font-hand), var(--font-body);
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--ink);
+  resize: none;
+}
+
+.counter {
+  margin: 5px 0 0;
+  font-size: 12px;
+  font-weight: 900;
+  text-align: right;
+}
+
+.counter[data-over="true"] {
+  color: var(--shu);
+}
+
+/* A clip shown small, as a preview of what the link will open. */
+.preview {
+  aspect-ratio: 375 / 640;
+  margin: 0 0 18px;
+  border: var(--line) solid var(--ink);
+  pointer-events: none;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--line) solid var(--ink);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 11px 0 12px;
+  border-bottom: var(--line) solid var(--ink);
+  text-decoration: none;
+}
+
+.row-ticker {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.row-sub {
+  grid-column: 1;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.row-side {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+.row-side strong {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 17px;
+}
+
+.up {
+  color: var(--shu);
+}
+
+.pill {
+  display: inline-block;
+  border: 2px solid var(--ink);
+  padding: 0 7px 1px;
+  font-size: 11.5px;
+  font-weight: 900;
+  line-height: 1.5;
+  vertical-align: 2px;
+}
+
+.pill-sold {
+  border-color: var(--shu);
+  color: var(--shu);
+}
+
+.creator-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.creator-head .seal {
+  width: 78px;
+  height: 78px;
+  opacity: 1;
+  transform: rotate(-9deg);
+}
+
+.page[data-still="true"] :is(.koma, .sfx, .seal) {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .koma,
+  .sfx,
+  .seal,
+  .sheet,
+  .buy {
+    transition: none;
+    animation: none;
+  }
+}
+
+button.pill {
+  background: var(--paper);
+  margin-top: 4px;
+  padding: 2px 9px 3px;
+  font-size: 12.5px;
+}
+
+button.pill:disabled {
+  background: var(--tone-light), var(--paper);
+  cursor: progress;
+}
+
+.rows li {
+  list-style: none;
+}
+
+.row-sub {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}

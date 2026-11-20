@@ -1,0 +1,18 @@
+[
+  { "ticker": "NVDA", "symbol": "NVDAc", "name": "NVIDIA", "ja": "エヌビディア", "address": "0xb20000000000000000000078ee7ce2fE4908108C" },
+  { "ticker": "SNDK", "symbol": "SNDKc", "name": "Sandisk", "ja": "サンディスク", "address": "0xb200000000000000000000397293Cb8cda9a10c5" },
+  { "ticker": "GOOGL", "symbol": "GOOGLc", "name": "Alphabet", "ja": "アルファベット", "address": "0xb2000000000000000000002D0BA3164cc74f58B7" },
+  { "ticker": "SPCX", "symbol": "SPCXc", "name": "SpaceX", "ja": "スペースX", "address": "0xb2000000000000000000007b9fcbd005511aCBd5" },
+  { "ticker": "META", "symbol": "METAc", "name": "Meta", "ja": "メタ", "address": "0xb2000000000000000000008bC8786B856E61707C" },
+  { "ticker": "AAPL", "symbol": "AAPLc", "name": "Apple", "ja": "アップル", "address": "0xb200000000000000000000C2e324d24d7eEcd1fb" },
+  { "ticker": "MSFT", "symbol": "MSFTc", "name": "Microsoft", "ja": "マイクロソフト", "address": "0xB200000000000000000000Ab99cFa739E253872B" },
+  { "ticker": "ORCL", "symbol": "ORCLc", "name": "Oracle", "ja": "オラクル", "address": "0xb200000000000000000000347AFbA223D7B6b63C" },
+  { "ticker": "TTWO", "symbol": "TTWOc", "name": "Take-Two", "ja": "テイクツー", "address": "0xB200000000000000000000f720C26062Bc3067Da" },
+  { "ticker": "HIMS", "symbol": "HIMSc", "name": "Hims & Hers", "ja": "ヒムズ&ハーズ", "address": "0xB20000000000000000000043a599976181Bcf336" },
+  { "ticker": "MRNA", "symbol": "MRNAc", "name": "Moderna", "ja": "モデルナ", "address": "0xB200000000000000000000e215e9B76ecBA02468" },
+  { "ticker": "MRVL", "symbol": "MRVLc", "name": "Marvell", "ja": "マーベル", "address": "0xB200000000000000000000eC3c4c7395Cc609813" },
+  { "ticker": "BE", "symbol": "BEc", "name": "Bloom Energy", "ja": "ブルーム・エナジー", "address": "0xb20000000000000000000016f9dfe862feBA122b" },
+  { "ticker": "HOOD", "symbol": "HOODc", "name": "Robinhood", "ja": "ロビンフッド", "address": "0xb2000000000000000000006F944897540579D3f2" },
+  { "ticker": "LITE", "symbol": "LITEc", "name": "Lumentum", "ja": "ルメンタム", "address": "0xB200000000000000000000eDA6C2c6F11E0F838f" },
+  { "ticker": "AAOI", "symbol": "AAOIc", "name": "Applied Opto", "ja": "アプライド・オプト", "address": "0xb200000000000000000000cf36D05963A3E2205c" }
+]
