@@ -41,7 +41,8 @@ changed.
 
 Working today, on the local chain with stand-in tokens and live market prices:
 
-- The feed: videos play by themselves, one per screen, with swipe, pause and sound
+- The feed: videos play by themselves, one per screen, with swipe, pause and sound,
+  and a second tab with a market board for every listed stock
 - Posting a call with a video and a caption, with the hold check and the stamp
 - Buying $5, $20 or $50 through a call, with the fee paid to the creator
 - Market clips for stocks with no call, bought with no creator and no fee
@@ -59,8 +60,8 @@ Not done yet:
 
 - The contract is not deployed to Base
 - Videos are kept on the local disk. A hosted site needs an object store
-- The sample videos are stand-ins (out-of-focus lights with captions), not
-  footage of anyone
+- The sample videos are stand-ins (a hook, a made-up chart and three reasons,
+  drawn by a script), not footage of anyone
 - Builder Code credit, paid network fees and buying with no wallet pop-up are
   untested
 - Names for wallets (Base names, Farcaster)
@@ -146,8 +147,12 @@ to the app, the vermilion of a Japanese name seal.
 The Japanese touches are few, and each does a job:
 
 - The creator's seal (hanko) sits where a profile picture would. It is their
-  proof of holding.
+  proof of holding, and it is stamped on the receipt after a buy.
+- The day's move is lettered as a katakana sound effect: ドドドッ for a surge,
+  ズドーン for a drop, with the figure under it.
 - The stock's name runs down the edge of its clip in katakana.
+- A market board draws the price as candles, with every listed stock running
+  past on a tape in lamp lettering.
 - A closed call is stamped 売 (sold).
 - The logo is 株 (stock), and the buy button carries 買 (buy).
 - Red means up and blue means down, as on Japanese market boards.

@@ -15,6 +15,9 @@ import { CloseIcon } from "./icons";
 import { Seal } from "./Seal";
 
 const AMOUNTS = [5, 20, 50];
+
+/** A holding band as it is written: $100+, $1,000+. */
+const bandOf = (band: number) => "$" + band.toLocaleString("en-US") + "+";
 const HOLD_MS = 650;
 
 type Phase = { at: "pick" } | { at: "approve" } | { at: "buy" } | { at: "done"; result: BuyResult } | { at: "error"; text: string };
@@ -105,18 +108,50 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
     return (
       <div className="scrim" onClick={onClose}>
         <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-          <div className="receipt">
+          <div className="sheet-head">
+            <div>
+              <h2 className="sheet-title">{t("bought")}</h2>
+              <p className="sheet-sub">{t("boughtLine", { n: shares(got), ticker: stock.ticker })}</p>
+            </div>
+            <button type="button" className="x" onClick={onClose} aria-label={t("done")}>
+              <CloseIcon />
+            </button>
+          </div>
+
+          <div className="receipt slip">
+            <p className="slip-head">
+              <span lang="ja">領収書</span>
+              {lang === "en" && t("receipt")}
+              <span className="slip-no">No. {String(call?.id ?? 0).padStart(4, "0")}</span>
+            </p>
+            <p className="slip-big">
+              {stock.ticker}
+              <small>{call ? t("via", { name: creator }) : t("direct")}</small>
+            </p>
+            <dl className="slip-lines">
+              <div>
+                <dt>{t("got")}</dt>
+                <dd>{t("sharesCount", { n: shares(got) })}</dd>
+              </div>
+              <div>
+                <dt>{t("paid")}</dt>
+                <dd>{usd(paid)}</dd>
+              </div>
+              <div>
+                <dt>{call ? t("creatorFee", { name: creator }) : t("noFee")}</dt>
+                <dd>{call ? usd(feePaid) : t("free")}</dd>
+              </div>
+            </dl>
             {/* Bought through a creator: their seal. Bought direct: the app's own 買. */}
-            {call ? (
-              <Seal text={sealOf(call.creator)} />
-            ) : (
-              <span className="receipt-mark" lang="ja" aria-hidden="true">
-                買
-              </span>
-            )}
-            <h2 className="sheet-title">{t("bought")}</h2>
-            <p>{t("boughtLine", { n: shares(got), ticker: stock.ticker })}</p>
-            {call && feePaid > 0 && <p>{t("feeLine", { fee: usd(feePaid), usd: usd(paid), name: creator })}</p>}
+            <span className="slip-seal">
+              {call ? (
+                <Seal text={sealOf(call.creator)} />
+              ) : (
+                <span className="buy-mark" lang="ja" aria-hidden="true">
+                  買
+                </span>
+              )}
+            </span>
           </div>
           <div className="stack">
             <Link className="btn btn-main" href={`/new?stock=${stock.ticker}`} onClick={onClose}>
@@ -149,6 +184,16 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
             <CloseIcon />
           </button>
         </div>
+
+        {call && (
+          <p className="via">
+            <Seal text={sealOf(call.creator)} />
+            <span>
+              {t("via", { name: creator })}
+              <small>{t("viaNote", { name: creator, band: bandOf(call.band), ticker: stock.ticker })}</small>
+            </span>
+          </p>
+        )}
 
         {phase.at === "error" && <p className="alert">{phase.text}</p>}
 

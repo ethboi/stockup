@@ -9,14 +9,18 @@ import { BuySheet } from "./BuySheet";
 import { Slide } from "./Slide";
 
 type Item = { key: string; stock: StockView; call?: CallView };
+type Tab = "you" | "market";
 
 /** Sent by the up and down buttons beside the phone on a wide screen. */
 export const STEP_EVENT = "stockup:step";
 
 /**
- * The feed: one clip per screen, swiped vertically. Creators' videos come
- * first, with a market clip for a stock nobody has called worked in after
- * every second one. A link to a call or a stock opens the feed on that clip.
+ * The feed: one clip per screen, swiped vertically.
+ *
+ * "For you" is creators' videos, with a market board for a stock nobody has
+ * called worked in after every second one. "Market" is a board for every
+ * listed stock, biggest move first. A link to a call or a stock opens the
+ * feed on that clip.
  */
 export function FeedView({ startCall, startTicker }: { startCall?: number; startTicker?: string }) {
   const { t } = useLang();
@@ -24,11 +28,15 @@ export function FeedView({ startCall, startTicker }: { startCall?: number; start
   // `?still=1` holds every clip still, for screenshots and tests.
   const frozen = useSearchParams().get("still") === "1";
   const feedRef = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState<Tab>("you");
   const [active, setActive] = useState(0);
   const [buying, setBuying] = useState<Item | null>(null);
 
   const items = useMemo<Item[]>(() => {
     if (!data) return [];
+    const byMove = [...data.stocks].sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
+    if (tab === "market") return byMove.map((stock) => ({ key: `stock-${stock.ticker}`, stock }));
+
     const stocks = new Map(data.stocks.map((s) => [s.ticker, s]));
     const out: Item[] = [];
 
@@ -55,9 +63,8 @@ export function FeedView({ startCall, startTicker }: { startCall?: number; start
 
     // Stocks with no open call, biggest move first.
     const called = new Set(data.calls.filter((c) => c.open).map((c) => c.ticker));
-    const markets = [...data.stocks]
+    const markets = byMove
       .filter((s) => !called.has(s.ticker) && s.ticker !== startTicker)
-      .sort((a, b) => Math.abs(b.change) - Math.abs(a.change))
       .map((stock): Item => ({ key: `stock-${stock.ticker}`, stock }));
 
     while (calls.length || markets.length) {
@@ -65,7 +72,7 @@ export function FeedView({ startCall, startTicker }: { startCall?: number; start
       out.push(...markets.splice(0, 1));
     }
     return out;
-  }, [data, startCall, startTicker]);
+  }, [data, tab, startCall, startTicker]);
 
   // The clip that fills the screen is the one that plays.
   useEffect(() => {
@@ -81,7 +88,14 @@ export function FeedView({ startCall, startTicker }: { startCall?: number; start
     );
     root.querySelectorAll("[data-index]").forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [items.length]);
+  }, [items.length, tab]);
+
+  function choose(next: Tab) {
+    if (next === tab) return;
+    setTab(next);
+    setActive(0);
+    feedRef.current?.scrollTo({ top: 0 });
+  }
 
   const step = useCallback((by: number) => {
     const root = feedRef.current;
@@ -125,6 +139,15 @@ export function FeedView({ startCall, startTicker }: { startCall?: number; start
 
   return (
     <>
+      <div className="feedtabs" role="group" aria-label={t("feed")}>
+        <button type="button" aria-pressed={tab === "you"} onClick={() => choose("you")}>
+          {t("tabYou")}
+        </button>
+        <button type="button" aria-pressed={tab === "market"} onClick={() => choose("market")}>
+          {t("tabMarket")}
+        </button>
+      </div>
+
       <div className="feed" ref={feedRef}>
         {items.map((item, index) =>
           Math.abs(index - active) <= 1 ? (
@@ -132,6 +155,7 @@ export function FeedView({ startCall, startTicker }: { startCall?: number; start
               <Slide
                 stock={item.stock}
                 call={item.call}
+                tape={item.call ? undefined : data.stocks}
                 active={index === active && !buying}
                 still={frozen}
                 canBuy={data.canBuy}

@@ -31,11 +31,11 @@ It is not a game, a contest or a ranking. There is no token.
 
 | Screen | What it shows | What you can do |
 | --- | --- | --- |
-| Feed | One clip per screen: creators' videos, with a market clip after every second one | Swipe, pause, turn sound on, share, buy |
+| Feed | One clip per screen. "For you" is creators' videos with a market board after every second one. "Market" is a board for every listed stock | Swipe, pause, turn sound on, share, buy |
 | A creator's clip | Their video, their seal and holding band, their caption, the stock's price now and since the call, how many wallets bought | Buy, open the creator's page |
-| Market clip | A stock nobody has called: its price, the day's move, a chart, the pool size | Buy with no fee, or post the first clip |
+| Market board | A stock with no video: its price, the day's move, five days of candles, the pool size, and a tape of every listed stock | Buy with no fee, or post the first clip |
 | Buy sheet | Amount, roughly how much stock you get, the fee, the total | Pick $5, $20 or $50, then hold the button to buy |
-| Receipt | What you bought, the fee paid, the creator's seal | Share it, or get your own link |
+| Receipt | A paper slip: what you bought, what you paid, the fee, stamped with the creator's seal | Share it, or get your own link |
 | Post a call | The stocks your wallet holds, a video, a caption | Pick a stock, add a video, write a caption, post |
 | Creator page | Every clip a creator has posted, each marked sold or not, and their counts | Open any clip |
 | My stocks | The listed stocks in your wallet and what they are worth | Sell back to USDC, with no fee |
@@ -112,9 +112,14 @@ concept.
 - The feed is video edge to edge, with white lettering over it. Every other
   screen is white paper with dark ink.
 - One colour belongs to the app: the vermilion of a name seal.
-- The creator's seal (hanko) sits where a profile picture would, with their
-  holding band under it. It lands like a stamp when the clip starts.
+- The creator's seal (hanko) sits where a profile picture would. It lands
+  like a stamp when the clip starts, and it is pressed on the receipt after
+  a buy, the way a Japanese receipt is stamped.
+- The day's move is lettered as a katakana sound effect over the clip, with
+  the figure under it.
 - The stock's name runs down the edge of its clip in katakana.
+- A market board draws the price as candles, and a tape of every listed
+  stock runs across it in lamp lettering.
 - 株 (stock) is the logo mark, 買 (buy) sits on the buy button, and 売 (sold)
   is stamped across a closed call.
 - Red for up and blue for down, as on Japanese market boards, always with an

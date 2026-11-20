@@ -6,13 +6,14 @@ import { useState, type ReactNode } from "react";
 import { useAccount, useConnect, useDisconnect } from "wagmi";
 import { useMounted } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
-import { nameOf } from "@/lib/names";
+import { nameOf, sealOf } from "@/lib/names";
 import { STEP_EVENT } from "./FeedView";
 import { CloseIcon, DownIcon, HoldingsIcon, HomeIcon, PlusIcon, UpIcon } from "./icons";
+import { Seal } from "./Seal";
 
 /** The phone-width frame every screen sits in: top bar, content, tabs. */
 export function Shell({ children }: { children: ReactNode }) {
-  const { lang, setLang, t } = useLang();
+  const { t } = useLang();
   const pathname = usePathname();
   const account = useAccount();
   // The wallet reconnects in the browser only, so the server render and the
@@ -37,21 +38,21 @@ export function Shell({ children }: { children: ReactNode }) {
               <span className="logo-mark" lang="ja" aria-hidden="true">
                 株
               </span>
-              Stock Up
+              <span className="logo-word">Stock Up</span>
             </Link>
-            <div className="bar-right">
-              <div className="lang" role="group" aria-label="Language">
-                <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>
-                  EN
-                </button>
-                <button type="button" lang="ja" aria-pressed={lang === "ja"} onClick={() => setLang("ja")}>
-                  日本語
-                </button>
-              </div>
-              <button type="button" className="wallet" onClick={() => setWalletOpen(true)}>
-                {address ? nameOf(address) : t("connect")}
-              </button>
-            </div>
+            {/* A connected wallet shows as its seal, the way it will on a clip. */}
+            <button type="button" className="wallet" data-on={!!address} onClick={() => setWalletOpen(true)}>
+              {address ? (
+                <>
+                  <span className="wallet-seal">
+                    <Seal text={sealOf(address)} />
+                  </span>
+                  <span className="wallet-name">{nameOf(address)}</span>
+                </>
+              ) : (
+                t("connect")
+              )}
+            </button>
           </header>
 
           {children}
@@ -94,9 +95,9 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-/** Lists the wallets a visitor can connect, or the one they are using. */
+/** The wallet a visitor is using or can connect, and the language of the app. */
 export function WalletSheet({ onClose }: { onClose: () => void }) {
-  const { t } = useLang();
+  const { lang, setLang, t } = useLang();
   const { address, connector } = useAccount();
   const { connectors, connect, isPending, error } = useConnect();
   const { disconnect } = useDisconnect();
@@ -139,6 +140,18 @@ export function WalletSheet({ onClose }: { onClose: () => void }) {
               {t("disconnect")}
             </button>
           )}
+        </div>
+
+        <div className="setting">
+          <span>{t("language")}</span>
+          <div className="lang" role="group" aria-label={t("language")}>
+            <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>
+              English
+            </button>
+            <button type="button" lang="ja" aria-pressed={lang === "ja"} onClick={() => setLang("ja")}>
+              日本語
+            </button>
+          </div>
         </div>
       </div>
     </div>

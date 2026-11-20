@@ -1,7 +1,9 @@
 import type { SVGProps } from "react";
 
-/** The app's icons: one weight of line, round ends, drawn on a 24 grid. */
-function Icon({ children, ...props }: SVGProps<SVGSVGElement>) {
+type P = SVGProps<SVGSVGElement>;
+
+/** Line icons: one weight of line, round ends, drawn on a 24 grid. */
+function Line({ children, ...props }: P) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -18,81 +20,97 @@ function Icon({ children, ...props }: SVGProps<SVGSVGElement>) {
   );
 }
 
-type P = SVGProps<SVGSVGElement>;
+/** Solid icons, for the ones that sit on top of video and have to hold there. */
+function Solid({ children, ...props }: P) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      {children}
+    </svg>
+  );
+}
 
 export const HomeIcon = (p: P) => (
-  <Icon {...p}>
-    <path d="M4 10.6 12 4l8 6.6V19a1 1 0 0 1-1 1h-4.2v-5.4H9.2V20H5a1 1 0 0 1-1-1z" />
-  </Icon>
+  <Solid {...p}>
+    <path d="M11.3 3.3a1.1 1.1 0 0 1 1.4 0l7.9 6.6c.25.2.4.52.4.85V19.5A1.5 1.5 0 0 1 19.5 21h-3.6a.9.9 0 0 1-.9-.9v-4.2a.9.9 0 0 0-.9-.9H9.9a.9.9 0 0 0-.9.9v4.2a.9.9 0 0 1-.9.9H4.5A1.5 1.5 0 0 1 3 19.5v-8.75c0-.33.15-.64.4-.85z" />
+  </Solid>
 );
 
 export const PlusIcon = (p: P) => (
-  <Icon strokeWidth="2.4" {...p}>
+  <Line strokeWidth="2.6" {...p}>
     <path d="M12 5.5v13M5.5 12h13" />
-  </Icon>
+  </Line>
 );
 
-/** A stock certificate folder: what you hold. */
+/** A case: what you hold. */
 export const HoldingsIcon = (p: P) => (
-  <Icon {...p}>
-    <rect x="3.5" y="7" width="17" height="12.5" rx="2.2" />
-    <path d="M8.5 7V5.6a1.6 1.6 0 0 1 1.6-1.6h3.8a1.6 1.6 0 0 1 1.6 1.6V7M3.5 12.5h17" />
-  </Icon>
+  <Solid {...p}>
+    <path d="M9.6 3.5A2.1 2.1 0 0 0 7.5 5.6V7H5a2.5 2.5 0 0 0-2.5 2.5v1.9h19V9.500A2.5 2.5 0 0 0 19 7h-2.500V5.6a2.1 2.1 0 0 0-2.100-2.100zm5.100 3.500h-5.400V5.600c0-.17.130-.300.300-.300h4.800c.170 0 .300.130.300.300zM2.500 13.200h6.800v.700a1 1 0 0 0 1 1h3.400a1 1 0 0 0 1-1v-.700h6.800V18A2.500 2.500 0 0 1 19 20.500H5A2.500 2.500 0 0 1 2.500 18z" />
+  </Solid>
 );
 
 export const ShareIcon = (p: P) => (
-  <Icon {...p}>
-    <path d="M12 15V4M7.8 7.8 12 3.6l4.2 4.2M5 13v5.4A1.6 1.6 0 0 0 6.6 20h10.8a1.6 1.6 0 0 0 1.6-1.6V13" />
-  </Icon>
+  <Solid {...p}>
+    <path d="M13.6 4.300c0-.900 1.080-1.360 1.730-.740l7 6.700a1.030 1.030 0 0 1 0 1.480l-7 6.700c-.650.620-1.730.160-1.730-.740v-3.180c-4.600-.170-7.900 1.150-10.200 4.330-.420.580-1.340.230-1.270-.490.600-6.400 4.500-10.600 11.470-11.100z" />
+  </Solid>
 );
 
 export const SoundOnIcon = (p: P) => (
-  <Icon {...p}>
-    <path d="M4 9.6v4.8h3.3L12 18.5v-13L7.3 9.6zM15.6 9a4.2 4.2 0 0 1 0 6M18.2 6.4a8 8 0 0 1 0 11.2" />
-  </Icon>
+  <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true" {...p}>
+    <path stroke="none" d="M11.300 4.300a1 1 0 0 1 1.700.700v14a1 1 0 0 1-1.700.700L7 15.500H4.500A1.500 1.500 0 0 1 3 14v-4a1.500 1.500 0 0 1 1.500-1.500H7z" />
+    <path fill="none" d="M16 9.200a4 4 0 0 1 0 5.600M18.600 6.600a7.700 7.700 0 0 1 0 10.800" />
+  </svg>
 );
 
 export const SoundOffIcon = (p: P) => (
-  <Icon {...p}>
-    <path d="M4 9.6v4.8h3.3L12 18.5v-13L7.3 9.6zM16 9.5l5 5M21 9.5l-5 5" />
-  </Icon>
+  <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true" {...p}>
+    <path stroke="none" d="M11.300 4.300a1 1 0 0 1 1.700.700v14a1 1 0 0 1-1.700.700L7 15.500H4.500A1.500 1.500 0 0 1 3 14v-4a1.500 1.500 0 0 1 1.500-1.500H7z" />
+    <path fill="none" d="m16.500 9.500 5 5M21.500 9.500l-5 5" />
+  </svg>
 );
 
 /** People who bought through a call. */
 export const BuyersIcon = (p: P) => (
-  <Icon {...p}>
-    <circle cx="9" cy="8.4" r="3.2" />
-    <path d="M3.2 19.2a5.8 5.8 0 0 1 11.6 0M15.6 5.5a3.2 3.2 0 0 1 0 5.8M17.4 14.2a5.6 5.6 0 0 1 3.4 5" />
-  </Icon>
+  <Solid {...p}>
+    <circle cx="9" cy="8" r="3.700" />
+    <path d="M2.200 19.100C2.200 15.700 5.200 13.400 9 13.400s6.800 2.300 6.800 5.700c0 .770-.620 1.400-1.400 1.400H3.600c-.770 0-1.400-.630-1.400-1.400z" />
+    <path d="M16.100 11.600a3.300 3.300 0 1 0-1.300-6.330 5.400 5.400 0 0 1 .200 5.530c.330.500.700.800 1.100.800zM17.500 20.500h2.900c.770 0 1.400-.630 1.400-1.400 0-2.900-2.100-4.900-5-5.400a7.200 7.200 0 0 1 1.200 4.100c0 1-.200 1.900-.500 2.700z" />
+  </Solid>
 );
 
 export const PlayIcon = (p: P) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...p}>
-    <path d="M7 4.6v14.8a1 1 0 0 0 1.5.9l12.3-7.4a1 1 0 0 0 0-1.8L8.5 3.7A1 1 0 0 0 7 4.6z" />
-  </svg>
+  <Solid {...p}>
+    <path d="M7 4.600v14.800a1 1 0 0 0 1.500.900l12.300-7.400a1 1 0 0 0 0-1.800L8.500 3.700A1 1 0 0 0 7 4.600z" />
+  </Solid>
+);
+
+/** A tick: the creator holds the stock. */
+export const CheckIcon = (p: P) => (
+  <Line strokeWidth="3" {...p}>
+    <path d="m5.500 12.500 4.200 4.200 8.800-9.400" />
+  </Line>
 );
 
 export const CloseIcon = (p: P) => (
-  <Icon strokeWidth="2.4" {...p}>
+  <Line strokeWidth="2.400" {...p}>
     <path d="m6 6 12 12M18 6 6 18" />
-  </Icon>
+  </Line>
 );
 
 export const UpIcon = (p: P) => (
-  <Icon strokeWidth="2.2" {...p}>
-    <path d="m6 14.5 6-6 6 6" />
-  </Icon>
+  <Line strokeWidth="2.200" {...p}>
+    <path d="m6 14.500 6-6 6 6" />
+  </Line>
 );
 
 export const DownIcon = (p: P) => (
-  <Icon strokeWidth="2.2" {...p}>
-    <path d="m6 9.5 6 6 6-6" />
-  </Icon>
+  <Line strokeWidth="2.200" {...p}>
+    <path d="m6 9.500 6 6 6-6" />
+  </Line>
 );
 
 export const VideoIcon = (p: P) => (
-  <Icon {...p}>
-    <rect x="3.5" y="6" width="12" height="12" rx="2.4" />
-    <path d="m15.5 10.6 5-2.8v8.4l-5-2.8" />
-  </Icon>
+  <Line {...p}>
+    <rect x="3.500" y="6" width="12" height="12" rx="2.400" />
+    <path d="m15.500 10.600 5-2.800v8.400l-5-2.800" />
+  </Line>
 );

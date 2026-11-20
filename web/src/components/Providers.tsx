@@ -39,7 +39,7 @@ function Frame() {
               <span className="logo-mark" lang="ja" aria-hidden="true">
                 株
               </span>
-              Stock Up
+              <span className="logo-word">Stock Up</span>
             </span>
           </header>
         </main>

@@ -9,9 +9,19 @@ import { nameOf, sealOf } from "@/lib/names";
 import { setMuted, useMuted } from "@/lib/sound";
 import { hueStyle } from "@/lib/stocks";
 import type { CallView, StockView } from "@/lib/types";
-import { Area, Spark } from "./Chart";
-import { BuyersIcon, PlayIcon, ShareIcon, SoundOffIcon, SoundOnIcon } from "./icons";
+import { Candles, Spark } from "./Chart";
+import { BuyersIcon, CheckIcon, PlayIcon, ShareIcon, SoundOffIcon, SoundOnIcon } from "./icons";
 import { Seal } from "./Seal";
+
+/** The sound a move makes. Katakana in every language: it is lettering, not a label. */
+function soundFor(change: number): string {
+  if (change >= 5) return "ドドドッ";
+  if (change >= 2) return "グンッ";
+  if (change >= 0) return "じわっ";
+  if (change > -2) return "しーん";
+  if (change > -5) return "ガクッ";
+  return "ズドーン";
+}
 
 /** What the desk says about a stock nobody has called. Numbers come straight from the feed. */
 function narration(stock: StockView, name: string, t: Translate): string {
@@ -36,10 +46,27 @@ function Move({ value, digits = 2 }: { value: number; digits?: number }) {
   );
 }
 
+/** The day's move as a sound effect, with the figure under it. */
+function Sfx({ change, label }: { change: number; label: string }) {
+  return (
+    <p className="sfx" data-up={change >= 0}>
+      <b lang="ja" aria-hidden="true">
+        {soundFor(change)}
+      </b>
+      <span>
+        <Move value={change} />
+        <small>{label}</small>
+      </span>
+    </p>
+  );
+}
+
 export type SlideProps = {
   stock: StockView;
-  /** The creator's call, or nothing for a market clip. */
+  /** The creator's call, or nothing for a market board. */
   call?: CallView;
+  /** Every listed stock, for the tape across a market board. */
+  tape?: StockView[];
   /** True for the clip that fills the screen. Only that one plays. */
   active: boolean;
   /** False where the visitor may not buy. */
@@ -52,10 +79,10 @@ export type SlideProps = {
 /**
  * One clip in the feed. A creator's call plays their video, with their seal,
  * their words and the stock laid over it. A stock nobody has called yet gets
- * a market clip drawn from its numbers instead. Either way the buy button is
- * in the same place.
+ * a market board drawn from its numbers instead. Either way the dock at the
+ * bottom is where it is bought.
  */
-export function Slide({ stock, call, active, canBuy, onBuy, still }: SlideProps) {
+export function Slide({ stock, call, tape, active, canBuy, onBuy, still }: SlideProps) {
   const { lang, t } = useLang();
   const muted = useMuted();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -82,7 +109,7 @@ export function Slide({ stock, call, active, canBuy, onBuy, still }: SlideProps)
     v.muted = muted;
     if (still) {
       v.pause();
-      v.currentTime = 2.6;
+      v.currentTime = 1.2;
     } else if (active && !paused) {
       v.play().catch(() => {});
     } else {
@@ -134,6 +161,7 @@ export function Slide({ stock, call, active, canBuy, onBuy, still }: SlideProps)
     <article
       className="slide"
       style={hueStyle(stock.ticker)}
+      data-kind={video ? "video" : "market"}
       data-active={active}
       data-sold={sold}
       data-still={!!still}
@@ -173,33 +201,49 @@ export function Slide({ stock, call, active, canBuy, onBuy, still }: SlideProps)
         </span>
       )}
 
-      {/* A stock with no video is drawn from its numbers. */}
-      {!video && (
-        <div className="board">
-          <p className="board-kicker">{call ? nameOf(call.creator) : t("marketClip")}</p>
-          <h2 className="board-ticker">{stock.ticker}</h2>
-          <p className="board-name">{name}</p>
-          <p className="board-price">
-            {usd(sharePrice)}
-            <span className={`move ${up ? "lit-up" : "lit-down"}`}>
-              <Move value={stock.change} />
-              <small>{t("today")}</small>
-            </span>
-          </p>
-          <div className={up ? "lit-up" : "lit-down"}>
-            <Area candles={candles} />
+      {video ? (
+        <Sfx change={stock.change} label={t("today")} />
+      ) : (
+        <>
+          {tape && tape.length > 0 && (
+            <div className="tape" aria-hidden="true">
+              {/* Written out twice, so the run can loop without a seam. */}
+              <div className="tape-run">
+                {[...tape, ...tape].map((s, i) => (
+                  <span key={i}>
+                    {s.ticker}
+                    <span>{(s.price / s.multiplier).toFixed(2)}</span>
+                    <span className={s.change >= 0 ? "lit-up" : "lit-down"}>
+                      <Move value={s.change} />
+                    </span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="board">
+            <p className="board-kicker">{call ? nameOf(call.creator) : t("marketClip")}</p>
+            <h2 className="board-ticker" data-long={stock.ticker.length > 4}>
+              {stock.ticker}
+            </h2>
+            <p className="board-name">{name}</p>
+            <div className="board-price">
+              {usd(sharePrice)}
+              <Sfx change={stock.change} label={t("today")} />
+            </div>
+            <Candles candles={candles} />
+            <dl className="board-facts">
+              <div>
+                <dt>{t("factPool")}</dt>
+                <dd>{usdCompact(stock.pool)}</dd>
+              </div>
+              <div>
+                <dt>{t("factVolume")}</dt>
+                <dd>{usdCompact(stock.volume)}</dd>
+              </div>
+            </dl>
           </div>
-          <dl className="board-facts">
-            <div>
-              <dt>{t("factPool")}</dt>
-              <dd>{usdCompact(stock.pool)}</dd>
-            </div>
-            <div>
-              <dt>{t("factVolume")}</dt>
-              <dd>{usdCompact(stock.volume)}</dd>
-            </div>
-          </dl>
-        </div>
+        </>
       )}
 
       <p className="tate" lang="ja" aria-hidden="true">
@@ -213,92 +257,97 @@ export function Slide({ stock, call, active, canBuy, onBuy, still }: SlideProps)
         </p>
       )}
 
-      <aside className="rail">
-        {call && (
-          <Link className="rail-item rail-seal" href={`/u/${call.creator}`} aria-label={nameOf(call.creator)}>
-            <span className="seal-disc">
-              <Seal text={sealOf(call.creator)} />
-            </span>
-            <span className="rail-band" data-sold={sold}>
-              {sold ? t("sold") : bandLabel}
-            </span>
-          </Link>
-        )}
-        {call && (
-          <span className="rail-item">
-            <BuyersIcon />
-            {call.buyers === 0 ? t("boughtNone") : t("boughtShort", { n: call.buyers })}
-          </span>
-        )}
-        <button type="button" className="rail-item" onClick={share}>
-          <ShareIcon />
-          {copied ? t("copiedShort") : t("share")}
-        </button>
-        {video && (
-          <button type="button" className="rail-item" onClick={() => setMuted(!muted)} aria-pressed={!muted}>
-            {muted ? <SoundOffIcon /> : <SoundOnIcon />}
-            {muted ? t("soundOff") : t("soundOn")}
-          </button>
-        )}
-      </aside>
+      <div className="bottom">
+        <div className="over">
+          <div className="meta">
+            {call ? (
+              <>
+                <Link className="who" href={`/u/${call.creator}`}>
+                  {nameOf(call.creator)}
+                  <span className="proof" data-sold={sold}>
+                    {!sold && <CheckIcon />}
+                    {sold ? t("sold") : t("holds", { band: bandLabel })}
+                  </span>
+                </Link>
+                <p className="stamp-line">
+                  {postedShare !== null
+                    ? t("calledAt", { date: day(call.postedAt, lang), price: usd(postedShare) })
+                    : t("calledOn", { date: day(call.postedAt, lang) })}
+                </p>
+              </>
+            ) : (
+              <p className="who">{t("desk")}</p>
+            )}
 
-      <div className="meta">
-        {call ? (
-          <Link className="who" href={`/u/${call.creator}`}>
-            {nameOf(call.creator)}
-            <small>
-              {sold ? t("sold") : t("holds", { band: bandLabel })}
-              {" · "}
-              {postedShare !== null
-                ? t("calledAt", { date: day(call.postedAt, lang), price: usd(postedShare) })
-                : t("calledOn", { date: day(call.postedAt, lang) })}
-            </small>
-          </Link>
-        ) : (
-          <p className="who">{t("desk")}</p>
-        )}
+            <p className={call && !video ? "caption quote" : "caption"}>{call ? call.line : narration(stock, name, t)}</p>
 
-        <p className="caption">{call ? call.line : narration(stock, name, t)}</p>
-        {!call && canBuy && (
-          <Link className="nudge" href={`/new?stock=${stock.ticker}`}>
-            {t("postFirst", { ticker: stock.ticker })}
-          </Link>
-        )}
+            {!call && canBuy && (
+              <Link className="nudge" href={`/new?stock=${stock.ticker}`}>
+                {t("postFirst", { ticker: stock.ticker })}
+              </Link>
+            )}
+          </div>
 
-        {video && (
-          <div className="strip">
-            <span className="strip-ticker">{stock.ticker}</span>
-            <span className="strip-mid">
-              <span className="strip-price">
-                {usd(sharePrice)}
-                <span className={up ? "lit-up" : "lit-down"}>
+          <aside className="rail">
+            {call && (
+              <Link className="rail-item rail-seal" href={`/u/${call.creator}`} aria-label={nameOf(call.creator)}>
+                <span className="seal-disc">
+                  <Seal text={sealOf(call.creator)} />
+                </span>
+              </Link>
+            )}
+            {call && (
+              <span className="rail-item">
+                <BuyersIcon />
+                {call.buyers === 0 ? t("boughtNone") : t("boughtShort", { n: call.buyers })}
+              </span>
+            )}
+            <button type="button" className="rail-item" onClick={share}>
+              <ShareIcon />
+              {copied ? t("copiedShort") : t("share")}
+            </button>
+            {video && (
+              <button type="button" className="rail-item" onClick={() => setMuted(!muted)} aria-pressed={!muted}>
+                {muted ? <SoundOffIcon /> : <SoundOnIcon />}
+                {muted ? t("soundOff") : t("soundOn")}
+              </button>
+            )}
+          </aside>
+        </div>
+
+        <div className="dock">
+          {video && (
+            <div className="strip">
+              <span className="strip-ticker">{stock.ticker}</span>
+              <span className="strip-mid">
+                <span className="strip-name">{name}</span>
+                <span className="strip-price">{usd(sharePrice)}</span>
+              </span>
+              <span className={up ? "lit-up" : "lit-down"}>
+                <Spark candles={candles} />
+              </span>
+              <span className="strip-side">
+                <span className={`chg ${up ? "lit-up" : "lit-down"}`}>
                   <Move value={stock.change} />
                 </span>
+                <small>{since !== null ? t("sinceCallPct", { x: pct(since, 1) }) : t("today")}</small>
               </span>
-              <span className="strip-note">
-                {since !== null ? t("sinceCallPct", { x: pct(since, 1) }) : name}
-              </span>
-            </span>
-            <span className={up ? "lit-up" : "lit-down"}>
-              <Spark candles={candles} />
-            </span>
-          </div>
-        )}
-      </div>
+            </div>
+          )}
 
-      <div className="cta">
-        {sold ? (
-          <p className="closed">{t("closedLink")}</p>
-        ) : !canBuy ? (
-          <p className="closed">{t("notHere")}</p>
-        ) : (
-          <button type="button" className="buy" onClick={onBuy}>
-            <span className="buy-mark" lang="ja" aria-hidden="true">
-              買
-            </span>
-            {t("buyOf", { usd: "$5", ticker: stock.ticker })}
-          </button>
-        )}
+          {sold ? (
+            <p className="closed">{t("closedLink")}</p>
+          ) : !canBuy ? (
+            <p className="closed">{t("notHere")}</p>
+          ) : (
+            <button type="button" className="buy" onClick={onBuy}>
+              <span className="buy-mark" lang="ja" aria-hidden="true">
+                買
+              </span>
+              {t("buyOf", { usd: "$5", ticker: stock.ticker })}
+            </button>
+          )}
+        </div>
       </div>
 
       {video && (

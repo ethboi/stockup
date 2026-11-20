@@ -260,10 +260,8 @@ legend {
   padding-bottom: 1px;
 }
 
-.bar-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.bar[data-over="true"] .logo-word {
+  display: none;
 }
 
 .lang {
@@ -274,9 +272,9 @@ legend {
 }
 
 .lang button {
-  padding: 4px 9px;
+  padding: 6px 13px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1.3;
   color: var(--ink-2);
@@ -290,20 +288,49 @@ legend {
 }
 
 .wallet {
-  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
   border-radius: 999px;
   background: var(--ink);
   color: #fff;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
-  line-height: 1.3;
-  max-width: 132px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1;
+  max-width: 150px;
   white-space: nowrap;
 }
 
-.bar[data-over="true"] .lang,
+.wallet[data-on="true"] {
+  padding-left: 4px;
+}
+
+.wallet-seal {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.wallet-seal .seal {
+  width: 22px;
+  height: 22px;
+}
+
+/* Over the feed there is only room for the seal. */
+.bar[data-over="true"] .wallet-name {
+  display: none;
+}
+
+.bar[data-over="true"] .wallet[data-on="true"] {
+  padding: 0 4px;
+}
+
 .bar[data-over="true"] .wallet {
   background: var(--glass);
   -webkit-backdrop-filter: blur(14px);
@@ -311,14 +338,17 @@ legend {
   box-shadow: inset 0 0 0 1px var(--glass-rule);
 }
 
-.bar[data-over="true"] .lang button {
-  color: rgba(255, 255, 255, 0.72);
-}
-
-.bar[data-over="true"] .lang button[aria-pressed="true"] {
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--ink);
-  box-shadow: none;
+/* A setting, at the foot of a sheet. */
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 /* Bottom tabs */
@@ -375,816 +405,6 @@ legend {
 .tabs a .tab-plus svg {
   width: 20px;
   height: 20px;
-}
-
-/* ------------------------------------------------------------------ */
-/* The feed: one clip per screen                                       */
-/* ------------------------------------------------------------------ */
-
-.feed {
-  height: 100%;
-  overflow-y: auto;
-  scroll-snap-type: y mandatory;
-  scrollbar-width: none;
-  overscroll-behavior: contain;
-}
-
-.feed::-webkit-scrollbar {
-  display: none;
-}
-
-/* Each clip has a slot the height of the screen, filled or not. */
-.slot {
-  height: 100%;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-  background: #000;
-}
-
-.slide {
-  position: relative;
-  height: 100%;
-  overflow: hidden;
-  background: #000;
-  color: #fff;
-}
-
-.notice {
-  height: 100%;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 14px;
-  padding: 28px;
-  text-align: center;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.8);
-  background: #000;
-}
-
-.notice .logo-mark {
-  width: 52px;
-  height: 52px;
-  border-radius: 13px;
-  font-size: 34px;
-  animation: breathe 1.6s ease-in-out infinite;
-}
-
-@keyframes breathe {
-  50% {
-    opacity: 0.45;
-  }
-}
-
-/* What plays behind the words: a video, or a drawn backdrop. */
-
-.media {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-video.media {
-  object-fit: cover;
-  background: #000;
-}
-
-.media-tap {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  cursor: pointer;
-}
-
-/* Until the first frame arrives, the stock's own colour stands in. */
-.media-wait {
-  background:
-    radial-gradient(120% 70% at 20% 10%, color-mix(in srgb, var(--hue) 55%, transparent), transparent 70%),
-    radial-gradient(90% 60% at 90% 80%, color-mix(in srgb, var(--hue) 35%, transparent), transparent 70%), #0c0c10;
-  transition: opacity 300ms linear;
-  pointer-events: none;
-}
-
-.media-wait[data-gone="true"] {
-  opacity: 0;
-}
-
-.slide[data-sold="true"] video.media {
-  filter: grayscale(1) brightness(0.45);
-}
-
-/* Shade at the top and bottom so white lettering holds on any footage. */
-.shade {
-  position: absolute;
-  left: 0;
-  right: 0;
-  pointer-events: none;
-}
-
-.shade-top {
-  top: 0;
-  height: 150px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent);
-}
-
-.shade-bottom {
-  bottom: 0;
-  height: 62%;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.55) 34%, transparent 100%);
-}
-
-.paused {
-  position: absolute;
-  top: 44%;
-  left: 50%;
-  width: 76px;
-  height: 76px;
-  margin: -38px 0 0 -38px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.42);
-  pointer-events: none;
-  animation: pop 160ms var(--ease);
-}
-
-.paused svg {
-  width: 34px;
-  height: 34px;
-  margin-left: 4px;
-}
-
-@keyframes pop {
-  from {
-    transform: scale(1.3);
-    opacity: 0;
-  }
-}
-
-/* The stock's name in Japanese, running down the edge like a film title. */
-.tate {
-  position: absolute;
-  top: calc(var(--bar) + 14px);
-  right: 16px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  writing-mode: vertical-rl;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.32em;
-  line-height: 1;
-  white-space: nowrap;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
-  pointer-events: none;
-}
-
-.tate::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  background: var(--shu);
-}
-
-.tate::after {
-  content: "";
-  width: 1px;
-  height: 34px;
-  background: rgba(255, 255, 255, 0.5);
-}
-
-/* The rail: who made the clip, how many bought, share, sound. */
-
-.rail {
-  position: absolute;
-  right: 10px;
-  bottom: 168px;
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-}
-
-.rail-item {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  min-width: 48px;
-  font-size: 11.5px;
-  font-weight: 700;
-  line-height: 1.2;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
-}
-
-.rail-item svg {
-  width: 28px;
-  height: 28px;
-  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.5));
-}
-
-/* The creator's seal sits where a profile picture would, on its own
-   disc of paper. The band under it is how much of the stock they hold. */
-.rail-seal {
-  position: relative;
-  margin-bottom: 6px;
-}
-
-.seal-disc {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
-}
-
-.seal-disc .seal {
-  width: 44px;
-  height: 44px;
-}
-
-.rail-band {
-  position: absolute;
-  left: 50%;
-  bottom: -9px;
-  transform: translateX(-50%);
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--shu);
-  color: #fff;
-  font-size: 10.5px;
-  font-weight: 800;
-  line-height: 1.3;
-  white-space: nowrap;
-  text-shadow: none;
-}
-
-.rail-band[data-sold="true"] {
-  background: #2a2a2e;
-}
-
-/* The seal lands like a stamp when the clip starts. */
-.slide[data-active="true"] .rail-seal .seal-disc {
-  animation: stamp 420ms var(--ease) 500ms backwards;
-}
-
-@keyframes stamp {
-  0% {
-    transform: scale(1.7) rotate(-14deg);
-    opacity: 0;
-  }
-  60% {
-    transform: scale(0.94) rotate(0deg);
-    opacity: 1;
-  }
-}
-
-/* The words at the bottom left. */
-
-.meta {
-  position: absolute;
-  left: var(--pad);
-  right: 76px;
-  bottom: 84px;
-  display: grid;
-  gap: 8px;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
-}
-
-.who {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 2px 8px;
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 1.25;
-}
-
-.who small {
-  font-size: 12.5px;
-  font-weight: 500;
-  opacity: 0.85;
-}
-
-.caption {
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 1.45;
-  text-wrap: pretty;
-  overflow-wrap: anywhere;
-}
-
-/* The stock, as a strip of glass: ticker, price, the day's move, a line. */
-.strip {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px 8px 8px;
-  border-radius: var(--r);
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(18px) saturate(1.3);
-  backdrop-filter: blur(18px) saturate(1.3);
-  box-shadow: inset 0 0 0 1px var(--glass-rule);
-  text-shadow: none;
-}
-
-.strip-ticker {
-  display: grid;
-  place-items: center;
-  min-width: 52px;
-  height: 36px;
-  padding: 0 8px;
-  border-radius: 9px;
-  background: #fff;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-}
-
-.strip-mid {
-  min-width: 0;
-  display: grid;
-  line-height: 1.25;
-}
-
-.strip-price {
-  font-size: 15.5px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.strip-price span {
-  margin-left: 6px;
-  font-size: 12.5px;
-  font-weight: 700;
-}
-
-.strip-note {
-  font-size: 11.5px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.78);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.spark {
-  width: 62px;
-  height: 30px;
-  overflow: visible;
-}
-
-.lit-up {
-  color: var(--up-lit);
-}
-
-.lit-down {
-  color: var(--down-lit);
-}
-
-/* The buy button */
-
-.cta {
-  position: absolute;
-  left: var(--pad);
-  right: var(--pad);
-  bottom: 18px;
-}
-
-.buy {
-  position: relative;
-  width: 100%;
-  height: 54px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 0 18px;
-  border-radius: 16px;
-  background: var(--shu);
-  color: #fff;
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: 0.005em;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 8px 24px rgba(232, 57, 29, 0.38);
-  transition:
-    transform 120ms var(--ease),
-    background 120ms linear;
-}
-
-.buy:active {
-  transform: scale(0.975);
-  background: var(--shu-press);
-}
-
-.buy small {
-  font-size: 12.5px;
-  font-weight: 700;
-  opacity: 0.82;
-}
-
-/* 買, "buy", as a small seal at the front of the button. */
-.buy-mark {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #fff;
-  color: var(--shu);
-  font-family: var(--font-seal), serif;
-  font-size: 17px;
-  font-weight: 800;
-  line-height: 1;
-  padding-bottom: 1px;
-}
-
-.closed {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 54px;
-  padding: 10px 16px;
-  border-radius: 16px;
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  box-shadow: inset 0 0 0 1px var(--glass-rule);
-  font-size: 13.5px;
-  font-weight: 700;
-  line-height: 1.4;
-  text-align: center;
-  color: rgba(255, 255, 255, 0.86);
-}
-
-/* A closed call is stamped 売, "sold". */
-.sold-stamp {
-  position: absolute;
-  top: 34%;
-  left: 50%;
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  padding: 10px 22px 12px;
-  border: 4px solid var(--up-lit);
-  border-radius: 14px;
-  color: var(--up-lit);
-  transform: translate(-50%, -50%) rotate(-9deg);
-  pointer-events: none;
-}
-
-.sold-stamp b {
-  font-family: var(--font-seal), serif;
-  font-size: 76px;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.sold-stamp span {
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-
-.slide[data-active="true"] .sold-stamp {
-  animation: stamp-sold 460ms var(--ease) 350ms backwards;
-}
-
-@keyframes stamp-sold {
-  0% {
-    transform: translate(-50%, -50%) rotate(-9deg) scale(1.8);
-    opacity: 0;
-  }
-  62% {
-    transform: translate(-50%, -50%) rotate(-9deg) scale(0.95);
-    opacity: 1;
-  }
-}
-
-/* How far through the clip is. */
-.progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.progress i {
-  display: block;
-  height: 100%;
-  background: #fff;
-  transform-origin: left;
-  transform: scaleX(0);
-}
-
-/* A market clip: a stock nobody has made a video for yet, drawn from its
-   numbers. The backdrop is two slow lights in the stock's own colour. */
-
-.market {
-  background: #0a0a0d;
-  overflow: hidden;
-}
-
-.market::before,
-.market::after {
-  content: "";
-  position: absolute;
-  width: 130%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  filter: blur(70px);
-}
-
-.market::before {
-  left: -55%;
-  top: -18%;
-  background: var(--hue);
-  opacity: 0.5;
-  animation: drift-a 14s ease-in-out infinite alternate;
-}
-
-.market::after {
-  right: -70%;
-  bottom: -4%;
-  background: color-mix(in srgb, var(--hue) 50%, #2b5fe3);
-  opacity: 0.32;
-  animation: drift-b 17s ease-in-out infinite alternate;
-}
-
-@keyframes drift-a {
-  to {
-    transform: translate(18%, 10%);
-  }
-}
-
-@keyframes drift-b {
-  to {
-    transform: translate(-14%, -12%);
-  }
-}
-
-.slide:not([data-active="true"]) .market::before,
-.slide:not([data-active="true"]) .market::after {
-  animation-play-state: paused;
-}
-
-.board {
-  position: absolute;
-  left: var(--pad);
-  right: var(--pad);
-  top: calc(var(--bar) + 4dvh);
-  display: grid;
-  gap: 4px;
-}
-
-.board-kicker {
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  opacity: 0.72;
-}
-
-.board-ticker {
-  font-size: clamp(56px, 20cqw, 88px);
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 0.98;
-}
-
-.board-name {
-  font-size: 16px;
-  font-weight: 500;
-  opacity: 0.85;
-}
-
-.board-price {
-  margin-top: 14px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 34px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.move {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0;
-}
-
-.move small {
-  font-size: 11.5px;
-  font-weight: 500;
-  opacity: 0.8;
-}
-
-.board-chart {
-  display: block;
-  width: 100%;
-  height: 19dvh;
-  max-height: 180px;
-  margin-top: 18px;
-  overflow: visible;
-}
-
-.board-facts {
-  display: flex;
-  gap: 26px;
-  margin-top: 16px;
-}
-
-.board-facts dt {
-  font-size: 12px;
-  font-weight: 500;
-  opacity: 0.7;
-}
-
-.board-facts dd {
-  font-size: 17px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-/* An invitation to be the first creator on a stock. */
-.nudge {
-  justify-self: start;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  box-shadow: inset 0 0 0 1px var(--glass-rule);
-  font-size: 12.5px;
-  font-weight: 700;
-  text-shadow: none;
-}
-
-.chart-line {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.spark .chart-line {
-  stroke-width: 2;
-}
-
-.chart-fill {
-  fill: currentColor;
-  opacity: 0.16;
-}
-
-.slide[data-active="true"] .board-chart .chart-line {
-  stroke-dasharray: 1;
-  animation: draw 1.6s var(--ease) 250ms backwards;
-}
-
-.slide[data-active="true"] .board-chart .chart-fill {
-  animation: fade 900ms linear 1.2s backwards;
-}
-
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}
-
-.slide[data-active="true"] .board > * {
-  animation: rise 520ms var(--ease) backwards;
-}
-
-.slide[data-active="true"] .board > :nth-child(2) {
-  animation-delay: 60ms;
-}
-
-.slide[data-active="true"] .board > :nth-child(3) {
-  animation-delay: 120ms;
-}
-
-.slide[data-active="true"] .board > :nth-child(4) {
-  animation-delay: 200ms;
-}
-
-@keyframes rise {
-  from {
-    transform: translateY(14px);
-    opacity: 0;
-  }
-}
-
-/* A creator's words with no video behind them, set large. */
-.quote {
-  position: absolute;
-  left: var(--pad);
-  right: 76px;
-  top: 30%;
-  font-size: 27px;
-  font-weight: 800;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-
-@media (max-height: 700px) {
-  .tate {
-    display: none;
-  }
-
-  .rail {
-    gap: 12px;
-    bottom: 160px;
-  }
-
-  .rail-item svg {
-    width: 25px;
-    height: 25px;
-  }
-
-  .seal-disc {
-    width: 46px;
-    height: 46px;
-  }
-
-  .seal-disc .seal {
-    width: 39px;
-    height: 39px;
-  }
-}
-
-.slide[data-still="true"] *,
-.slide[data-still="true"] *::before,
-.slide[data-still="true"] *::after {
-  animation: none !important;
-  transition: none !important;
-}
-
-/* Up and down between clips, for a mouse. */
-.steps {
-  display: none;
-}
-
-@media (min-width: 900px) and (hover: hover) {
-  .steps {
-    position: absolute;
-    z-index: 2;
-    left: calc(50% + 215px + 18px);
-    bottom: calc((100dvh - min(100dvh - 48px, 880px)) / 2 + 8px);
-    display: grid;
-    gap: 10px;
-  }
-
-  .steps button {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
-    transition: background 120ms linear;
-  }
-
-  .steps button:hover {
-    background: rgba(255, 255, 255, 0.2);
-  }
-
-  .steps button:disabled {
-    opacity: 0.3;
-    cursor: default;
-  }
-
-  .steps svg {
-    width: 22px;
-    height: 22px;
-  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1447,46 +667,152 @@ video.media {
   line-height: 1.45;
 }
 
-/* The receipt after a buy: the creator's seal, stamped on paper. */
-
-.receipt {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  margin: 6px 0 20px;
-  text-align: center;
+/* Who a buy goes through, at the top of the buy sheet. */
+.via {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  background: var(--shu-wash);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
 }
 
-.receipt .seal {
-  width: 92px;
-  height: 92px;
-  margin-bottom: 10px;
-  transform: rotate(-8deg);
-  animation: stamp 460ms var(--ease) 120ms backwards;
+.via .seal {
+  flex: none;
+  width: 38px;
+  height: 38px;
 }
 
-.receipt-mark {
-  display: grid;
-  place-items: center;
-  width: 84px;
-  height: 84px;
-  margin-bottom: 12px;
-  border-radius: 50%;
+.via small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+/* The receipt after a buy: a slip of paper, torn off along the bottom, with
+   the creator's seal pressed on it the way a Japanese receipt is stamped. */
+.slip {
+  --zig: 7px;
+  position: relative;
+  margin: 2px 0 20px;
+  padding: 16px 16px 26px;
+  border-radius: 8px 8px 0 0;
+  background: #f5f4ef;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--zig)) 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--zig)) 100%;
+  animation: print 520ms var(--ease) backwards;
+}
+
+@keyframes print {
+  from {
+    transform: translateY(-18px);
+    opacity: 0;
+  }
+}
+
+.slip-head {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed #c8c6bd;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.slip-head [lang="ja"] {
+  font-family: var(--font-seal), serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: var(--ink);
+}
+
+.slip-no {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.slip-big {
+  margin: 14px 0 10px;
+  font-family: var(--font-display), var(--font-ui), sans-serif;
+  font-size: 32px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.slip-big small {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-ui), sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+
+.slip-lines div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  font-size: 14px;
+}
+
+.slip-lines dt {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.slip-lines dd {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.slip-seal {
+  position: absolute;
+  top: 46px;
+  right: 16px;
+  mix-blend-mode: multiply;
+  animation: stamp 460ms var(--ease) 420ms backwards;
+}
+
+.slip-seal .seal {
+  width: 82px;
+  height: 82px;
+  transform: rotate(-10deg);
+}
+
+.slip-seal .buy-mark {
+  width: 76px;
+  height: 76px;
   background: var(--shu);
   color: #fff;
-  font-family: var(--font-seal), serif;
-  font-size: 46px;
-  font-weight: 800;
-  line-height: 1;
-  transform: rotate(-8deg);
-  animation: stamp 460ms var(--ease) 120ms backwards;
+  font-size: 42px;
+  transform: rotate(-10deg);
 }
 
-.receipt p {
-  font-size: 14.5px;
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--ink-2);
+@keyframes stamp {
+  0% {
+    transform: scale(1.7) rotate(-14deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(0.94) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1500,10 +826,11 @@ video.media {
 }
 
 .h1 {
-  font-size: 26px;
-  font-weight: 800;
+  font-family: var(--font-display), var(--font-ui), sans-serif;
+  font-size: 25px;
+  font-weight: 400;
   line-height: 1.2;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
 .lede {
