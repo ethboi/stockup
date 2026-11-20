@@ -114,3 +114,17 @@ export const VideoIcon = (p: P) => (
     <path d="m15.500 10.600 5-2.800v8.400l-5-2.800" />
   </Line>
 );
+
+/** A filled triangle pointing up: a price that rose. */
+export const RiseIcon = (p: P) => (
+  <Solid {...p}>
+    <path d="M10.7 5.2a1.5 1.5 0 0 1 2.6 0l7.5 12.6a1.5 1.5 0 0 1-1.300 2.2H4.500a1.500 1.500 0 0 1-1.300-2.200z" />
+  </Solid>
+);
+
+/** The same pointing down: a price that fell. */
+export const FallIcon = (p: P) => (
+  <Solid {...p}>
+    <path d="M13.300 18.800a1.500 1.500 0 0 1-2.600 0L3.200 6.200A1.500 1.500 0 0 1 4.500 4h15a1.500 1.500 0 0 1 1.300 2.200z" />
+  </Solid>
+);

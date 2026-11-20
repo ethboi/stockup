@@ -5,23 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { day, pct, usd, usdCompact } from "@/lib/format";
 import { priceAt, useCandles } from "@/lib/hooks";
 import { useLang, type Translate } from "@/lib/i18n";
-import { nameOf, sealOf } from "@/lib/names";
+import { nameOf } from "@/lib/names";
 import { setMuted, useMuted } from "@/lib/sound";
 import { hueStyle } from "@/lib/stocks";
 import type { CallView, StockView } from "@/lib/types";
+import { Avatar } from "./Avatar";
 import { Candles, Spark } from "./Chart";
-import { BuyersIcon, CheckIcon, PlayIcon, ShareIcon, SoundOffIcon, SoundOnIcon } from "./icons";
-import { Seal } from "./Seal";
-
-/** The sound a move makes. Katakana in every language: it is lettering, not a label. */
-function soundFor(change: number): string {
-  if (change >= 5) return "ドドドッ";
-  if (change >= 2) return "グンッ";
-  if (change >= 0) return "じわっ";
-  if (change > -2) return "しーん";
-  if (change > -5) return "ガクッ";
-  return "ズドーン";
-}
+import { BuyersIcon, CheckIcon, FallIcon, PlayIcon, RiseIcon, ShareIcon, SoundOffIcon, SoundOnIcon } from "./icons";
 
 /** What the desk says about a stock nobody has called. Numbers come straight from the feed. */
 function narration(stock: StockView, name: string, t: Translate): string {
@@ -41,22 +31,20 @@ function narration(stock: StockView, name: string, t: Translate): string {
 function Move({ value, digits = 2 }: { value: number; digits?: number }) {
   return (
     <>
-      {value >= 0 ? "▲" : "▼"} {pct(value, digits).replace(/^[+−]/, "")}
+      {value >= 0 ? <RiseIcon className="tri" /> : <FallIcon className="tri" />}
+      {pct(value, digits).replace(/^[+−]/, "")}
     </>
   );
 }
 
-/** The day's move as a sound effect, with the figure under it. */
-function Sfx({ change, label }: { change: number; label: string }) {
+/** The day's move, lit like a sign: pink for up, blue for down. */
+function MoveSign({ change, label }: { change: number; label: string }) {
   return (
-    <p className="sfx" data-up={change >= 0}>
-      <b lang="ja" aria-hidden="true">
-        {soundFor(change)}
-      </b>
-      <span>
+    <p className="move" data-up={change >= 0}>
+      <b>
         <Move value={change} />
-        <small>{label}</small>
-      </span>
+      </b>
+      <span>{label}</span>
     </p>
   );
 }
@@ -77,7 +65,7 @@ export type SlideProps = {
 };
 
 /**
- * One clip in the feed. A creator's call plays their video, with their seal,
+ * One clip in the feed. A creator's call plays their video, with their name,
  * their words and the stock laid over it. A stock nobody has called yet gets
  * a market board drawn from its numbers instead. Either way the dock at the
  * bottom is where it is bought.
@@ -202,7 +190,13 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still }: Slide
       )}
 
       {video ? (
-        <Sfx change={stock.change} label={t("today")} />
+        <>
+          <MoveSign change={stock.change} label={`${stock.ticker} ${t("today")}`} />
+          {/* The stock's name down the edge, like a sign on the side of a building. */}
+          <p className="sign" data-upright={lang !== "ja"} aria-hidden="true">
+            {lang === "ja" ? stock.ja : stock.ticker}
+          </p>
+        </>
       ) : (
         <>
           {tape && tape.length > 0 && (
@@ -211,7 +205,7 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still }: Slide
               <div className="tape-run">
                 {[...tape, ...tape].map((s, i) => (
                   <span key={i}>
-                    {s.ticker}
+                    <b>{s.ticker}</b>
                     <span>{(s.price / s.multiplier).toFixed(2)}</span>
                     <span className={s.change >= 0 ? "lit-up" : "lit-down"}>
                       <Move value={s.change} />
@@ -229,7 +223,10 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still }: Slide
             <p className="board-name">{name}</p>
             <div className="board-price">
               {usd(sharePrice)}
-              <Sfx change={stock.change} label={t("today")} />
+              <span className={`board-move ${up ? "lit-up" : "lit-down"}`}>
+                <Move value={stock.change} />
+                <small>{t("today")}</small>
+              </span>
             </div>
             <Candles candles={candles} />
             <dl className="board-facts">
@@ -246,14 +243,10 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still }: Slide
         </>
       )}
 
-      <p className="tate" lang="ja" aria-hidden="true">
-        {stock.ja}
-      </p>
-
       {sold && call && (
-        <p className="sold-stamp">
-          <b lang="ja">売</b>
-          <span>{call.closedAt ? t("soldOn", { date: day(call.closedAt, lang) }) : t("sold")}</span>
+        <p className="sold-sign">
+          <b>{t("sold")}</b>
+          {call.closedAt > 0 && <span>{day(call.closedAt, lang)}</span>}
         </p>
       )}
 
@@ -273,6 +266,9 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still }: Slide
                   {postedShare !== null
                     ? t("calledAt", { date: day(call.postedAt, lang), price: usd(postedShare) })
                     : t("calledOn", { date: day(call.postedAt, lang) })}
+                  {since !== null && (
+                    <span className={since >= 0 ? "lit-up" : "lit-down"}>{t("sinceShort", { x: pct(since, 1) })}</span>
+                  )}
                 </p>
               </>
             ) : (
@@ -290,25 +286,27 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still }: Slide
 
           <aside className="rail">
             {call && (
-              <Link className="rail-item rail-seal" href={`/u/${call.creator}`} aria-label={nameOf(call.creator)}>
-                <span className="seal-disc">
-                  <Seal text={sealOf(call.creator)} />
-                </span>
+              <Link className="rail-item rail-who" href={`/u/${call.creator}`} aria-label={nameOf(call.creator)}>
+                <Avatar address={call.creator} />
               </Link>
             )}
             {call && (
               <span className="rail-item">
-                <BuyersIcon />
+                <span className="rail-ico">
+                  <BuyersIcon />
+                </span>
                 {call.buyers === 0 ? t("boughtNone") : t("boughtShort", { n: call.buyers })}
               </span>
             )}
             <button type="button" className="rail-item" onClick={share}>
-              <ShareIcon />
+              <span className="rail-ico">
+                <ShareIcon />
+              </span>
               {copied ? t("copiedShort") : t("share")}
             </button>
             {video && (
               <button type="button" className="rail-item" onClick={() => setMuted(!muted)} aria-pressed={!muted}>
-                {muted ? <SoundOffIcon /> : <SoundOnIcon />}
+                <span className="rail-ico">{muted ? <SoundOffIcon /> : <SoundOnIcon />}</span>
                 {muted ? t("soundOff") : t("soundOn")}
               </button>
             )}
@@ -318,19 +316,18 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still }: Slide
         <div className="dock">
           {video && (
             <div className="strip">
-              <span className="strip-ticker">{stock.ticker}</span>
-              <span className="strip-mid">
-                <span className="strip-name">{name}</span>
-                <span className="strip-price">{usd(sharePrice)}</span>
+              <span className="strip-id">
+                <b>{stock.ticker}</b>
+                <small>{name}</small>
               </span>
               <span className={up ? "lit-up" : "lit-down"}>
                 <Spark candles={candles} />
               </span>
-              <span className="strip-side">
-                <span className={`chg ${up ? "lit-up" : "lit-down"}`}>
-                  <Move value={stock.change} />
-                </span>
-                <small>{since !== null ? t("sinceCallPct", { x: pct(since, 1) }) : t("today")}</small>
+              <span className="strip-px">
+                <b>{usd(sharePrice)}</b>
+                <small className={up ? "lit-up" : "lit-down"}>
+                  <Move value={stock.change} /> {t("today")}
+                </small>
               </span>
             </div>
           )}
@@ -341,9 +338,6 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still }: Slide
             <p className="closed">{t("notHere")}</p>
           ) : (
             <button type="button" className="buy" onClick={onBuy}>
-              <span className="buy-mark" lang="ja" aria-hidden="true">
-                買
-              </span>
               {t("buyOf", { usd: "$5", ticker: stock.ticker })}
             </button>
           )}

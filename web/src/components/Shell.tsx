@@ -6,14 +6,14 @@ import { useState, type ReactNode } from "react";
 import { useAccount, useConnect, useDisconnect } from "wagmi";
 import { useMounted } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
-import { nameOf, sealOf } from "@/lib/names";
+import { nameOf } from "@/lib/names";
+import { Avatar } from "./Avatar";
 import { STEP_EVENT } from "./FeedView";
 import { CloseIcon, DownIcon, HoldingsIcon, HomeIcon, PlusIcon, UpIcon } from "./icons";
-import { Seal } from "./Seal";
 
 /** The phone-width frame every screen sits in: top bar, content, tabs. */
 export function Shell({ children }: { children: ReactNode }) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const pathname = usePathname();
   const account = useAccount();
   // The wallet reconnects in the browser only, so the server render and the
@@ -27,8 +27,9 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="stage">
-      <div className="stage-side stage-name" lang="ja" aria-hidden="true">
-        ストックアップ
+      {/* The name down the side of a wide screen, lit like a sign on a building. */}
+      <div className="stage-side stage-name" data-upright={lang !== "ja"} aria-hidden="true">
+        {lang === "ja" ? "ストックアップ" : "STOCK UP"}
       </div>
 
       <div className="app">
@@ -40,13 +41,11 @@ export function Shell({ children }: { children: ReactNode }) {
               </span>
               <span className="logo-word">Stock Up</span>
             </Link>
-            {/* A connected wallet shows as its seal, the way it will on a clip. */}
+            {/* A connected wallet shows as its picture, the way it will on a clip. */}
             <button type="button" className="wallet" data-on={!!address} onClick={() => setWalletOpen(true)}>
               {address ? (
                 <>
-                  <span className="wallet-seal">
-                    <Seal text={sealOf(address)} />
-                  </span>
+                  <Avatar address={address} />
                   <span className="wallet-name">{nameOf(address)}</span>
                 </>
               ) : (

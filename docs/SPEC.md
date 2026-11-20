@@ -12,7 +12,7 @@ them a video with a button that buys the stock, and shows proof that they own
 it themselves.
 
 - **Creators** post a short video about a stock they hold. The clip carries
-  their name, their seal and their buy link.
+  their name, their holding band and their buy link.
 - **Buyers** open the link, watch the clip and buy $5 of the stock with USDC
   on Base. The stock goes to their own wallet.
 
@@ -32,13 +32,13 @@ It is not a game, a contest or a ranking. There is no token.
 | Screen | What it shows | What you can do |
 | --- | --- | --- |
 | Feed | One clip per screen. "For you" is creators' videos with a market board after every second one. "Market" is a board for every listed stock | Swipe, pause, turn sound on, share, buy |
-| A creator's clip | Their video, their seal and holding band, their caption, the stock's price now and since the call, how many wallets bought | Buy, open the creator's page |
+| A creator's clip | Their video, their name and holding band, their caption, the stock's price now and since the call, how many wallets bought | Buy, open the creator's page |
 | Market board | A stock with no video: its price, the day's move, five days of candles, the pool size, and a tape of every listed stock | Buy with no fee, or post the first clip |
-| Buy sheet | Amount, roughly how much stock you get, the fee, the total | Pick $5, $20 or $50, then hold the button to buy |
-| Receipt | A paper slip: what you bought, what you paid, the fee, stamped with the creator's seal | Share it, or get your own link |
+| Buy sheet | Whose clip the buy goes through, the amount, roughly how much stock you get, the fee | Pick $5, $20 or $50, then hold the button to buy |
+| Receipt | A ticket: what you bought, what you paid, the fee, and whose clip it went through | Share it, or get your own link |
 | Post a call | The stocks your wallet holds, a video, a caption | Pick a stock, add a video, write a caption, post |
 | Creator page | Every clip a creator has posted, each marked sold or not, and their counts | Open any clip |
-| My stocks | The listed stocks in your wallet and what they are worth | Sell back to USDC, with no fee |
+| My stocks | What the listed stocks in your wallet are worth now and over five days, and your USDC | Sell back to USDC with no fee, or post a clip for a stock you hold |
 
 ## Rules and numbers
 
@@ -48,7 +48,7 @@ It is not a game, a contest or a ranking. There is no token.
 | Fee | 1% of the buy, all to the creator whose link was used, in the same transaction |
 | Buys from market clips | No creator, so no fee |
 | Holding floor | About $10 of the stock, both to post a call and for the link to stay open |
-| What the seal shows | A size band: $10+, $100+, $1,000+ or $10,000+ |
+| What the holding tag shows | A size band: $10+, $100+, $1,000+ or $10,000+ |
 | When a creator sells | Buys through the call revert at once. Anyone can then close the call for good |
 | Reopening | The creator has to buy again and post a new call, with a new stamp |
 | The stamp | The block time of the call. The price then is read from the pool's history |
@@ -106,26 +106,23 @@ stand-in swap router. Nothing is deployed to Base yet.
 
 ## The look
 
-A short-video app, with a few Japanese elements. Japan is the style, not the
-concept.
+A short-video app that looks like a city street after dark, with a few
+Japanese elements. Japan is the style, not the concept.
 
-- The feed is video edge to edge, with white lettering over it. Every other
-  screen is white paper with dark ink.
-- One colour belongs to the app: the vermilion of a name seal.
-- The creator's seal (hanko) sits where a profile picture would. It lands
-  like a stamp when the clip starts, and it is pressed on the receipt after
-  a buy, the way a Japanese receipt is stamped.
-- The day's move is lettered as a katakana sound effect over the clip, with
-  the figure under it.
-- The stock's name runs down the edge of its clip in katakana.
+- Every screen is night. Panels are smoked glass.
+- What matters is lit. The day's move is a lit figure at the top of the
+  clip, the stock's name is on a blue sign down the edge of it, and anything
+  that buys glows pink to orange.
+- The hold-to-buy button starts unlit and lights from the left while it is
+  held.
+- A creator is shown as their initial inside a ring of light, the same ring
+  on every screen.
 - A market board draws the price as candles, and a tape of every listed
-  stock runs across it in lamp lettering.
-- 株 (stock) is the logo mark, 買 (buy) sits on the buy button, and 売 (sold)
-  is stamped across a closed call.
-- Red for up and blue for down, as on Japanese market boards, always with an
+  stock runs across it.
+- Pink for up and blue for down, as on Japanese market boards, always with an
   arrow and a sign.
-- 青海波, the wave pattern, sits faintly behind the phone on a wide screen.
-
+- Very little Japanese lettering: 株 (stock) is the logo mark, and the rest
+  appears only when the app is set to Japanese.
 ## Not tested yet
 
 | Unknown | If it fails |

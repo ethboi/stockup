@@ -28,7 +28,7 @@ const FPS = 30;
     const ffmpeg = spawn(
       "ffmpeg",
       ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-",
-        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-profile:v", "high", "-crf", "24", "-preset", "slow",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-profile:v", "high", "-crf", "27", "-preset", "slow",
         "-movflags", "+faststart", "-an", out],
       { stdio: ["pipe", "inherit", "inherit"] },
     );

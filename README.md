@@ -60,12 +60,13 @@ Not done yet:
 
 - The contract is not deployed to Base
 - Videos are kept on the local disk. A hosted site needs an object store
-- The sample videos are stand-ins (a hook, a made-up chart and three reasons,
-  drawn by a script), not footage of anyone
+- The sample videos are stand-ins (a drawn close shot of a trading screen with
+  captions over it, made by a script), not footage of anyone. The prices on
+  that screen are made up
 - Builder Code credit, paid network fees and buying with no wallet pop-up are
   untested
 - Names for wallets (Base names, Farcaster)
-- "Holds since" dates on the seal
+- "Holds since" dates beside a creator's name
 
 ## Run it locally
 
@@ -140,22 +141,22 @@ ffmpeg and a copy of playwright-core.
 
 ## The look
 
-A short-video app: the feed is video edge to edge with white lettering over
-it, and every other screen is white paper with dark ink. One colour belongs
-to the app, the vermilion of a Japanese name seal.
+A short-video app that looks like a city street after dark. Every screen is
+night, panels are smoked glass, and what matters is lit:
 
-The Japanese touches are few, and each does a job:
-
-- The creator's seal (hanko) sits where a profile picture would. It is their
-  proof of holding, and it is stamped on the receipt after a buy.
-- The day's move is lettered as a katakana sound effect: ドドドッ for a surge,
-  ズドーン for a drop, with the figure under it.
-- The stock's name runs down the edge of its clip in katakana.
+- The day's move sits at the top of each clip as a lit figure, pink for a
+  rise and blue for a fall, as on Japanese market boards.
+- The stock's name runs down the edge of its clip on a blue sign, like the
+  signs on the side of a building.
+- Anything that buys glows pink to orange. The hold-to-buy button starts
+  unlit and lights from the left while it is held.
+- A creator is shown as their initial inside a ring of light.
 - A market board draws the price as candles, with every listed stock running
-  past on a tape in lamp lettering.
-- A closed call is stamped 売 (sold).
-- The logo is 株 (stock), and the buy button carries 買 (buy).
-- Red means up and blue means down, as on Japanese market boards.
+  past on a tape.
+- A closed call has a white "Sold" sign hung across it.
+
+There is very little Japanese lettering: the logo is 株 (stock), and the rest
+appears only when the app is set to Japanese.
 
 ## Environment
 

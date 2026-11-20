@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Seal } from "@/components/Seal";
+import { Avatar } from "@/components/Avatar";
 import { day } from "@/lib/format";
 import { useFeed } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
-import { nameOf, sealOf } from "@/lib/names";
+import { nameOf } from "@/lib/names";
 import { hueStyle } from "@/lib/stocks";
 
 /** Every clip a creator has posted, newest first, with whether they still hold. */
@@ -22,7 +22,7 @@ export function Creator() {
   return (
     <div className="sheetpage">
       <div className="creator-head">
-        <Seal text={sealOf(address)} />
+        <Avatar address={address} />
         <div>
           <h1 className="h1">{nameOf(address)}</h1>
           <div className="creator-stats">
@@ -52,16 +52,11 @@ export function Creator() {
             <Link key={c.id} className="tile" href={`/c/${c.id}`} style={hueStyle(c.ticker)} data-sold={!c.open}>
               {/* The fragment asks the browser to show a frame from just after the start. */}
               {c.video && <video src={`${c.video}#t=0.6`} muted playsInline preload="metadata" />}
-              {!c.open && (
-                <span className="tile-sold" lang="ja" aria-label={t("sold")}>
-                  売
-                </span>
-              )}
+              {!c.open && <span className="tile-sold">{t("sold")}</span>}
               <span className="tile-text">
                 <b>{c.ticker}</b>
-                <span>
-                  {day(c.postedAt, lang)} · {c.buyers === 0 ? t("boughtNone") : t("boughtCount", { n: c.buyers })}
-                </span>
+                <span>{day(c.postedAt, lang)}</span>
+                <span>{c.buyers === 0 ? t("boughtNone") : t("boughtCount", { n: c.buyers })}</span>
               </span>
             </Link>
           ))}

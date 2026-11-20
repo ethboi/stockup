@@ -8,313 +8,464 @@
 <canvas id="c" width="720" height="1280"></canvas>
 <script>
   // Draws one frame of a stand-in creator video, in the manner of the
-  // "faceless" clips people make about stocks: a hook, a chart, three reasons.
-  // Everything is a function of the time `t`, so frames can be rendered one by
-  // one. Nothing here is footage of anyone, and the charts are made up.
+  // "faceless" clips people make about stocks: a close shot of a trading
+  // screen, out of focus at the edges, with the creator's words captioned
+  // over it a word at a time. Everything is a function of the time `t`, so
+  // frames can be rendered one by one. Nothing here is footage of anyone, and
+  // the prices on the screen are made up.
   //
-  // The app lays its own words over a clip, so the picture keeps clear of
-  // them: nothing important sits above y=250, below y=790, or right of x=560.
+  // The app lays its own words over a clip, so the captions keep clear of
+  // them: nothing important sits above y=260, below y=780, or right of x=570.
 
   const W = 720, H = 1280, SECONDS = 9;
-  const L = 76, R = 560; // the column the content lives in
   const FONT = '"Noto Sans CJK JP", "Ubuntu Sans", sans-serif';
+  const MONO = '"DejaVu Sans Mono", "Ubuntu Mono", monospace';
 
-  // Each creator has a look of their own. Aoi (青, blue) is cool, Ren (蓮, lotus) is pink.
-  const AOI = { top: "#0b1533", bottom: "#03050c", accent: "#3f7cff", soft: "#a9c6ff", box: "#ffffff", boxInk: "#0b1533" };
-  const REN = { top: "#2a0b22", bottom: "#07030a", accent: "#ff4f9a", soft: "#ffc0dc", box: "#ffe45c", boxInk: "#2a0b22" };
+  // Each creator films in a different room. Aoi's (青, blue) is lit cold,
+  // Ren's (蓮, lotus) is lit warm and pink, and the camera leans the other way.
+  const AOI = { grade: ["rgba(40,110,255,0.26)", "rgba(0,220,255,0.12)"], lamp: "#4aa3ff", lamp2: "#ff8a4a", lean: -1 };
+  const REN = { grade: ["rgba(255,60,150,0.26)", "rgba(255,150,60,0.14)"], lamp: "#ff5fa8", lamp2: "#7a8bff", lean: 1 };
 
   const CLIPS = [
-    { name: "nvda", look: AOI, ticker: "NVDA", hook: ["Why I am", "not selling"],
-      chartTitle: "Every dip so far", shape: [0, -0.2, -0.55, -0.3, 0.1, -0.15, 0.35, 0.2, 0.7, 0.55, 1], entry: 0.24, entryLabel: "bought more", endLabel: "still holding",
-      reasons: ["The chips are still sold out", "I buy the dips", "I hold. I do not trade"] },
-    { name: "sndk", look: REN, ticker: "SNDK", hook: ["Split day", "for"],
-      chartTitle: "Same slice, more pieces", shape: [0, 0.15, 0.1, 0.35, 0.3, 0.55, 0.45, 0.7, 0.62, 0.85, 1], entry: 0.12, entryLabel: "bought here", endLabel: "not selling",
-      reasons: ["Eight shares for every one", "Same value, more shares", "I am keeping all of them"] },
-    { name: "hood", look: AOI, ticker: "HOOD", hook: ["Every new", "trader opens"],
-      chartTitle: "They start here", shape: [0, 0.1, 0.05, 0.3, 0.2, 0.5, 0.42, 0.66, 0.6, 0.9, 1], entry: 0.3, entryLabel: "my entry", endLabel: "still holding",
-      reasons: ["It is the first app they get", "They stay for years", "So I hold the stock"] },
-    { name: "ttwo", look: REN, ticker: "TTWO", hook: ["GTA 6", "is coming"],
-      chartTitle: "Waiting for launch", shape: [0, 0.2, 0.1, 0.25, 0.2, 0.4, 0.3, 0.5, 0.45, 0.75, 1], entry: 0.5, entryLabel: "bought here", endLabel: "holding into it",
-      reasons: ["The biggest launch in games", "Years of sales after it", "I am holding into it"] },
+    { name: "nvda", look: AOI, ticker: "NVDA", price: 141.7, hook: ["Why I'm", "not selling"],
+      shape: [0, -0.2, -0.55, -0.3, 0.1, -0.15, 0.35, 0.2, 0.7, 0.55, 1],
+      reasons: ["The chips are still sold out", "I buy every dip", "I hold. I don't trade"] },
+    { name: "sndk", look: REN, ticker: "SNDK", price: 87.8, hook: ["Split day", "for"],
+      shape: [0, 0.15, 0.1, 0.35, 0.3, 0.55, 0.45, 0.7, 0.62, 0.85, 1],
+      reasons: ["Eight shares for every one", "Same value, more shares", "I'm keeping all of them"] },
+    { name: "hood", look: AOI, ticker: "HOOD", price: 64.1, hook: ["Every new", "trader opens"],
+      shape: [0, 0.1, 0.05, 0.3, 0.2, 0.5, 0.42, 0.66, 0.6, 0.9, 1],
+      reasons: ["It's the first app they get", "They stay for years", "So I hold the stock"] },
+    { name: "ttwo", look: REN, ticker: "TTWO", price: 212.5, hook: ["GTA 6", "is coming"],
+      shape: [0, 0.2, 0.1, 0.25, 0.2, 0.4, 0.3, 0.5, 0.45, 0.75, 1],
+      reasons: ["The biggest launch in games", "Years of sales after it", "I'm holding into it"] },
   ];
 
-  const ctx = document.getElementById("c").getContext("2d");
+  const canvas = document.getElementById("c");
+  const ctx = canvas.getContext("2d");
   const TAU = Math.PI * 2;
   const clamp = (x) => Math.min(1, Math.max(0, x));
   const outCubic = (x) => 1 - Math.pow(1 - clamp(x), 3);
   const outBack = (x) => { x = clamp(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
-  const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`; };
+
+  /** The same "random" number for the same seed, every time. */
+  function rand(seed) {
+    let t = (seed * 2654435761) >>> 0;
+    t = Math.imul(t ^ (t >>> 15), 1 | t);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
+  // ---------------------------------------------------------------------
+  // The monitor: a chart that keeps ticking, drawn flat on its own canvas
+  // ---------------------------------------------------------------------
+
+  const SW = 1200, SH = 1600;
+  const screen = document.createElement("canvas");
+  screen.width = SW; screen.height = SH;
+  const sx = screen.getContext("2d");
+
+  const UP = "#2fe08a", DOWN = "#ff4d63";
+  const STEP = 21;        // one candle's width on the monitor
+  const PER_CANDLE = 1.1; // seconds a candle takes to form
+  const SHOWN = 44, TOTAL = SHOWN + Math.ceil(SECONDS / PER_CANDLE) + 2;
+
+  /** Every candle a clip will ever show: [open, close, high, low], following the clip's shape. */
+  function candlesFor(clip, index) {
+    const pts = clip.shape;
+    const at = (u) => {
+      const f = clamp(u) * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)), m = f - i;
+      return pts[i] + (pts[i + 1] - pts[i]) * (m * m * (3 - 2 * m));
+    };
+    const out = [];
+    let open = at(0);
+    for (let i = 0; i < TOTAL; i++) {
+      const seed = index * 1000 + i;
+      const close = at((i + 1) / TOTAL) + (rand(seed) - 0.5) * 0.16;
+      const high = Math.max(open, close) + rand(seed + 0.3) * 0.07;
+      const low = Math.min(open, close) - rand(seed + 0.6) * 0.07;
+      out.push([open, close, high, low]);
+      open = close;
+    }
+    return out;
+  }
+  const SERIES = CLIPS.map(candlesFor);
+
+  function drawScreen(clip, index, t) {
+    const all = SERIES[index];
+    sx.fillStyle = "#060b16";
+    sx.fillRect(0, 0, SW, SH);
+
+    sx.strokeStyle = "rgba(120,160,230,0.10)";
+    sx.lineWidth = 1.5;
+    sx.beginPath();
+    for (let x = 0; x <= SW; x += 60) { sx.moveTo(x, 0); sx.lineTo(x, SH); }
+    for (let y = 0; y <= SH; y += 60) { sx.moveTo(0, y); sx.lineTo(SW, y); }
+    sx.stroke();
+
+    // Which candles are on the monitor now, and how far the newest has formed.
+    const passed = t / PER_CANDLE;
+    const newest = SHOWN + Math.floor(passed), forming = passed % 1;
+    const first = newest - SHOWN;
+    const visible = all.slice(first, newest + 1).map((c) => c.slice());
+    const live = visible[visible.length - 1];
+    // The forming candle wanders from its open towards where it will close.
+    const wobble = Math.sin(t * 9.1) * 0.02 * (1 - forming);
+    live[1] = live[0] + (live[1] - live[0]) * forming + wobble;
+    live[2] = Math.max(live[0], live[1]) + (live[2] - Math.max(all[newest][0], all[newest][1])) * forming;
+    live[3] = Math.min(live[0], live[1]) - (Math.min(all[newest][0], all[newest][1]) - live[3]) * forming;
+
+    const lo = Math.min(...visible.map((c) => c[3])), hi = Math.max(...visible.map((c) => c[2]));
+    const y = (v) => 1010 - ((v - lo) / (hi - lo || 1)) * 760;
+    const x0 = 60 - forming * STEP;
+
+    // The average, as a yellow line under the candles.
+    sx.beginPath();
+    visible.forEach((c, i) => {
+      const from = Math.max(0, i - 6);
+      const avg = visible.slice(from, i + 1).reduce((a, b) => a + b[1], 0) / (i + 1 - from);
+      sx[i ? "lineTo" : "moveTo"](x0 + i * STEP, y(avg) + 18);
+    });
+    sx.strokeStyle = "rgba(255,211,77,0.9)";
+    sx.lineWidth = 4;
+    sx.lineJoin = "round";
+    sx.stroke();
+
+    visible.forEach((c, i) => {
+      const cx = x0 + i * STEP, up = c[1] >= c[0];
+      sx.strokeStyle = sx.fillStyle = up ? UP : DOWN;
+      sx.lineWidth = 2.5;
+      sx.beginPath(); sx.moveTo(cx, y(c[2])); sx.lineTo(cx, y(c[3])); sx.stroke();
+      const top = y(Math.max(c[0], c[1])), bottom = y(Math.min(c[0], c[1]));
+      sx.fillRect(cx - 7, top, 14, Math.max(4, bottom - top));
+      // Volume, under the chart.
+      sx.globalAlpha = 0.45;
+      const vol = 30 + rand(index * 500 + first + i) * 130;
+      sx.fillRect(cx - 7, 1190 - vol, 14, vol);
+      sx.globalAlpha = 1;
+    });
+
+    // The price now, as a line across to the scale.
+    const last = live[1], money = (v) => (clip.price * (1 + (v - 1) * 0.09)).toFixed(2);
+    sx.strokeStyle = "rgba(255,255,255,0.45)";
+    sx.setLineDash([6, 8]);
+    sx.lineWidth = 2;
+    sx.beginPath(); sx.moveTo(0, y(last)); sx.lineTo(985, y(last)); sx.stroke();
+    sx.setLineDash([]);
+
+    // Header: the stock, the price, the day.
+    const dayMove = ((last - all[0][0]) * 9).toFixed(2);
+    sx.textBaseline = "alphabetic";
+    sx.textAlign = "left";
+    sx.fillStyle = "#e9f0ff";
+    sx.font = `800 66px ${FONT}`;
+    sx.fillText(clip.ticker, 48, 112);
+    const tw = sx.measureText(clip.ticker).width;
+    sx.fillStyle = dayMove >= 0 ? UP : DOWN;
+    sx.font = `600 66px ${MONO}`;
+    sx.fillText(money(last), 48 + tw + 34, 112);
+    sx.font = `600 40px ${MONO}`;
+    sx.fillText((dayMove >= 0 ? "+" : "") + dayMove + "%", 48 + tw + 34 + 330, 112);
+
+    // The order book down the right, changing five times a second.
+    const tick = Math.floor(t * 5);
+    sx.font = `500 25px ${MONO}`;
+    for (let i = 0; i < 26; i++) {
+      const yy = 220 + i * 37, sell = i < 13;
+      const size = Math.floor(200 + rand(index * 50 + i * 7 + tick) * 4200);
+      sx.fillStyle = sell ? DOWN : UP;
+      sx.globalAlpha = 0.14;
+      sx.fillRect(1190 - size / 26, yy - 24, size / 26, 30);
+      sx.globalAlpha = 1;
+      sx.fillText((clip.price * (1 + (last - 1) * 0.09) + (12.5 - i) * 0.03).toFixed(2), 1000, yy);
+      sx.fillStyle = "#8fa3c8";
+      sx.fillText(String(size), 1110, yy);
+    }
+
+    // A watchlist along the bottom.
+    const rows = [["NVDA", 141.7], ["SNDK", 87.8], ["HOOD", 64.1], ["TTWO", 212.5], ["GOOGL", 271.2], ["COIN", 318.4], ["TSLA", 402.9]];
+    sx.font = `500 27px ${MONO}`;
+    rows.forEach(([name, base], i) => {
+      const yy = 1290 + i * 42, move = (rand(i * 31 + index) - 0.45) * 6 + Math.sin(t * 0.8 + i) * 0.04;
+      sx.fillStyle = "#aebbd6";
+      sx.fillText(name, 48, yy);
+      sx.fillText((base * (1 + Math.sin(t * 1.3 + i * 2) * 0.0006)).toFixed(2), 220, yy);
+      sx.fillStyle = move >= 0 ? UP : DOWN;
+      sx.fillText((move >= 0 ? "+" : "") + move.toFixed(2) + "%", 420, yy);
+      sx.globalAlpha = 0.5;
+      sx.beginPath();
+      for (let k = 0; k < 24; k++) sx[k ? "lineTo" : "moveTo"](640 + k * 12, yy - 10 - (rand(i * 97 + k) - 0.5) * 22 - (move > 0 ? k : -k) * 0.5);
+      sx.strokeStyle = move >= 0 ? UP : DOWN;
+      sx.lineWidth = 2.5;
+      sx.stroke();
+      sx.globalAlpha = 1;
+    });
+  }
+
+  // ---------------------------------------------------------------------
+  // The shot: the monitor filmed close and at a lean
+  // ---------------------------------------------------------------------
+
+  const sharp = document.createElement("canvas");
+  sharp.width = W; sharp.height = H;
+  const sh = sharp.getContext("2d");
+
+  /** Film grain, made once and laid over each frame at a different offset. */
+  const grain = document.createElement("canvas");
+  grain.width = grain.height = 256;
+  {
+    const g = grain.getContext("2d"), data = g.createImageData(256, 256);
+    for (let i = 0; i < data.data.length; i += 4) {
+      const v = 90 + rand(i) * 165;
+      data.data[i] = data.data[i + 1] = data.data[i + 2] = v;
+      data.data[i + 3] = 255;
+    }
+    g.putImageData(data, 0, 0);
+  }
+
+  /** Where the camera is at time `t`: it drifts and pushes in a little, never still. */
+  function place(target, look, t) {
+    const drift = t / SECONDS;
+    const zoom = 1.0 + drift * 0.06;
+    target.translate(W / 2 + Math.sin(t * 0.7) * 6, H * 0.47 + Math.cos(t * 0.5) * 5);
+    target.rotate(look.lean * (0.105 + Math.sin(t * 0.4) * 0.006));
+    target.transform(1, 0, look.lean * 0.34, 0.84, 0, 0);
+    target.scale(zoom, zoom);
+    target.translate(-SW * (look.lean < 0 ? 0.42 : 0.44) - drift * 26 * look.lean, -SH * 0.42);
+  }
+
+  function shot(clip, index, t) {
+    const { look } = clip;
+    drawScreen(clip, index, t);
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#03050a";
+    ctx.fillRect(0, 0, W, H);
+
+    // Everything, out of focus.
+    ctx.save();
+    ctx.filter = "blur(8px) saturate(1.35) brightness(1.15)";
+    place(ctx, look, t);
+    ctx.drawImage(screen, 0, 0);
+    ctx.restore();
+
+    // The part the lens is focused on, which wanders slowly across the chart.
+    sh.setTransform(1, 0, 0, 1, 0, 0);
+    sh.globalCompositeOperation = "source-over";
+    sh.clearRect(0, 0, W, H);
+    sh.save();
+    sh.filter = "blur(0.7px)";
+    place(sh, look, t);
+    sh.drawImage(screen, 0, 0);
+    sh.restore();
+    sh.globalCompositeOperation = "destination-in";
+    const fx = W * (0.4 + Math.sin(t * 0.35) * 0.06), fy = H * 0.44;
+    sh.save();
+    sh.translate(fx, fy);
+    sh.scale(1.25, 1);
+    const focus = sh.createRadialGradient(0, 0, 90, 0, 0, 400);
+    focus.addColorStop(0, "rgba(0,0,0,1)");
+    focus.addColorStop(1, "rgba(0,0,0,0)");
+    sh.fillStyle = focus;
+    sh.fillRect(-W, -H, W * 2, H * 2);
+    sh.restore();
+    ctx.drawImage(sharp, 0, 0);
+
+    // The monitor's own pixels.
+    ctx.globalCompositeOperation = "multiply";
+    ctx.fillStyle = "rgba(0,0,0,0.2)";
+    for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1.5);
+
+    // Lamps in the room, far out of focus.
+    ctx.globalCompositeOperation = "screen";
+    const lamps = [
+      [W + 10, 150, 190, look.lamp, 0.5],
+      [-20, 1010, 170, look.lamp2, 0.36],
+      [W - 70, 1100, 100, look.lamp, 0.24],
+    ];
+    lamps.forEach(([x, y, r, colour, a], i) => {
+      const cx = x + Math.sin(t * 0.5 + i * 2) * 14, cy = y + Math.cos(t * 0.4 + i) * 10;
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, colour);
+      g.addColorStop(0.5, colour);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.globalAlpha = a;
+      ctx.fillStyle = g;
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    });
+    ctx.globalAlpha = 1;
+
+    // The room's light, laid over everything, and a streak of glare on the glass.
+    const grade = ctx.createLinearGradient(0, 0, W, H);
+    grade.addColorStop(0, look.grade[0]);
+    grade.addColorStop(1, look.grade[1]);
+    ctx.fillStyle = grade;
+    ctx.fillRect(0, 0, W, H);
+    const glare = ctx.createLinearGradient(0, H * 0.2, W, H * 0.62);
+    glare.addColorStop(0.3, "rgba(255,255,255,0)");
+    glare.addColorStop(0.47, "rgba(190,215,255,0.11)");
+    glare.addColorStop(0.6, "rgba(255,255,255,0)");
+    ctx.fillStyle = glare;
+    ctx.fillRect(0, 0, W, H);
+
+    // Dark corners.
+    ctx.globalCompositeOperation = "source-over";
+    const vig = ctx.createRadialGradient(W / 2, H * 0.44, H * 0.2, W / 2, H * 0.44, H * 0.72);
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, "rgba(0,0,0,0.78)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+
+    // Grain.
+    ctx.globalCompositeOperation = "overlay";
+    ctx.globalAlpha = 0.16;
+    const frame = Math.floor(t * 30);
+    const ox = Math.floor(rand(frame) * 256), oy = Math.floor(rand(frame + 0.5) * 256);
+    for (let y = -oy; y < H; y += 256) for (let x = -ox; x < W; x += 256) ctx.drawImage(grain, x, y);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  // ---------------------------------------------------------------------
+  // The captions: heavy white words with a black edge, one lit at a time
+  // ---------------------------------------------------------------------
+
+  const CX = 318, MAXW = 500;
+  const YELLOW = "#ffe500";
 
   function font(size, weight = 900) { ctx.font = `${weight} ${size}px ${FONT}`; }
 
-  /** The largest size at which every line fits the column. */
-  function fit(lines, max, width) {
+  /** A word with a thick black edge, the way phone editors caption a clip. */
+  function word(text, x, y, size, colour) {
+    font(size);
+    ctx.lineJoin = "round";
+    ctx.lineWidth = size * 0.22;
+    ctx.strokeStyle = "#000";
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = colour;
+    ctx.fillText(text, x, y);
+  }
+
+  /** The largest size at which every line fits. */
+  function fit(lines, max) {
     let size = max;
-    for (const line of lines) { font(max); size = Math.min(size, (max * width) / ctx.measureText(line).width); }
-    return Math.floor(Math.min(max, size));
+    for (const line of lines) { font(max); size = Math.min(size, (max * MAXW) / ctx.measureText(line).width); }
+    return Math.floor(size);
   }
-
-  function roundRect(x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-
-  function backdrop(look, t) {
-    const p = (t / SECONDS) * TAU;
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, look.top);
-    g.addColorStop(1, look.bottom);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-
-    // One soft light, drifting.
-    const gx = W * 0.72 + Math.sin(p) * 60, gy = H * 0.3 + Math.cos(p) * 50;
-    const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, 560);
-    glow.addColorStop(0, rgba(look.accent, 0.42));
-    glow.addColorStop(1, rgba(look.accent, 0));
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, W, H);
-
-    // Graph paper, sliding up one square per loop.
-    ctx.strokeStyle = "rgba(255,255,255,0.055)";
-    ctx.lineWidth = 2;
-    const cell = 80, shift = ((t / SECONDS) * cell) % cell;
-    ctx.beginPath();
-    for (let x = 40; x < W; x += cell) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
-    for (let y = -shift; y < H; y += cell) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
-    ctx.stroke();
-  }
-
-  /** How visible a scene is at local time `s` of its `length`: quick in, quick out. */
-  const presence = (s, length) => clamp(s / 0.18) * clamp((length - s) / 0.22);
 
   function hook(clip, s, length) {
-    const { look } = clip;
-    const size = fit([...clip.hook, clip.ticker + "MM"], 104, R - L);
-    const lineH = size * 1.16;
-    const out = 1 - clamp((length - s) / 0.22);
+    const size = fit([...clip.hook, clip.ticker + "MM"], 78);
+    const lineH = size * 1.2;
+    const leaving = clamp((s - (length - 0.2)) / 0.2);
     ctx.save();
-    ctx.translate(-out * 120, 0);
-    ctx.globalAlpha = presence(s, length);
-    ctx.textBaseline = "alphabetic";
-    ctx.textAlign = "left";
-
-    let y = 400;
-    clip.hook.forEach((line, i) => {
-      const k = outBack((s - 0.1 - i * 0.2) / 0.42);
-      ctx.save();
-      ctx.globalAlpha *= clamp((s - 0.1 - i * 0.2) / 0.12);
-      ctx.translate(L, y + (1 - k) * 70);
-      font(size);
-      ctx.shadowColor = "rgba(0,0,0,0.45)";
-      ctx.shadowBlur = 24;
-      ctx.shadowOffsetY = 6;
-      ctx.fillStyle = "#fff";
-      ctx.fillText(line, 0, 0);
-      ctx.restore();
-      y += lineH;
-    });
-
-    // The ticker, as a label slapped on at an angle.
-    const start = 0.1 + clip.hook.length * 0.2 + 0.08;
-    const k = outBack((s - start) / 0.4);
-    if (s > start) {
-      font(size * 1.18);
-      const w = ctx.measureText(clip.ticker).width;
-      const padX = 26, boxH = size * 1.42;
-      ctx.save();
-      ctx.translate(L + (w + padX * 2) / 2, y - size * 0.3 + 26);
-      ctx.rotate(-0.05);
-      ctx.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k);
-      ctx.fillStyle = look.box;
-      ctx.shadowColor = "rgba(0,0,0,0.4)";
-      ctx.shadowBlur = 30;
-      ctx.shadowOffsetY = 10;
-      roundRect(-(w + padX * 2) / 2, -boxH / 2, w + padX * 2, boxH, 18);
-      ctx.fill();
-      ctx.shadowColor = "transparent";
-      ctx.fillStyle = look.boxInk;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(clip.ticker, 0, 6);
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-
-  function chip(text, x, y, look, k, anchor) {
-    font(30, 800);
-    const w = ctx.measureText(text).width + 32;
-    const left = anchor === "right" ? x - w : x;
-    ctx.save();
-    ctx.translate(left + w / 2, y);
-    ctx.scale(k, k);
-    ctx.fillStyle = "#fff";
-    ctx.shadowColor = "rgba(0,0,0,0.35)";
-    ctx.shadowBlur = 16;
-    ctx.shadowOffsetY = 5;
-    roundRect(-w / 2, -26, w, 52, 26);
-    ctx.fill();
-    ctx.shadowColor = "transparent";
-    ctx.fillStyle = look.boxInk;
+    ctx.globalAlpha = 1 - leaving;
+    ctx.translate(CX, 470);
+    ctx.rotate(-0.035);
     ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(text, 0, 2);
-    ctx.restore();
-  }
-
-  function chart(clip, s, length) {
-    const { look } = clip;
-    const x0 = L, x1 = R, y0 = 490, y1 = 760;
-    ctx.save();
-    ctx.globalAlpha = presence(s, length);
-
-    font(fit([clip.chartTitle], 58, R - L));
-    ctx.fillStyle = "#fff";
-    ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-    ctx.globalAlpha *= clamp(s / 0.25);
-    ctx.fillText(clip.chartTitle, L, 340 + (1 - outCubic(s / 0.4)) * 30);
-    ctx.globalAlpha = presence(s, length);
 
-    // The line: the shape's points, joined smoothly, drawn up to `p`.
-    const pts = clip.shape, n = 120;
-    const at = (u) => {
-      const f = u * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)), m = f - i;
-      const e = m * m * (3 - 2 * m);
-      return pts[i] + (pts[i + 1] - pts[i]) * e;
-    };
-    const lo = Math.min(...pts), hi = Math.max(...pts);
-    const px = (u) => x0 + u * (x1 - x0);
-    const py = (u) => y1 - ((at(u) - lo) / (hi - lo)) * (y1 - y0);
-    const p = outCubic((s - 0.3) / 1.5);
+    clip.hook.forEach((line, i) => {
+      const start = 0.1 + i * 0.28;
+      if (s < start) return;
+      const k = outBack((s - start) / 0.3);
+      ctx.save();
+      ctx.translate(0, i * lineH);
+      ctx.scale(0.7 + 0.3 * k, 0.7 + 0.3 * k);
+      word(line, 0, 0, size, "#fff");
+      ctx.restore();
+    });
 
-    ctx.strokeStyle = "rgba(255,255,255,0.22)";
-    ctx.lineWidth = 3;
-    ctx.setLineDash([6, 12]);
-    ctx.beginPath();
-    ctx.moveTo(x0, y1 + 18);
-    ctx.lineTo(x1, y1 + 18);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    if (p > 0) {
-      const fill = ctx.createLinearGradient(0, y0, 0, y1 + 18);
-      fill.addColorStop(0, rgba(look.accent, 0.5));
-      fill.addColorStop(1, rgba(look.accent, 0));
-      ctx.beginPath();
-      ctx.moveTo(x0, y1 + 18);
-      for (let i = 0; i <= n * p; i++) ctx.lineTo(px(i / n), py(i / n));
-      ctx.lineTo(px(p), y1 + 18);
-      ctx.closePath();
-      ctx.fillStyle = fill;
-      ctx.fill();
-
-      ctx.beginPath();
-      for (let i = 0; i <= n * p; i++) ctx[i ? "lineTo" : "moveTo"](px(i / n), py(i / n));
-      ctx.lineTo(px(p), py(p));
-      ctx.strokeStyle = look.soft;
-      ctx.lineWidth = 10;
-      ctx.lineJoin = "round";
-      ctx.lineCap = "round";
-      ctx.shadowColor = rgba(look.accent, 0.9);
+    // The ticker, in a yellow box, slapped on last.
+    const start = 0.1 + clip.hook.length * 0.28 + 0.1;
+    if (s >= start) {
+      const k = outBack((s - start) / 0.34);
+      const big = size * 1.2;
+      font(big);
+      const w = ctx.measureText(clip.ticker).width + 44, h = big * 1.28;
+      ctx.save();
+      ctx.translate(0, clip.hook.length * lineH + big * 0.02);
+      ctx.rotate(0.045);
+      ctx.scale(0.55 + 0.45 * k, 0.55 + 0.45 * k);
+      ctx.fillStyle = YELLOW;
+      ctx.shadowColor = "rgba(0,0,0,0.55)";
       ctx.shadowBlur = 26;
-      ctx.stroke();
+      ctx.shadowOffsetY = 10;
+      ctx.beginPath();
+      ctx.roundRect(-w / 2, -h * 0.74, w, h, 14);
+      ctx.fill();
       ctx.shadowColor = "transparent";
-
-      ctx.fillStyle = "#fff";
-      ctx.beginPath();
-      ctx.arc(px(p), py(p), 13, 0, TAU);
-      ctx.fill();
+      ctx.fillStyle = "#000";
+      ctx.fillText(clip.ticker, 0, 0);
+      ctx.restore();
     }
-
-    // Where they bought, and where they are now.
-    if (p > clip.entry) {
-      const k = outBack((s - 0.3 - clip.entry * 1.5 - 0.1) / 0.35);
-      const ex = px(clip.entry), ey = py(clip.entry);
-      ctx.fillStyle = look.box;
-      ctx.beginPath();
-      ctx.arc(ex, ey, 15 * k, 0, TAU);
-      ctx.fill();
-      chip(clip.entryLabel, ex + 4, ey + 62, look, k, "left");
-    }
-    if (s > 2.0) chip(clip.endLabel, x1 + 6, py(1) - 58, look, outBack((s - 2.0) / 0.35), "right");
     ctx.restore();
   }
 
-  function wrap(text, width) {
-    const words = text.split(" "), lines = [];
-    let line = "";
-    for (const word of words) {
-      const next = line ? line + " " + word : word;
-      if (ctx.measureText(next).width > width && line) { lines.push(line); line = word; } else line = next;
+  /** Breaks a sentence into lines of words that fit. */
+  function lay(text, size) {
+    font(size);
+    const space = ctx.measureText(" ").width;
+    const lines = [[]];
+    let width = 0;
+    for (const w of text.split(" ")) {
+      const ww = ctx.measureText(w).width;
+      if (width + ww > MAXW && lines[lines.length - 1].length) { lines.push([]); width = 0; }
+      lines[lines.length - 1].push({ text: w, width: ww });
+      width += ww + space;
     }
-    lines.push(line);
-    return lines;
+    return { lines, space };
   }
 
-  function reasons(clip, s, length) {
-    const { look } = clip;
+  /** One reason, said a word at a time: the word being said is yellow. */
+  function caption(text, s, length) {
+    const size = 62;
+    const { lines, space } = lay(text, size);
+    const count = lines.reduce((n, l) => n + l.length, 0);
+    const each = Math.min(0.3, (length - 0.7) / count);
+    const leaving = clamp((s - (length - 0.16)) / 0.16);
     ctx.save();
-    ctx.globalAlpha = presence(s, length);
+    ctx.globalAlpha = 1 - leaving;
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-
-    font(58);
-    ctx.fillStyle = "#fff";
-    ctx.fillText("3 reasons", L, 340 + (1 - outCubic(s / 0.4)) * 30);
-
-    let y = 440;
-    clip.reasons.forEach((text, i) => {
-      const start = 0.35 + i * 0.5;
-      const k = outCubic((s - start) / 0.4);
-      font(44, 800);
-      const lines = wrap(text, R - L - 86);
-      const rowH = Math.max(72, lines.length * 54) + 30;
-      if (s > start) {
-        ctx.save();
-        ctx.globalAlpha *= clamp((s - start) / 0.15);
-        ctx.translate(-(1 - k) * 90, 0);
-        ctx.fillStyle = look.accent;
-        ctx.beginPath();
-        ctx.arc(L + 32, y + 26, 32 * outBack((s - start) / 0.35), 0, TAU);
-        ctx.fill();
-        font(38);
-        ctx.fillStyle = "#fff";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(String(i + 1), L + 32, y + 29);
-        font(44, 800);
-        ctx.textAlign = "left";
-        ctx.textBaseline = "alphabetic";
-        lines.forEach((line, j) => ctx.fillText(line, L + 86, y + 42 + j * 54));
-        ctx.restore();
+    let n = 0;
+    const top = 560 - ((lines.length - 1) * size * 1.22) / 2;
+    lines.forEach((line, j) => {
+      const total = line.reduce((a, w) => a + w.width, 0) + space * (line.length - 1);
+      let x = CX - total / 2;
+      for (const w of line) {
+        const start = 0.08 + n * each;
+        if (s >= start) {
+          const k = outBack((s - start) / 0.2);
+          const now = s < start + each || n === count - 1;
+          ctx.save();
+          ctx.translate(x + w.width / 2, top + j * size * 1.22);
+          ctx.scale(0.8 + 0.2 * k, 0.8 + 0.2 * k);
+          ctx.textAlign = "center";
+          word(w.text, 0, 0, size, now ? YELLOW : "#fff");
+          ctx.restore();
+        }
+        x += w.width + space;
+        n++;
       }
-      y += rowH;
     });
     ctx.restore();
   }
 
-  const SCENES = [
-    { draw: hook, from: 0, to: 2.8 },
-    { draw: chart, from: 2.8, to: 6.0 },
-    { draw: reasons, from: 6.0, to: 9.0 },
-  ];
+  const HOOK = 2.7;
 
   window.clipNames = CLIPS.map((c) => c.name);
   window.clipSeconds = SECONDS;
   window.frame = (clipIndex, t) => {
     const clip = CLIPS[clipIndex];
-    ctx.globalAlpha = 1;
-    backdrop(clip.look, t);
-    for (const scene of SCENES) {
-      if (t >= scene.from && t < scene.to) scene.draw(clip, t - scene.from, scene.to - scene.from);
+    shot(clip, clipIndex, t);
+    if (t < HOOK) hook(clip, t, HOOK);
+    else {
+      const each = (SECONDS - HOOK) / clip.reasons.length;
+      const i = Math.min(clip.reasons.length - 1, Math.floor((t - HOOK) / each));
+      caption(clip.reasons[i], t - HOOK - i * each, each);
     }
-    return document.getElementById("c").toDataURL("image/jpeg", 0.93);
+    return canvas.toDataURL("image/jpeg", 0.93);
   };
 </script>

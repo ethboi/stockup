@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 import type { Candle, Feed } from "./types";
 
@@ -20,15 +20,24 @@ export function useFeed() {
   });
 }
 
+const candlesQuery = (ticker: string) => ({
+  queryKey: ["candles", ticker],
+  queryFn: async () => (await getJson<{ candles: Candle[] }>(`/api/candles?ticker=${ticker}`)).candles,
+  staleTime: 5 * 60_000,
+});
+
 /** Hourly candles for a stock. Asks again sooner if the chart feed was down. */
 export function useCandles(ticker: string, enabled = true) {
   return useQuery({
-    queryKey: ["candles", ticker],
-    queryFn: async () => (await getJson<{ candles: Candle[] }>(`/api/candles?ticker=${ticker}`)).candles,
+    ...candlesQuery(ticker),
     enabled,
-    staleTime: 5 * 60_000,
     refetchInterval: (query) => (query.state.data?.length ? 10 * 60_000 : 20_000),
   });
+}
+
+/** Hourly candles for several stocks, in the order asked for. */
+export function useCandlesFor(tickers: string[]): (Candle[] | undefined)[] {
+  return useQueries({ queries: tickers.map(candlesQuery) }).map((q) => q.data);
 }
 
 /** The price at a moment in the past, or null if the candles do not reach it. */

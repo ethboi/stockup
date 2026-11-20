@@ -22,7 +22,7 @@ export function stockByTicker(ticker: string): Stock | undefined {
 /** A stock is only sold while its main USDC pool on Base holds this much. */
 export const MIN_POOL_USD = 200_000;
 
-const HUES = ["var(--yamabuki)", "var(--sora)", "var(--momo)", "var(--wakatake)", "var(--fuji)"];
+const HUES = ["var(--hue-amber)", "var(--hue-sky)", "var(--hue-rose)", "var(--hue-mint)", "var(--hue-violet)"];
 
 /** Each stock has one colour of its own, the same wherever it is drawn. */
 export function hueOf(ticker: string): string {

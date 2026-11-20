@@ -8,11 +8,11 @@ import { useAccount, useConfig, useConnect } from "wagmi";
 import { STOCK_DECIMALS, USDC_DECIMALS } from "@/lib/chain";
 import { shares, usd } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
-import { nameOf, sealOf } from "@/lib/names";
+import { nameOf } from "@/lib/names";
 import { buyStock, TradeError, type BuyResult } from "@/lib/trade";
 import type { CallView, StockView } from "@/lib/types";
-import { CloseIcon } from "./icons";
-import { Seal } from "./Seal";
+import { Avatar } from "./Avatar";
+import { CheckIcon, CloseIcon } from "./icons";
 
 const AMOUNTS = [5, 20, 50];
 
@@ -118,17 +118,19 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
             </button>
           </div>
 
-          <div className="receipt slip">
-            <p className="slip-head">
-              <span lang="ja">領収書</span>
-              {lang === "en" && t("receipt")}
-              <span className="slip-no">No. {String(call?.id ?? 0).padStart(4, "0")}</span>
+          {/* The receipt: a ticket with what was bought, what it cost and who it went through. */}
+          <div className="receipt">
+            <p className="receipt-head">
+              <span className="receipt-tick">
+                <CheckIcon />
+              </span>
+              <span className="receipt-id">
+                <b>{stock.ticker}</b>
+                <small>{call ? t("via", { name: creator }) : t("direct")}</small>
+              </span>
+              {call && <Avatar address={call.creator} />}
             </p>
-            <p className="slip-big">
-              {stock.ticker}
-              <small>{call ? t("via", { name: creator }) : t("direct")}</small>
-            </p>
-            <dl className="slip-lines">
+            <dl className="receipt-lines">
               <div>
                 <dt>{t("got")}</dt>
                 <dd>{t("sharesCount", { n: shares(got) })}</dd>
@@ -142,16 +144,9 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
                 <dd>{call ? usd(feePaid) : t("free")}</dd>
               </div>
             </dl>
-            {/* Bought through a creator: their seal. Bought direct: the app's own 買. */}
-            <span className="slip-seal">
-              {call ? (
-                <Seal text={sealOf(call.creator)} />
-              ) : (
-                <span className="buy-mark" lang="ja" aria-hidden="true">
-                  買
-                </span>
-              )}
-            </span>
+            <p className="receipt-no">
+              {t("receipt")} <span>No. {String(call?.id ?? 0).padStart(4, "0")}</span>
+            </p>
           </div>
           <div className="stack">
             <Link className="btn btn-main" href={`/new?stock=${stock.ticker}`} onClick={onClose}>
@@ -175,10 +170,8 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
       <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <div>
-            <h2 className="sheet-title">{t("buyOf", { usd: `$${amount}`, ticker: stock.ticker })}</h2>
-            <p className="sheet-sub">
-              {lang === "ja" ? stock.ja : stock.name} · {t("perShare", { price: usd(sharePrice) })}
-            </p>
+            <h2 className="sheet-title">{t("buyTitle", { name: lang === "ja" ? stock.ja : stock.name })}</h2>
+            <p className="sheet-sub">{t("atPrice", { ticker: stock.ticker, price: usd(sharePrice) })}</p>
           </div>
           <button type="button" className="x" onClick={close} disabled={working} aria-label={t("done")}>
             <CloseIcon />
@@ -187,7 +180,7 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
 
         {call && (
           <p className="via">
-            <Seal text={sealOf(call.creator)} />
+            <Avatar address={call.creator} />
             <span>
               {t("via", { name: creator })}
               <small>{t("viaNote", { name: creator, band: bandOf(call.band), ticker: stock.ticker })}</small>
@@ -202,6 +195,8 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
           {AMOUNTS.map((a) => (
             <button key={a} type="button" aria-pressed={a === amount} onClick={() => setAmount(a)}>
               ${a}
+              {/* What that much buys, after the creator's 1%. */}
+              <small>{`${shares((a * (call ? 0.99 : 1)) / sharePrice)} ${stock.ticker}`}</small>
             </button>
           ))}
         </fieldset>
@@ -215,39 +210,42 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
             <dt>{call ? t("creatorFee", { name: creator }) : t("noFee")}</dt>
             <dd>{call ? usd(fee) : t("free")}</dd>
           </div>
-          <div className="sum">
-            <dt>{t("total")}</dt>
-            <dd>{usd(amount)}</dd>
+          <div>
+            <dt>{t("payWith")}</dt>
+            <dd>{t("usdcOnBase")}</dd>
           </div>
         </dl>
 
         {address ? (
-          <button
-            type="button"
-            className="hold"
-            data-holding={holding}
-            style={{ ["--hold-ms" as string]: `${HOLD_MS}ms` }}
-            disabled={working}
-            onPointerDown={startHold}
-            onPointerUp={endHold}
-            onPointerLeave={endHold}
-            onPointerCancel={endHold}
-            onContextMenu={(e) => e.preventDefault()}
-            // A click with no pointer behind it came from the keyboard.
-            onClick={(e) => e.detail === 0 && run()}
-          >
-            <span>
-              {phase.at === "approve"
-                ? t("approving", { usd: usd(amount) })
-                : phase.at === "buy"
-                  ? t("buying")
-                  : holding
-                    ? t("keepHolding")
-                    : phase.at === "error"
-                      ? t("tryAgain")
-                      : t("holdToBuy")}
-            </span>
-          </button>
+          <>
+            <button
+              type="button"
+              className="hold"
+              data-holding={holding}
+              style={{ ["--hold-ms" as string]: `${HOLD_MS}ms` }}
+              disabled={working}
+              onPointerDown={startHold}
+              onPointerUp={endHold}
+              onPointerLeave={endHold}
+              onPointerCancel={endHold}
+              onContextMenu={(e) => e.preventDefault()}
+              // A click with no pointer behind it came from the keyboard.
+              onClick={(e) => e.detail === 0 && run()}
+            >
+              <span>
+                {phase.at === "approve"
+                  ? t("approving", { usd: usd(amount) })
+                  : phase.at === "buy"
+                    ? t("buying")
+                    : holding
+                      ? t("keepHolding")
+                      : phase.at === "error"
+                        ? t("tryAgain")
+                        : t("holdToBuyUsd", { usd: `$${amount}` })}
+              </span>
+            </button>
+            <p className="fine hold-hint">{t("holdHint")}</p>
+          </>
         ) : (
           <>
             <div className="stack">

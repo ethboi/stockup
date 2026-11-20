@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useId, type CSSProperties } from "react";
 import type { Candle } from "@/lib/types";
 
 const DAYS = 5;
@@ -8,41 +8,84 @@ function recent(candles: Candle[]): Candle[] {
   return candles.filter((c) => c[0] >= last - DAYS * 86400);
 }
 
-/** The last five days as a bare line, for beside a price. */
+type Point = [number, number];
+
+/** Values laid across a box, highest at the top. */
+function place(values: number[], w: number, h: number, top: number, bottom: number): Point[] {
+  const hi = Math.max(...values);
+  const lo = Math.min(...values);
+  const span = hi - lo || 1;
+  return values.map((v, i) => [(i / (values.length - 1)) * w, top + (1 - (v - lo) / span) * (h - top - bottom)]);
+}
+
+/** A line through the points with its corners rounded off. */
+function smooth(p: Point[]): string {
+  let d = `M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
+  for (let i = 1; i < p.length - 1; i++) {
+    const mx = (p[i][0] + p[i + 1][0]) / 2;
+    const my = (p[i][1] + p[i + 1][1]) / 2;
+    d += `Q${p[i][0].toFixed(1)},${p[i][1].toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)}`;
+  }
+  const last = p[p.length - 1];
+  return `${d}L${last[0].toFixed(1)},${last[1].toFixed(1)}`;
+}
+
+/** Every `step`th value, always keeping the last. */
+function thin(values: number[], max: number): number[] {
+  const step = Math.max(1, Math.ceil(values.length / max));
+  return values.filter((_, i) => i % step === 0 || i === values.length - 1);
+}
+
+/** The last five days as a bare line with a dot on now, for beside a price. */
 export function Spark({ candles }: { candles: Candle[] | undefined }) {
   const W = 100;
   const H = 40;
-  let d = "";
-
-  if (candles?.length) {
-    const all = recent(candles).map((c) => c[4]);
-    const step = Math.max(1, Math.ceil(all.length / 36));
-    const values = all.filter((_, i) => i % step === 0 || i === all.length - 1);
-    if (values.length > 1) {
-      const hi = Math.max(...values);
-      const lo = Math.min(...values);
-      const span = hi - lo || 1;
-      d =
-        "M" +
-        values
-          .map((v, i) => `${((i / (values.length - 1)) * W).toFixed(1)},${(3 + (1 - (v - lo) / span) * (H - 6)).toFixed(1)}`)
-          .join("L");
-    }
-  }
+  const values = candles?.length ? thin(recent(candles).map((c) => c[4]), 36) : [];
+  const points = values.length > 1 ? place(values, W - 5, H, 5, 5) : null;
+  const last = points?.[points.length - 1];
 
   return (
-    <svg className="spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-      {d && (
-        <path
-          d={d}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          vectorEffect="non-scaling-stroke"
-        />
+    <svg className="spark" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+      {points && last && (
+        <>
+          <path d={smooth(points)} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx={last[0]} cy={last[1]} r="3.6" fill="#fff" />
+        </>
       )}
+    </svg>
+  );
+}
+
+/**
+ * A line with light under it, drawn in the app's own glow. For the one big
+ * chart on a page.
+ */
+export function Area({ values }: { values: number[] }) {
+  const id = useId();
+  const W = 354;
+  const H = 128;
+  const kept = thin(values, 60);
+  if (kept.length < 2) return <svg className="area" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" />;
+
+  const points = place(kept, W - 8, H, 14, 18);
+  const d = smooth(points);
+  const last = points[points.length - 1];
+
+  return (
+    <svg className="area" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+      <defs>
+        <linearGradient id={`${id}-line`} x1="0" x2="1">
+          <stop offset="0" stopColor="#ff3d8b" />
+          <stop offset="1" stopColor="#ffb23d" />
+        </linearGradient>
+        <linearGradient id={`${id}-fill`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#ff3d8b" stopOpacity="0.36" />
+          <stop offset="1" stopColor="#ff3d8b" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={`${d}L${last[0]},${H}L0,${H}Z`} fill={`url(#${id}-fill)`} />
+      <path className="area-line" d={d} fill="none" stroke={`url(#${id}-line)`} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <circle className="area-dot" cx={last[0]} cy={last[1]} r="5" fill="#fff" />
     </svg>
   );
 }
@@ -67,7 +110,7 @@ function fold(candles: Candle[], max: number): Candle[] {
 
 /**
  * The last five days as candles: a body from the open to the close of each
- * stretch, a wick to its high and its low. They stand up one after another
+ * stretch, a wick to its high and its low. They light up one after another
  * when the clip comes on screen.
  */
 export function Candles({ candles }: { candles: Candle[] | undefined }) {
