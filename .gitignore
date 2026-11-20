@@ -1,0 +1,21 @@
+node_modules/
+.env
+.env.*
+!.env.example
+
+# contracts
+contracts/artifacts/
+contracts/cache/
+contracts/typechain-types/
+
+# web
+web/.next/
+web/out/
+web/.data/
+web/next-env.d.ts
+*.tsbuildinfo
+
+# misc
+.DS_Store
+*.log
+.vercel
