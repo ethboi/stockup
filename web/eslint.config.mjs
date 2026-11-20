@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The script that renders the sample videos is run by hand with Node.
+    "samples/**",
   ]),
 ]);
 

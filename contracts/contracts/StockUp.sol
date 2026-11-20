@@ -43,8 +43,8 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
         uint32 buyers; // wallets that bought through the call, creator excluded
         address stock;
         uint64 closedAt; // 0 while open
-        uint8 style; // which clip the site draws for the call
         uint128 usdcIn; // all USDC spent through the call
+        bytes32 video; // SHA-256 of the creator's video file, or zero for none
         string line; // the creator's own words, kept on Base with the call
     }
 
@@ -67,7 +67,7 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
     mapping(address creator => mapping(address buyer => bool)) public boughtThrough;
     mapping(address creator => uint32) public buyersOf;
 
-    event CallPosted(uint256 indexed callId, address indexed creator, address indexed stock, uint8 style, string line);
+    event CallPosted(uint256 indexed callId, address indexed creator, address indexed stock, bytes32 video, string line);
     event CallClosed(uint256 indexed callId, address indexed creator, address indexed stock);
     event Bought(
         uint256 indexed callId,
@@ -106,9 +106,11 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
 
     /// @notice Post a call for a stock you hold. The block time is the stamp.
     /// @param stock The stock token.
-    /// @param style Which clip the site draws for the call.
+    /// @param video SHA-256 of the creator's video file, or zero for a call
+    ///              with no video. The file is kept off chain under this
+    ///              hash, so it cannot be swapped for another later.
     /// @param line  The creator's own line. It cannot be edited or removed.
-    function postCall(address stock, uint8 style, string calldata line)
+    function postCall(address stock, bytes32 video, string calldata line)
         external
         whenNotPaused
         returns (uint256 callId)
@@ -126,11 +128,11 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
         c.creator = msg.sender;
         c.postedAt = uint64(block.timestamp);
         c.stock = stock;
-        c.style = style;
+        c.video = video;
         c.line = line;
         openCall[msg.sender][stock] = callId;
 
-        emit CallPosted(callId, msg.sender, stock, style, line);
+        emit CallPosted(callId, msg.sender, stock, video, line);
     }
 
     /// @notice Close a call whose creator no longer holds the floor. Anyone

@@ -9,10 +9,10 @@ import { STOCK_DECIMALS, USDC_DECIMALS } from "@/lib/chain";
 import { shares, usd } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
 import { nameOf, sealOf } from "@/lib/names";
-import { hueStyle } from "@/lib/stocks";
 import { buyStock, TradeError, type BuyResult } from "@/lib/trade";
 import type { CallView, StockView } from "@/lib/types";
-import { Seal } from "./ink";
+import { CloseIcon } from "./icons";
+import { Seal } from "./Seal";
 
 const AMOUNTS = [5, 20, 50];
 const HOLD_MS = 650;
@@ -21,7 +21,7 @@ type Phase = { at: "pick" } | { at: "approve" } | { at: "buy" } | { at: "done"; 
 
 /** The sheet a buy happens in: pick an amount, hold to buy, get a receipt. */
 export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: CallView; onClose: () => void }) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const config = useConfig();
   const queryClient = useQueryClient();
   const { address } = useAccount();
@@ -104,18 +104,22 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
     const feePaid = Number(formatUnits(phase.result.fee, USDC_DECIMALS));
     return (
       <div className="scrim" onClick={onClose}>
-        <div className="sheet" role="dialog" aria-modal="true" style={hueStyle(stock.ticker)} onClick={(e) => e.stopPropagation()}>
+        <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
           <div className="receipt">
-            {call && <Seal text={sealOf(call.creator)} />}
-            <p className="receipt-sfx" aria-hidden="true">
-              買った!
-            </p>
+            {/* Bought through a creator: their seal. Bought direct: the app's own 買. */}
+            {call ? (
+              <Seal text={sealOf(call.creator)} />
+            ) : (
+              <span className="receipt-mark" lang="ja" aria-hidden="true">
+                買
+              </span>
+            )}
             <h2 className="sheet-title">{t("bought")}</h2>
             <p>{t("boughtLine", { n: shares(got), ticker: stock.ticker })}</p>
             {call && feePaid > 0 && <p>{t("feeLine", { fee: usd(feePaid), usd: usd(paid), name: creator })}</p>}
           </div>
           <div className="stack">
-            <Link className="btn btn-ink" href={`/new?stock=${stock.ticker}`}>
+            <Link className="btn btn-main" href={`/new?stock=${stock.ticker}`} onClick={onClose}>
               {t("ownLink")}
             </Link>
             <button type="button" className="btn" onClick={shareLink}>
@@ -133,11 +137,16 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
 
   return (
     <div className="scrim" onClick={close}>
-      <div className="sheet" role="dialog" aria-modal="true" style={hueStyle(stock.ticker)} onClick={(e) => e.stopPropagation()}>
+      <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
-          <h2 className="sheet-title">{t("buyOf", { usd: `$${amount}`, ticker: stock.ticker })}</h2>
+          <div>
+            <h2 className="sheet-title">{t("buyOf", { usd: `$${amount}`, ticker: stock.ticker })}</h2>
+            <p className="sheet-sub">
+              {lang === "ja" ? stock.ja : stock.name} · {t("perShare", { price: usd(sharePrice) })}
+            </p>
+          </div>
           <button type="button" className="x" onClick={close} disabled={working} aria-label={t("done")}>
-            ×
+            <CloseIcon />
           </button>
         </div>
 
@@ -195,16 +204,17 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
             </span>
           </button>
         ) : (
-          <div className="stack">
-            {connectors.map((c) => (
-              <button key={c.uid} type="button" className="btn" disabled={connecting} onClick={() => connect({ connector: c })}>
-                {c.name}
-              </button>
-            ))}
-          </div>
+          <>
+            <div className="stack">
+              {connectors.map((c) => (
+                <button key={c.uid} type="button" className="btn" disabled={connecting} onClick={() => connect({ connector: c })}>
+                  {c.name}
+                </button>
+              ))}
+            </div>
+            <p className="fine">{t("chooseWallet")}</p>
+          </>
         )}
-
-        {!address && <p className="fine">{t("chooseWallet")}</p>}
       </div>
     </div>
   );

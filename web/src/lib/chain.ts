@@ -16,6 +16,13 @@ export const chain = IS_LOCAL ? hardhat : base;
 
 export const RPC_URL = IS_LOCAL ? local.rpc : (process.env.NEXT_PUBLIC_BASE_RPC ?? "https://mainnet.base.org");
 
+/**
+ * The address a browser sends chain requests to. The local test chain is
+ * reached through the site itself (see app/api/rpc), so the site also works
+ * from another device on the same network.
+ */
+export const BROWSER_RPC = IS_LOCAL ? "/api/rpc" : RPC_URL;
+
 export const STOCKUP = (IS_LOCAL ? local.stockUp : process.env.NEXT_PUBLIC_STOCKUP_ADDRESS) as Address;
 
 export const USDC = (IS_LOCAL ? local.usdc : "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913") as Address;

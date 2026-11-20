@@ -44,7 +44,7 @@ export function MyStocks() {
       setNote({ ticker: h.stock.ticker, text: t("soldFor", { usd: usd(got) }) });
       refetch();
     } catch (err) {
-      const text = (err as TradeError).kind === "rejected" ? t("rejected") : t("failed");
+      const text = (err as TradeError).kind === "rejected" ? t("rejected") : t("sellFailed");
       setNote({ ticker: h.stock.ticker, text, bad: true });
     } finally {
       setSelling(null);
@@ -58,7 +58,7 @@ export function MyStocks() {
       {!address ? (
         <>
           <p className="lede">{t("mineConnect")}</p>
-          <button type="button" className="btn btn-ink" onClick={() => setWalletOpen(true)}>
+          <button type="button" className="btn btn-main" onClick={() => setWalletOpen(true)}>
             {t("connect")}
           </button>
         </>
@@ -66,8 +66,9 @@ export function MyStocks() {
         <p className="lede">{t("loading")}</p>
       ) : (
         <>
-          <p className="lede">
-            {t("usdcBalance")} {usd(usdc)}
+          <p className="balance">
+            <span>{t("usdcBalance")}</span>
+            <b>{usd(usdc)}</b>
           </p>
 
           {note && <p className={note.bad ? "alert" : "lede"}>{`${note.ticker}: ${note.text}`}</p>}
@@ -75,7 +76,7 @@ export function MyStocks() {
           {held.length === 0 ? (
             <>
               <p className="lede">{t("mineEmpty")}</p>
-              <Link className="btn btn-ink" href="/">
+              <Link className="btn btn-main" href="/">
                 {t("browse")}
               </Link>
             </>
@@ -83,12 +84,13 @@ export function MyStocks() {
             <ul className="rows">
               {held.map((h) => (
                 <li className="row" key={h.stock.ticker} style={hueStyle(h.stock.ticker)}>
-                  <span className="row-ticker">{h.stock.ticker}</span>
-                  <span className="row-sub">
-                    {t("sharesOf", { n: shares(h.shares), ticker: lang === "ja" ? h.stock.ja : h.stock.name })}
+                  <span className="row-mark">{h.stock.ticker}</span>
+                  <span className="row-main">
+                    <span className="row-title">{lang === "ja" ? h.stock.ja : h.stock.name}</span>
+                    <span className="row-sub">{t("sharesCount", { n: shares(h.shares) })}</span>
                   </span>
                   <span className="row-side">
-                    <strong>{usd(h.worth)}</strong>
+                    {usd(h.worth)}
                     <button type="button" className="pill" disabled={!!selling} onClick={() => sell(h)}>
                       {selling === h.stock.ticker ? t("selling") : t("sellAll")}
                     </button>

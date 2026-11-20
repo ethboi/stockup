@@ -10,6 +10,7 @@ import type { Band, CallView, Feed, StockView } from "./types";
 export const publicClient = createPublicClient({ chain, transport: http(RPC_URL) });
 
 const PAGE = 200n;
+const NO_VIDEO = `0x${"0".repeat(64)}`;
 
 // Share multipliers always come from the real tokens on Base, because the
 // prices do too, even when the site itself runs against the local chain.
@@ -101,7 +102,7 @@ export async function getCalls(stocks: StockView[]): Promise<CallView[]> {
         ticker,
         postedAt: Number(c.postedAt),
         closedAt: Number(c.closedAt),
-        style: c.style,
+        video: c.video === NO_VIDEO ? null : `/api/video/${c.video}`,
         line: c.line,
         buyers: c.buyers,
         creatorBuyers: 0,

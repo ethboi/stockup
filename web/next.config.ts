@@ -6,6 +6,12 @@ import type { NextConfig } from "next";
 const unused = "./src/stubs/empty.cjs";
 
 const nextConfig: NextConfig = {
+  // Next's own badge sits in the bottom left corner while developing, which
+  // is exactly where the Feed tab is.
+  devIndicators: false,
+  // Other devices allowed to load the dev site, such as a phone on the same
+  // network: DEV_ORIGINS=192.168.1.20 in .env.local.
+  allowedDevOrigins: (process.env.DEV_ORIGINS ?? "").split(",").map((h) => h.trim()).filter(Boolean),
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

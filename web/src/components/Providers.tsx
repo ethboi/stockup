@@ -33,16 +33,17 @@ function Frame() {
   return (
     <div className="stage">
       <div className="app">
-        <header className="bar">
-          <span className="logo">
-            <span className="logo-mark" aria-hidden="true">
-              株
+        <main className="main" data-feed="true">
+          <header className="bar" data-over="true">
+            <span className="logo">
+              <span className="logo-mark" lang="ja" aria-hidden="true">
+                株
+              </span>
+              Stock Up
             </span>
-            STOCK UP
-          </span>
-        </header>
-        <main className="main" />
-        <nav className="tabs" />
+          </header>
+        </main>
+        <nav className="tabs" data-feed="true" />
       </div>
     </div>
   );

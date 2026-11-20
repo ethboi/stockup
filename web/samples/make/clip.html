@@ -1,0 +1,149 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Sample clip frames</title>
+<style>
+  html, body { margin: 0; background: #000; }
+  canvas { display: block; }
+</style>
+<canvas id="c" width="720" height="1280"></canvas>
+<script>
+  // Draws one frame of a stand-in creator video: out-of-focus night lights
+  // with spoken-word captions over them, the way a voice-over clip looks.
+  // Everything is a function of the time `t`, so frames can be rendered one
+  // by one and the clip loops cleanly.
+
+  const W = 720, H = 1280, SECONDS = 8;
+
+  const CLIPS = [
+    { name: "nvda", lights: ["#ffb020", "#ff5a2a", "#ffe08a", "#ff8a3c"], mark: "#ffd23f",
+      words: ["Holding", "through", "every dip.", "The chips", "are still", "sold out."], strong: [2, 5] },
+    { name: "sndk", lights: ["#38b6ff", "#7ad7ff", "#2f6bff", "#b9f3ff"], mark: "#7ad7ff",
+      words: ["Eight for one", "split", "lands tomorrow.", "I am not", "selling", "a share."], strong: [0, 5] },
+    { name: "hood", lights: ["#31d19a", "#9bf5c8", "#18a0a8", "#e8ff8a"], mark: "#9bf5c8",
+      words: ["Every", "new trader", "I know", "opens", "this app", "first."], strong: [1, 5] },
+    { name: "ttwo", lights: ["#ff5fa2", "#b36bff", "#ff9ad5", "#6f7bff"], mark: "#ff9ad5",
+      words: ["GTA 6", "is the biggest", "launch", "in games.", "I am holding", "into it."], strong: [0, 4] },
+  ];
+
+  function seeded(seed) {
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+    return () => {
+      h += 0x6d2b79f5;
+      let t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const rgba = (hex, a) => {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+  };
+
+  const TAU = Math.PI * 2;
+  const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+
+  const scenes = CLIPS.map((clip) => {
+    const rand = seeded(clip.name);
+    const lights = Array.from({ length: 64 }, () => {
+      const depth = rand(); // far lights are small and move little
+      return {
+        x: rand() * W,
+        y: H * (0.08 + rand() * 0.84),
+        r: 26 + depth * depth * 150,
+        color: clip.lights[Math.floor(rand() * clip.lights.length)],
+        glow: 0.1 + rand() * 0.22,
+        driftX: (12 + depth * 46) * (rand() < 0.5 ? -1 : 1),
+        driftY: 6 + depth * 18,
+        phase: rand() * TAU,
+        flicker: rand() < 0.3 ? 1 + Math.floor(rand() * 3) : 0,
+      };
+    });
+    return { clip, lights };
+  });
+
+  const ctx = document.getElementById("c").getContext("2d");
+
+  function drawLights(scene, t) {
+    const p = (t / SECONDS) * TAU;
+    // A slow sway, as from a hand holding the camera.
+    const swayX = Math.sin(p) * 9 + Math.sin(p * 2 + 1) * 4;
+    const swayY = Math.cos(p) * 6;
+
+    ctx.globalCompositeOperation = "source-over";
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#07080d");
+    sky.addColorStop(0.55, "#0c0d16");
+    sky.addColorStop(1, "#050508");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.globalCompositeOperation = "lighter";
+    for (const l of scene.lights) {
+      const x = l.x + Math.sin(p + l.phase) * l.driftX + swayX * (l.r / 90);
+      const y = l.y + Math.cos(p + l.phase * 1.7) * l.driftY + swayY * (l.r / 90);
+      const blink = l.flicker ? 0.82 + 0.18 * Math.sin(p * l.flicker * 3 + l.phase) : 1;
+      const a = l.glow * blink;
+      // A disc with a slightly brighter rim, like a point of light thrown out of focus.
+      const g = ctx.createRadialGradient(x, y, 0, x, y, l.r);
+      g.addColorStop(0, rgba(l.color, a * 0.8));
+      g.addColorStop(0.82, rgba(l.color, a));
+      g.addColorStop(0.93, rgba(l.color, a * 1.25));
+      g.addColorStop(1, rgba(l.color, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, l.r, 0, TAU);
+      ctx.fill();
+    }
+
+    // Darken the edges, and the lower third where the app puts its own words.
+    ctx.globalCompositeOperation = "source-over";
+    const vignette = ctx.createRadialGradient(W / 2, H * 0.42, H * 0.2, W / 2, H * 0.5, H * 0.78);
+    vignette.addColorStop(0, "rgba(0,0,0,0)");
+    vignette.addColorStop(1, "rgba(0,0,0,0.62)");
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawWords(scene, t) {
+    const { words, strong, mark } = scene.clip;
+    const lead = 0.35;
+    const each = (SECONDS - lead - 0.45) / words.length;
+    const index = Math.floor((t - lead) / each);
+    if (t < lead || index >= words.length) return;
+
+    const into = (t - lead - index * each) / each;
+    const pop = 0.86 + 0.14 * ease(into / 0.16);
+    const alpha = Math.min(1, into / 0.06) * Math.min(1, (1 - into) / 0.08);
+
+    const text = words[index];
+    ctx.save();
+    ctx.translate(W / 2, H * 0.43);
+    ctx.scale(pop, pop);
+    ctx.globalAlpha = alpha;
+    ctx.font = '900 84px "Noto Sans CJK JP", "Ubuntu Sans", sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.shadowColor = "rgba(0,0,0,0.55)";
+    ctx.shadowBlur = 26;
+    ctx.shadowOffsetY = 6;
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = "rgba(0,0,0,0.9)";
+    ctx.strokeText(text, 0, 0);
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = strong.includes(index) ? mark : "#ffffff";
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+  }
+
+  window.clipNames = CLIPS.map((c) => c.name);
+  window.clipSeconds = SECONDS;
+  window.frame = (clipIndex, t) => {
+    const scene = scenes[clipIndex];
+    drawLights(scene, t);
+    drawWords(scene, t);
+    return document.getElementById("c").toDataURL("image/jpeg", 0.93);
+  };
+</script>

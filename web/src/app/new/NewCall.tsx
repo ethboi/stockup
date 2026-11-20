@@ -3,29 +3,23 @@
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAccount, useConfig } from "wagmi";
-import { Clip } from "@/components/Clip";
+import { VideoIcon } from "@/components/icons";
 import { WalletSheet } from "@/components/Shell";
 import { byteLength, usd } from "@/lib/format";
 import { useHoldings } from "@/lib/holdings";
 import { useFeed, useMounted } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
-import { hueStyle } from "@/lib/stocks";
-import { postCall, TradeError } from "@/lib/trade";
-import type { Band, CallView } from "@/lib/types";
+import { postCall, TradeError, uploadVideo } from "@/lib/trade";
 
 const MAX_BYTES = 140;
+const MAX_VIDEO_BYTES = 40 * 1024 * 1024;
+const MAX_SECONDS = 60;
 
-function bandOf(dollars: number): Band {
-  if (dollars >= 10_000) return 10000;
-  if (dollars >= 1_000) return 1000;
-  if (dollars >= 100) return 100;
-  if (dollars >= 10) return 10;
-  return 0;
-}
+type Picked = { file: File; url: string };
 
-/** Post a call: pick a stock the wallet holds, add one line, get a link. */
+/** Post a call: pick a stock the wallet holds, add a video and a caption, get a link. */
 export function NewCall() {
   const { t } = useLang();
   const config = useConfig();
@@ -38,61 +32,70 @@ export function NewCall() {
   const { data: feed } = useFeed();
   const { holdings, isLoading, refetch } = useHoldings(address, feed?.stocks);
 
-  const [ticker, setTicker] = useState<string | null>(null);
-  const [style, setStyle] = useState(0);
+  const [pickedTicker, setTicker] = useState<string | null>(null);
+  const [picked, setPicked] = useState<Picked | null>(null);
   const [line, setLine] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"upload" | "post" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [posted, setPosted] = useState<{ id: number; ticker: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
 
   // Stocks the wallet holds any of, biggest holding first.
   const held = useMemo(() => holdings.filter((h) => h.balance > 0n).sort((a, b) => b.worth - a.worth), [holdings]);
   const canPost = (h: (typeof held)[number]) => h.balance >= h.floor && h.floor > 0n && h.openCall === 0;
 
-  // Start on the stock the link asked for, or the first one that can be posted.
-  useEffect(() => {
-    if (ticker || held.length === 0) return;
-    const pick = held.find((h) => h.stock.ticker === wanted && canPost(h)) ?? held.find(canPost);
-    if (pick) setTicker(pick.stock.ticker);
-  }, [held, ticker, wanted]);
+  // Until one is picked: the stock the link asked for, or the first that can be posted.
+  const first = held.find((h) => h.stock.ticker === wanted && canPost(h)) ?? held.find(canPost);
+  const ticker = pickedTicker ?? first?.stock.ticker ?? null;
+
+  // Let go of the preview when it is replaced or the page is left.
+  useEffect(() => () => void (picked && URL.revokeObjectURL(picked.url)), [picked]);
 
   const chosen = held.find((h) => h.stock.ticker === ticker);
   const bytes = byteLength(line);
   const over = bytes > MAX_BYTES;
-  const ready = !!chosen && canPost(chosen) && line.trim().length > 0 && !over && !busy;
+  const ready = !!chosen && canPost(chosen) && !!picked && line.trim().length > 0 && !over && !busy;
 
-  const preview: CallView | undefined =
-    chosen && address
-      ? {
-          id: 0,
-          creator: address,
-          ticker: chosen.stock.ticker,
-          postedAt: Math.floor(Date.now() / 1000),
-          closedAt: 0,
-          style,
-          line,
-          buyers: 0,
-          creatorBuyers: 0,
-          open: true,
-          band: bandOf(chosen.worth),
-        }
-      : undefined;
+  function choose(file: File | undefined) {
+    if (!file) return;
+    setError(null);
+    if (file.size > MAX_VIDEO_BYTES) return setError(t("videoTooBig"));
+
+    // Read the length before accepting it.
+    const url = URL.createObjectURL(file);
+    const probe = document.createElement("video");
+    probe.preload = "metadata";
+    probe.onloadedmetadata = () => {
+      if (probe.duration > MAX_SECONDS + 0.5) {
+        URL.revokeObjectURL(url);
+        setError(t("videoTooLong"));
+      } else setPicked({ file, url });
+    };
+    probe.onerror = () => {
+      URL.revokeObjectURL(url);
+      setError(t("videoBad"));
+    };
+    probe.src = url;
+  }
 
   async function submit() {
-    if (!chosen || !ready) return;
-    setBusy(true);
+    if (!chosen || !picked || !ready) return;
     setError(null);
     try {
-      const result = await postCall(config, { ticker: chosen.stock.ticker, style, line: line.trim() });
+      setBusy("upload");
+      const video = await uploadVideo(picked.file);
+      setBusy("post");
+      const result = await postCall(config, { ticker: chosen.stock.ticker, video, line: line.trim() });
       setPosted({ id: result.callId, ticker: chosen.stock.ticker });
       queryClient.invalidateQueries({ queryKey: ["feed"] });
       refetch();
     } catch (err) {
-      setError((err as TradeError).kind === "rejected" ? t("rejected") : t("failed"));
+      const e = err as TradeError;
+      setError(e.kind === "rejected" ? t("rejected") : e.kind === "upload" ? e.message : t("postFailed"));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
@@ -104,7 +107,7 @@ export function NewCall() {
         <h1 className="h1">{t("posted")}</h1>
         <p className="lede">{t("postedHint", { ticker: posted.ticker })}</p>
         <div className="stack">
-          <Link className="btn btn-ink" href={`/c/${posted.id}`}>
+          <Link className="btn btn-main" href={`/c/${posted.id}`}>
             {t("viewClip")}
           </Link>
           <button
@@ -138,7 +141,7 @@ export function NewCall() {
       ) : !address ? (
         <>
           <p className="lede">{t("newConnect")}</p>
-          <button type="button" className="btn btn-ink" onClick={() => setWalletOpen(true)}>
+          <button type="button" className="btn btn-main" onClick={() => setWalletOpen(true)}>
             {t("connect")}
           </button>
         </>
@@ -147,7 +150,7 @@ export function NewCall() {
       ) : held.length === 0 ? (
         <>
           <p className="alert">{t("noneHeld")}</p>
-          <Link className="btn btn-ink" href="/">
+          <Link className="btn btn-main" href="/">
             {t("browse")}
           </Link>
         </>
@@ -161,7 +164,6 @@ export function NewCall() {
                   key={h.stock.ticker}
                   type="button"
                   className="chip"
-                  style={hueStyle(h.stock.ticker)}
                   aria-pressed={h.stock.ticker === ticker}
                   disabled={!canPost(h)}
                   onClick={() => setTicker(h.stock.ticker)}
@@ -179,42 +181,57 @@ export function NewCall() {
             </div>
           </fieldset>
 
-          <fieldset className="field">
-            <legend>{t("pickStyle")}</legend>
-            <div className="chips">
-              {[t("styleHold"), t("styleEarnings"), t("styleNews")].map((label, i) => (
-                <button key={label} type="button" className="chip" aria-pressed={style === i} onClick={() => setStyle(i)}>
-                  {label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-
           <div className="field">
-            <label htmlFor="line">{t("yourLine")}</label>
-            <textarea
-              id="line"
-              className="textarea"
-              rows={3}
-              value={line}
-              placeholder={t("linePlaceholder")}
-              onChange={(e) => setLine(e.target.value.replace(/\n/g, " "))}
+            <label htmlFor="line">{t("yourClip")}</label>
+            <input
+              ref={input}
+              id="video"
+              className="visually-hidden"
+              type="file"
+              aria-label={t("pickVideo")}
+              accept="video/mp4,video/quicktime,video/webm"
+              onChange={(e) => {
+                choose(e.target.files?.[0]);
+                e.target.value = "";
+              }}
             />
-            <p className="counter" data-over={over}>
-              {over ? t("lineOver", { n: bytes - MAX_BYTES }) : t("lineLeft", { n: MAX_BYTES - bytes })}
-            </p>
-          </div>
-
-          {chosen && preview && (
-            <div className="preview">
-              <Clip stock={chosen.stock} call={preview} lineOverride={line} active={false} still canBuy />
+            {/* The video beside its caption, the way the two will sit in the feed. */}
+            <div className="compose">
+              <div className="pick">
+                {picked ? (
+                  <>
+                    <video src={picked.url} autoPlay loop muted playsInline />
+                    <button type="button" className="pick-change" onClick={() => input.current?.click()}>
+                      {t("changeVideo")}
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" className="pick-ask" onClick={() => input.current?.click()}>
+                    <VideoIcon />
+                    {t("addVideo")}
+                  </button>
+                )}
+              </div>
+              <div className="compose-text">
+                <textarea
+                  id="line"
+                  className="textarea"
+                  value={line}
+                  placeholder={t("linePlaceholder")}
+                  onChange={(e) => setLine(e.target.value.replace(/\n/g, " "))}
+                />
+                <p className="counter" data-over={over}>
+                  {over ? t("lineOver", { n: bytes - MAX_BYTES }) : t("lineLeft", { n: MAX_BYTES - bytes })}
+                </p>
+              </div>
             </div>
-          )}
+            <p className="fine">{t("videoHint")}</p>
+          </div>
 
           {error && <p className="alert">{error}</p>}
 
-          <button type="button" className="btn btn-ink" disabled={!ready} onClick={submit}>
-            {busy ? t("posting") : t("postCall")}
+          <button type="button" className="btn btn-main" disabled={!ready} onClick={submit}>
+            {busy === "upload" ? t("uploading") : busy === "post" ? t("posting") : t("postCall")}
           </button>
           <p className="fine">{t("cantEdit")}</p>
         </>

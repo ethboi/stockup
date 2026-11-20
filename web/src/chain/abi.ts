@@ -239,9 +239,9 @@ export const stockUpAbi = [
       },
       {
         "indexed": false,
-        "internalType": "uint8",
-        "name": "style",
-        "type": "uint8"
+        "internalType": "bytes32",
+        "name": "video",
+        "type": "bytes32"
       },
       {
         "indexed": false,
@@ -576,14 +576,14 @@ export const stockUpAbi = [
             "type": "uint64"
           },
           {
-            "internalType": "uint8",
-            "name": "style",
-            "type": "uint8"
-          },
-          {
             "internalType": "uint128",
             "name": "usdcIn",
             "type": "uint128"
+          },
+          {
+            "internalType": "bytes32",
+            "name": "video",
+            "type": "bytes32"
           },
           {
             "internalType": "string",
@@ -722,14 +722,14 @@ export const stockUpAbi = [
             "type": "uint64"
           },
           {
-            "internalType": "uint8",
-            "name": "style",
-            "type": "uint8"
-          },
-          {
             "internalType": "uint128",
             "name": "usdcIn",
             "type": "uint128"
+          },
+          {
+            "internalType": "bytes32",
+            "name": "video",
+            "type": "bytes32"
           },
           {
             "internalType": "string",
@@ -796,9 +796,9 @@ export const stockUpAbi = [
         "type": "address"
       },
       {
-        "internalType": "uint8",
-        "name": "style",
-        "type": "uint8"
+        "internalType": "bytes32",
+        "name": "video",
+        "type": "bytes32"
       },
       {
         "internalType": "string",

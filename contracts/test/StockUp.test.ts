@@ -7,7 +7,7 @@ const usd = (n: string) => parseUnits(n, 6);
 const shares = (n: string) => parseUnits(n, 8);
 
 const FLOOR = shares("0.07"); // about $10 of a $145 stock
-const STYLE = 1;
+const VIDEO = `0x${"ab".repeat(32)}` as const;
 const LINE = "Holding through earnings. Data centers are not slowing down.";
 
 async function deploy() {
@@ -39,7 +39,7 @@ async function deploy() {
 
 async function deployWithCall() {
   const f = await deploy();
-  await f.stockUp.write.postCall([f.nvda.address, STYLE, LINE], f.asCreator);
+  await f.stockUp.write.postCall([f.nvda.address, VIDEO, LINE], f.asCreator);
   return f;
 }
 
@@ -47,25 +47,25 @@ describe("StockUp", () => {
   describe("postCall", () => {
     it("rejects a stock that is not listed", async () => {
       const { stockUp, unlisted, asCreator } = await loadFixture(deploy);
-      await expect(stockUp.write.postCall([unlisted.address, STYLE, LINE], asCreator)).to.be.rejectedWith("NotListed");
+      await expect(stockUp.write.postCall([unlisted.address, VIDEO, LINE], asCreator)).to.be.rejectedWith("NotListed");
     });
 
     it("rejects a creator who holds less than the floor", async () => {
       const { stockUp, nvda, buyer, asBuyer } = await loadFixture(deploy);
       await nvda.write.mint([buyer.account.address, FLOOR - 1n]);
-      await expect(stockUp.write.postCall([nvda.address, STYLE, LINE], asBuyer)).to.be.rejectedWith("BelowFloor");
+      await expect(stockUp.write.postCall([nvda.address, VIDEO, LINE], asBuyer)).to.be.rejectedWith("BelowFloor");
     });
 
     it("records the call with the block time as its stamp", async () => {
       const { stockUp, nvda, creator, asCreator } = await loadFixture(deploy);
-      await stockUp.write.postCall([nvda.address, STYLE, LINE], asCreator);
+      await stockUp.write.postCall([nvda.address, VIDEO, LINE], asCreator);
 
       const call = await stockUp.read.getCall([1n]);
       expect(getAddress(call.creator)).to.equal(getAddress(creator.account.address));
       expect(getAddress(call.stock)).to.equal(getAddress(nvda.address));
       expect(call.postedAt).to.equal(BigInt(await time.latest()));
       expect(call.closedAt).to.equal(0n);
-      expect(call.style).to.equal(STYLE);
+      expect(call.video).to.equal(VIDEO);
       expect(call.line).to.equal(LINE);
       expect(call.buyers).to.equal(0);
       expect(call.usdcIn).to.equal(0n);
@@ -77,22 +77,22 @@ describe("StockUp", () => {
       const events = await stockUp.getEvents.CallPosted();
       expect(events).to.have.lengthOf(1);
       expect(events[0].args.callId).to.equal(1n);
-      expect(events[0].args.style).to.equal(STYLE);
+      expect(events[0].args.video).to.equal(VIDEO);
       expect(events[0].args.line).to.equal(LINE);
     });
 
     it("rejects a line longer than 140 bytes", async () => {
       const { stockUp, nvda, asCreator } = await loadFixture(deploy);
-      await stockUp.write.postCall([nvda.address, STYLE, "x".repeat(140)], asCreator);
+      await stockUp.write.postCall([nvda.address, VIDEO, "x".repeat(140)], asCreator);
       const { stockUp: fresh, nvda: nvda2, asCreator: again } = await loadFixture(deploy);
-      await expect(fresh.write.postCall([nvda2.address, STYLE, "x".repeat(141)], again)).to.be.rejectedWith(
+      await expect(fresh.write.postCall([nvda2.address, VIDEO, "x".repeat(141)], again)).to.be.rejectedWith(
         "LineTooLong",
       );
     });
 
     it("allows one open call per stock", async () => {
       const { stockUp, nvda, asCreator } = await loadFixture(deployWithCall);
-      await expect(stockUp.write.postCall([nvda.address, STYLE, LINE], asCreator)).to.be.rejectedWith("CallAlreadyOpen");
+      await expect(stockUp.write.postCall([nvda.address, VIDEO, LINE], asCreator)).to.be.rejectedWith("CallAlreadyOpen");
     });
   });
 
@@ -224,7 +224,7 @@ describe("StockUp", () => {
       const amzn = await hre.viem.deployContract("MockToken", ["Amazon", "AMZNc", 8]);
       await stockUp.write.setStock([amzn.address, FLOOR]);
       await amzn.write.mint([creator.account.address, shares("1")]);
-      await stockUp.write.postCall([amzn.address, STYLE, LINE], asCreator);
+      await stockUp.write.postCall([amzn.address, VIDEO, LINE], asCreator);
       const r2 = encodeFunctionData({
         abi: (await hre.viem.getContractAt("MockRouter", zeroAddress)).abi,
         functionName: "swap",
@@ -284,7 +284,7 @@ describe("StockUp", () => {
 
       // The creator posts a new call, with a new stamp.
       await time.increase(3600);
-      await stockUp.write.postCall([nvda.address, STYLE, LINE], asCreator);
+      await stockUp.write.postCall([nvda.address, VIDEO, LINE], asCreator);
       const fresh = await stockUp.read.getCall([2n]);
       expect(fresh.postedAt > closed.postedAt).to.equal(true);
       expect(await stockUp.read.openCall([creator.account.address, nvda.address])).to.equal(2n);
@@ -338,7 +338,7 @@ describe("StockUp", () => {
       const { stockUp, nvda, buyer, other, route, asCreator, asBuyer } = await loadFixture(deployWithCall);
       await stockUp.write.pause();
 
-      await expect(stockUp.write.postCall([nvda.address, STYLE, LINE], asBuyer)).to.be.rejectedWith("EnforcedPause");
+      await expect(stockUp.write.postCall([nvda.address, VIDEO, LINE], asBuyer)).to.be.rejectedWith("EnforcedPause");
       await expect(
         stockUp.write.buy([1n, usd("5"), 1n, route(usd("4.95"), 1n, buyer.account.address)], asBuyer),
       ).to.be.rejectedWith("EnforcedPause");

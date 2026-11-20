@@ -7,6 +7,8 @@ import { useAccount, useConnect, useDisconnect } from "wagmi";
 import { useMounted } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
 import { nameOf } from "@/lib/names";
+import { STEP_EVENT } from "./FeedView";
+import { CloseIcon, DownIcon, HoldingsIcon, HomeIcon, PlusIcon, UpIcon } from "./icons";
 
 /** The phone-width frame every screen sits in: top bar, content, tabs. */
 export function Shell({ children }: { children: ReactNode }) {
@@ -20,61 +22,73 @@ export function Shell({ children }: { children: ReactNode }) {
   const [walletOpen, setWalletOpen] = useState(false);
 
   const onFeed = pathname === "/" || pathname.startsWith("/c/") || pathname.startsWith("/s/");
+  const step = (by: number) => window.dispatchEvent(new CustomEvent(STEP_EVENT, { detail: by }));
 
   return (
     <div className="stage">
-      <div className="stage-rail" aria-hidden="true">
+      <div className="stage-side stage-name" lang="ja" aria-hidden="true">
         ストックアップ
       </div>
 
       <div className="app">
-        <header className="bar">
-          <Link href="/" className="logo" aria-label="Stock Up">
-            <span className="logo-mark" aria-hidden="true">
-              株
-            </span>
-            STOCK UP
-          </Link>
-          <div className="bar-right">
-            <div className="lang" role="group" aria-label="Language">
-              <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>
-                EN
-              </button>
-              <button type="button" aria-pressed={lang === "ja"} onClick={() => setLang("ja")}>
-                日本語
+        <main className="main" data-feed={onFeed}>
+          <header className="bar" data-over={onFeed}>
+            <Link href="/" className="logo" aria-label="Stock Up">
+              <span className="logo-mark" lang="ja" aria-hidden="true">
+                株
+              </span>
+              Stock Up
+            </Link>
+            <div className="bar-right">
+              <div className="lang" role="group" aria-label="Language">
+                <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>
+                  EN
+                </button>
+                <button type="button" lang="ja" aria-pressed={lang === "ja"} onClick={() => setLang("ja")}>
+                  日本語
+                </button>
+              </div>
+              <button type="button" className="wallet" onClick={() => setWalletOpen(true)}>
+                {address ? nameOf(address) : t("connect")}
               </button>
             </div>
-            <button type="button" className="wallet" data-on={!!address} onClick={() => setWalletOpen(true)}>
-              {address ? nameOf(address) : t("connect")}
-            </button>
-          </div>
-        </header>
+          </header>
 
-        <main className="main">
           {children}
           {walletOpen && <WalletSheet onClose={() => setWalletOpen(false)} />}
         </main>
 
-        <nav className="tabs">
+        <nav className="tabs" data-feed={onFeed}>
           <Link href="/" aria-current={onFeed ? "page" : undefined}>
+            <HomeIcon />
             {t("feed")}
           </Link>
-          <Link href="/new" aria-current={pathname === "/new" ? "page" : undefined}>
-            {t("post")}
+          <Link href="/new" aria-current={pathname === "/new" ? "page" : undefined} aria-label={t("post")}>
+            <span className="tab-plus">
+              <PlusIcon />
+            </span>
           </Link>
           <Link href="/me" aria-current={pathname === "/me" ? "page" : undefined}>
+            <HoldingsIcon />
             {t("mine")}
           </Link>
         </nav>
       </div>
 
-      <aside className="stage-note">
-        <h1>{lang === "ja" ? "持っている人だけが、すすめられる。" : "Stock tips from people who hold the stock."}</h1>
-        <p>
-          {lang === "ja"
-            ? "クリエイターのリンクは、本人がその株を保有している間だけ使えます。売却すればリンクは終了。Base上の本物の株式トークンを$5から。"
-            : "A creator's link only works while their own wallet holds the stock. If they sell, the link closes. Real stock tokens on Base, from $5."}
-        </p>
+      {onFeed && (
+        <div className="steps">
+          <button type="button" onClick={() => step(-1)} aria-label={t("prevClip")}>
+            <UpIcon />
+          </button>
+          <button type="button" onClick={() => step(1)} aria-label={t("nextClip")}>
+            <DownIcon />
+          </button>
+        </div>
+      )}
+
+      <aside className="stage-side stage-note">
+        <h1>{t("pitchTitle")}</h1>
+        <p>{t("pitchBody")}</p>
       </aside>
     </div>
   );
@@ -93,7 +107,7 @@ export function WalletSheet({ onClose }: { onClose: () => void }) {
         <div className="sheet-head">
           <h2 className="sheet-title">{address ? nameOf(address) : t("chooseWallet")}</h2>
           <button type="button" className="x" onClick={onClose} aria-label={t("done")}>
-            ×
+            <CloseIcon />
           </button>
         </div>
 

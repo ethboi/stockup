@@ -17,7 +17,7 @@ const dataSuffix: Hex | undefined = builderCode ? Attribution.toDataSuffix({ cod
 
 export class TradeError extends Error {
   constructor(
-    public kind: "funds" | "rejected" | "closed" | "blocked" | "failed",
+    public kind: "funds" | "rejected" | "closed" | "blocked" | "upload" | "failed",
     message: string,
     public detail?: { have: bigint; need: bigint },
   ) {
@@ -148,17 +148,34 @@ export async function sellStock(
   }
 }
 
+const NO_VIDEO: Hex = `0x${"0".repeat(64)}`;
+
+/**
+ * Stores a creator's video with the site and returns its hash, which is what
+ * the call then carries on chain.
+ */
+export async function uploadVideo(file: Blob): Promise<Hex> {
+  const res = await fetch("/api/video", {
+    method: "POST",
+    headers: { "content-type": file.type || "application/octet-stream" },
+    body: file,
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || !body.hash) throw new TradeError("upload", body.error ?? "The video could not be stored.");
+  return body.hash as Hex;
+}
+
 /** Posts a call for a stock the wallet holds. Returns the new call's id. */
 export async function postCall(
   config: Config,
-  args: { ticker: string; style: number; line: string },
+  args: { ticker: string; video: Hex | null; line: string },
 ): Promise<{ hash: Hex; callId: number }> {
   try {
     const hash = await writeContract(config, {
       address: STOCKUP,
       abi: stockUpAbi,
       functionName: "postCall",
-      args: [tokenOf(args.ticker)!, args.style, args.line],
+      args: [tokenOf(args.ticker)!, args.video ?? NO_VIDEO, args.line],
       dataSuffix,
     });
     const receipt = await waitForTransactionReceipt(config, { hash });

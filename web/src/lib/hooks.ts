@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useSyncExternalStore } from "react";
 import type { Candle, Feed } from "./types";
 
 async function getJson<T>(url: string): Promise<T> {
@@ -42,43 +42,13 @@ export function priceAt(candles: Candle[] | undefined, unix: number): number | n
   return found[4];
 }
 
-export const CLIP_SECONDS = 15;
-
-/**
- * The clock a clip plays against: seconds from 0 to 15, looping while the
- * clip is on screen. With reduced motion it sits at the end, fully drawn.
- */
-export function useClipClock(active: boolean): number {
-  const [t, setT] = useState(0);
-  const started = useRef(0);
-
-  useEffect(() => {
-    if (!active) {
-      setT(0);
-      return;
-    }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setT(CLIP_SECONDS);
-      return;
-    }
-
-    started.current = performance.now();
-    let frame = 0;
-    const tick = (now: number) => {
-      const elapsed = Math.max(0, (now - started.current) / 1000);
-      setT(elapsed % (CLIP_SECONDS + 3)); // hold the finished page for three seconds
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [active]);
-
-  return Math.min(t, CLIP_SECONDS);
-}
-
 /** False on the server and on the first client render, true after. */
 export function useMounted(): boolean {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  return mounted;
+  return useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
 }
+
+const never = () => () => {};

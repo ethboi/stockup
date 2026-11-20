@@ -3,7 +3,7 @@
 import { numberToHex, type Address } from "viem";
 import { createConfig, createConnector, http, type CreateConnectorFn } from "wagmi";
 import { baseAccount, injected } from "wagmi/connectors";
-import { chain, IS_LOCAL, LOCAL_ACCOUNTS, RPC_URL } from "./chain";
+import { BROWSER_RPC, chain, IS_LOCAL, LOCAL_ACCOUNTS } from "./chain";
 
 /**
  * A wallet for the local chain only. The Hardhat node signs for its own test
@@ -26,7 +26,7 @@ function testWallet(id: string, name: string, address: Address): CreateConnector
       if (method === "eth_chainId") return numberToHex(chain.id);
       if (method === "wallet_switchEthereumChain") return null;
 
-      const res = await fetch(RPC_URL, {
+      const res = await fetch(BROWSER_RPC, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", id: nextId++, method, params: params ?? [] }),
@@ -81,6 +81,6 @@ const connectors: CreateConnectorFn[] = IS_LOCAL
 export const wagmiConfig = createConfig({
   chains: [chain],
   connectors,
-  transports: { [chain.id]: http(RPC_URL) } as never,
+  transports: { [chain.id]: http(BROWSER_RPC) } as never,
   ssr: true,
 });

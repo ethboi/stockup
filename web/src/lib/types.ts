@@ -32,7 +32,8 @@ export type CallView = {
   postedAt: number;
   /** Unix seconds when the call was closed, or 0. */
   closedAt: number;
-  style: number;
+  /** Where the creator's video plays from, or null for a call with no video. */
+  video: string | null;
   line: string;
   /** Wallets that bought through this call, creator excluded. */
   buyers: number;
