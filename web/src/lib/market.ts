@@ -26,7 +26,11 @@ const CANDLE_TTL = 10 * 60_000;
 const CANDLE_HOURS = 240;
 
 type Slot<T> = { at: number; value: T; pending?: Promise<T> };
-type Cache = { quotes?: Slot<Map<string, Quote>>; candles: Map<string, Slot<Candle[]>> };
+type Cache = {
+  quotes?: Slot<Map<string, Quote>>;
+  candles: Map<string, Slot<Candle[]>>;
+  logos?: Slot<Map<string, string>>;
+};
 
 // Kept on globalThis so it survives hot reloads in development.
 const g = globalThis as unknown as { __stockupMarket?: Cache };
@@ -157,3 +161,49 @@ export function priceAt(candles: Candle[], unix: number): number | null {
   }
   return found[4];
 }
+
+const LOGO_TTL = 12 * 3600_000;
+/** The only places a logo may be fetched from. */
+const LOGO_HOSTS = new Set(["coin-images.coingecko.com", "assets.geckoterminal.com", "cdn.dexscreener.com"]);
+
+async function fetchLogos(): Promise<Map<string, string>> {
+  const addresses = STOCKS.map((s) => s.address).join(",");
+  const body = (await queued(() =>
+    getJson(`https://api.geckoterminal.com/api/v2/networks/base/tokens/multi/${addresses}`),
+  )) as { data?: { attributes?: { address?: string; image_url?: string } }[] };
+
+  const byAddress = new Map(STOCKS.map((s) => [s.address.toLowerCase(), s.ticker]));
+  const logos = new Map<string, string>();
+  for (const token of body.data ?? []) {
+    const ticker = byAddress.get(token.attributes?.address?.toLowerCase() ?? "");
+    const url = token.attributes?.image_url;
+    if (!ticker || !url) continue;
+    try {
+      if (LOGO_HOSTS.has(new URL(url).host)) logos.set(ticker, url);
+    } catch {}
+  }
+  return logos;
+}
+
+/**
+ * Where each stock token's own logo is published, keyed by ticker. These are
+ * the pictures the token issuer registered, the same ones wallets show.
+ */
+export async function getLogos(): Promise<Map<string, string>> {
+  const slot = cache.logos;
+  if (slot && slot.value.size > 0 && Date.now() - slot.at < LOGO_TTL) return slot.value;
+  if (slot?.pending) return slot.pending;
+
+  const pending = fetchLogos()
+    .then((value) => {
+      cache.logos = { at: Date.now(), value: value.size > 0 ? value : (slot?.value ?? value) };
+      return cache.logos.value;
+    })
+    .catch(() => {
+      cache.logos = slot ? { at: slot.at, value: slot.value } : undefined;
+      return slot?.value ?? new Map<string, string>();
+    });
+  cache.logos = { at: slot?.at ?? 0, value: slot?.value ?? new Map(), pending };
+  return pending;
+}
+

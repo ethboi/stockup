@@ -6,6 +6,7 @@ import { formatUnits } from "viem";
 import { useAccount, useConfig } from "wagmi";
 import { Area, Spark } from "@/components/Chart";
 import { FallIcon, RiseIcon } from "@/components/icons";
+import { StockLogo } from "@/components/StockLogo";
 import { WalletSheet } from "@/components/Shell";
 import { IS_PRETEND, STOCK_DECIMALS, USDC_DECIMALS } from "@/lib/chain";
 import { pct, shares, usd } from "@/lib/format";
@@ -178,7 +179,7 @@ function HoldingRow({ holding: h, selling, onSell }: { holding: Holding; selling
 
   return (
     <li className="row" style={hueStyle(h.stock.ticker)}>
-      <span className="row-mark">{h.stock.ticker}</span>
+      <StockLogo ticker={h.stock.ticker} className="row-mark" />
       <span className="row-main">
         <span className="row-title">{lang === "ja" ? h.stock.ja : h.stock.name}</span>
         <span className="row-sub">{t("sharesCount", { n: shares(h.shares) })}</span>

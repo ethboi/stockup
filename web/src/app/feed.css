@@ -406,11 +406,31 @@ button.rail-item[aria-pressed="true"] .rail-ico {
 }
 
 /* A gold coin beside the ticker. */
+/* The stock's own logo. Until it loads, and if there is none, a gold coin. */
 .token {
-  width: 42px;
-  height: 42px;
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   background: url("/brand/coin1.webp") center / contain no-repeat;
-  filter: brightness(1.18) saturate(1.1) drop-shadow(0 4px 8px rgba(0, 8, 50, 0.5));
+  overflow: hidden;
+}
+
+.token[data-logo="true"] {
+  box-shadow: 0 4px 10px rgba(0, 8, 50, 0.45);
+}
+
+.token img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.token .logo-fallback {
+  display: none;
 }
 
 .strip-id {
@@ -703,13 +723,33 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   animation-play-state: paused;
 }
 
-.board {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  top: calc(var(--bar) + 60px);
+/* A clip with no video is a board of the stock's numbers. The board takes
+   whatever height is left above the buy panel, and its chart is the part
+   that gives: on a short screen the candles shrink, and nothing overlaps. */
+.slide[data-kind="market"] {
   display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.slide[data-kind="market"] .bottom {
+  position: relative;
+  grid-row: 2;
+}
+
+.board {
+  position: relative;
+  grid-row: 1;
+  min-height: 0;
+  margin: calc(var(--bar) + 60px) 18px 0;
+  padding-bottom: 16px;
+  display: flex;
+  flex-direction: column;
   gap: 2px;
+  overflow: hidden;
+}
+
+.board > * {
+  flex: none;
 }
 
 .board-kicker {
@@ -773,8 +813,10 @@ button.rail-item[aria-pressed="true"] .rail-ico {
 .candles {
   display: block;
   width: 100%;
-  /* Short enough that the facts under it stay clear of the words at the bottom. */
-  height: clamp(84px, 13dvh, 150px);
+  /* As tall as the board has room for, up to a point. */
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: 170px;
   margin-top: 16px;
   overflow: visible;
 }
@@ -892,8 +934,25 @@ button.rail-item[aria-pressed="true"] .rail-ico {
     font-size: 32px;
   }
 
-  .candles {
-    height: 12dvh;
+  /* The pool and volume figures are the first thing to go. */
+  .board-facts {
+    display: none;
+  }
+
+  /* The words reach further up the clip, so the dark behind them does too. */
+  .shade-bottom {
+    height: 78%;
+    background: linear-gradient(
+      to top,
+      rgba(4, 10, 34, 0.95) 0%,
+      rgba(4, 10, 34, 0.86) 42%,
+      rgba(4, 10, 34, 0.55) 70%,
+      transparent 100%
+    );
+  }
+
+  .board {
+    margin-top: calc(var(--bar) + 50px);
   }
 }
 
@@ -940,3 +999,11 @@ button.rail-item[aria-pressed="true"] .rail-ico {
     height: 22px;
   }
 }
+
+/* On a very short screen the chart has no room left, so it steps aside. */
+@media (max-height: 620px) {
+  .candles {
+    display: none;
+  }
+}
+

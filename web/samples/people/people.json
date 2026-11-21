@@ -1,0 +1,181 @@
+{
+  "note": "Invented people. Clips are made with AI and shown in the app as examples.",
+  "people": {
+    "aoi": {
+      "name": "Aoi",
+      "description": "A Japanese woman of 26 with a short black bob, round thin-rimmed glasses and a calm, dry expression, in an oversized grey hoodie",
+      "pictures": [
+        {
+          "file": "aoi-selfie.png",
+          "prompt": "Photorealistic photograph of an invented person, not based on anyone real: a Japanese woman of 26 with a short black bob, round thin-rimmed glasses and a calm, dry expression, in an oversized grey hoodie. A phone selfie taken at arm's length at her desk at night, two monitors glowing soft blue out of focus behind her and a small desk lamp to one side. Framed from the chest up in a vertical 9:16 picture, the face in the upper middle, looking into the lens with a relaxed, natural expression and the mouth closed. Slight wide-angle look of a phone's front camera, natural skin texture, no make-up look, no text, no logos, no watermark."
+        },
+        {
+          "file": "aoi-face.png",
+          "prompt": "Photorealistic photograph of an invented person, not based on anyone real: a Japanese woman of 26 with a short black bob, round thin-rimmed glasses and a calm, dry expression, in an oversized grey hoodie. A tight close-up of the face and neck, straight on, in soft even daylight against a plain light-grey wall. Neutral, relaxed expression, mouth closed, eyes to the lens. Vertical 4:5 picture, sharp focus on the eyes, natural skin texture with pores, no text, no logos, no watermark."
+        }
+      ]
+    },
+    "ren": {
+      "name": "Ren",
+      "description": "A man of 34 with short dark hair, light stubble and tired, friendly eyes, in a navy overshirt over a white T-shirt",
+      "pictures": [
+        {
+          "file": "ren-selfie.png",
+          "prompt": "Photorealistic photograph of an invented person, not based on anyone real: a man of 34 with short dark hair, light stubble and tired, friendly eyes, in a navy overshirt over a white T-shirt. A phone selfie taken at arm's length in a small kitchen in soft morning window light, a kettle and a shelf of mugs out of focus behind him, a coffee mug in his free hand. Framed from the chest up in a vertical 9:16 picture, the face in the upper middle, looking into the lens with a relaxed, natural expression and the mouth closed. Slight wide-angle look of a phone's front camera, natural skin texture, no make-up look, no text, no logos, no watermark."
+        },
+        {
+          "file": "ren-face.png",
+          "prompt": "Photorealistic photograph of an invented person, not based on anyone real: a man of 34 with short dark hair, light stubble and tired, friendly eyes, in a navy overshirt over a white T-shirt. A tight close-up of the face and neck, straight on, in soft even daylight against a plain light-grey wall. Neutral, relaxed expression, mouth closed, eyes to the lens. Vertical 4:5 picture, sharp focus on the eyes, natural skin texture with pores, no text, no logos, no watermark."
+        }
+      ]
+    },
+    "maya": {
+      "name": "Maya",
+      "description": "A woman of 22 with loose dark curls, a small gold nose stud and a quick, bright smile, in a faded denim jacket over a striped top with white earbuds in",
+      "pictures": [
+        {
+          "file": "maya-selfie.png",
+          "prompt": "Photorealistic photograph of an invented person, not based on anyone real: a woman of 22 with loose dark curls, a small gold nose stud and a quick, bright smile, in a faded denim jacket over a striped top with white earbuds in. A phone selfie taken at arm's length in a window seat on a moving tram in the late afternoon, the city sliding past out of focus behind her and low sun on her face. Framed from the chest up in a vertical 9:16 picture, the face in the upper middle, looking into the lens with a relaxed, natural expression and the mouth closed. Slight wide-angle look of a phone's front camera, natural skin texture, no make-up look, no text, no logos, no watermark."
+        },
+        {
+          "file": "maya-face.png",
+          "prompt": "Photorealistic photograph of an invented person, not based on anyone real: a woman of 22 with loose dark curls, a small gold nose stud and a quick, bright smile, in a faded denim jacket over a striped top with white earbuds in. A tight close-up of the face and neck, straight on, in soft even daylight against a plain light-grey wall. Neutral, relaxed expression, mouth closed, eyes to the lens. Vertical 4:5 picture, sharp focus on the eyes, natural skin texture with pores, no text, no logos, no watermark."
+        }
+      ]
+    },
+    "leo": {
+      "name": "Leo",
+      "description": "A man of 29 with a short fade haircut, a neat beard and an easy grin, in a black T-shirt with a large gaming headset resting round his neck",
+      "pictures": [
+        {
+          "file": "leo-selfie.png",
+          "prompt": "Photorealistic photograph of an invented person, not based on anyone real: a man of 29 with a short fade haircut, a neat beard and an easy grin, in a black T-shirt with a large gaming headset resting round his neck. A phone selfie taken at arm's length in a dim room lit by purple and teal LED strips, a gaming chair behind him and a wide monitor glowing out of focus. Framed from the chest up in a vertical 9:16 picture, the face in the upper middle, looking into the lens with a relaxed, natural expression and the mouth closed. Slight wide-angle look of a phone's front camera, natural skin texture, no make-up look, no text, no logos, no watermark."
+        },
+        {
+          "file": "leo-face.png",
+          "prompt": "Photorealistic photograph of an invented person, not based on anyone real: a man of 29 with a short fade haircut, a neat beard and an easy grin, in a black T-shirt with a large gaming headset resting round his neck. A tight close-up of the face and neck, straight on, in soft even daylight against a plain light-grey wall. Neutral, relaxed expression, mouth closed, eyes to the lens. Vertical 4:5 picture, sharp focus on the eyes, natural skin texture with pores, no text, no logos, no watermark."
+        }
+      ]
+    },
+    "sofia": {
+      "name": "Sofia",
+      "description": "A woman of 41 with shoulder-length chestnut hair, light freckles and a steady, level gaze, in a camel wool coat and a cream scarf",
+      "pictures": [
+        {
+          "file": "sofia-selfie.png",
+          "prompt": "Photorealistic photograph of an invented person, not based on anyone real: a woman of 41 with shoulder-length chestnut hair, light freckles and a steady, level gaze, in a camel wool coat and a cream scarf. A phone selfie taken at arm's length walking along a tree-lined city street on a bright cold morning, shopfronts and parked bicycles out of focus behind her, her breath just visible. Framed from the chest up in a vertical 9:16 picture, the face in the upper middle, looking into the lens with a relaxed, natural expression and the mouth closed. Slight wide-angle look of a phone's front camera, natural skin texture, no make-up look, no text, no logos, no watermark."
+        },
+        {
+          "file": "sofia-face.png",
+          "prompt": "Photorealistic photograph of an invented person, not based on anyone real: a woman of 41 with shoulder-length chestnut hair, light freckles and a steady, level gaze, in a camel wool coat and a cream scarf. A tight close-up of the face and neck, straight on, in soft even daylight against a plain light-grey wall. Neutral, relaxed expression, mouth closed, eyes to the lens. Vertical 4:5 picture, sharp focus on the eyes, natural skin texture with pores, no text, no logos, no watermark."
+        }
+      ]
+    },
+    "kenji": {
+      "name": "Kenji",
+      "description": "A man of 58 with cropped grey hair, deep laugh lines and reading glasses pushed up on his forehead, in a worn canvas work apron over a checked flannel shirt",
+      "pictures": [
+        {
+          "file": "kenji-selfie.png",
+          "prompt": "Photorealistic photograph of an invented person, not based on anyone real: a man of 58 with cropped grey hair, deep laugh lines and reading glasses pushed up on his forehead, in a worn canvas work apron over a checked flannel shirt. A phone selfie taken at arm's length in a small woodworking shop under warm overhead lights, hand tools hanging on a pegboard and wood shavings on the bench out of focus behind him. Framed from the chest up in a vertical 9:16 picture, the face in the upper middle, looking into the lens with a relaxed, natural expression and the mouth closed. Slight wide-angle look of a phone's front camera, natural skin texture, no make-up look, no text, no logos, no watermark."
+        },
+        {
+          "file": "kenji-face.png",
+          "prompt": "Photorealistic photograph of an invented person, not based on anyone real: a man of 58 with cropped grey hair, deep laugh lines and reading glasses pushed up on his forehead, in a worn canvas work apron over a checked flannel shirt. A tight close-up of the face and neck, straight on, in soft even daylight against a plain light-grey wall. Neutral, relaxed expression, mouth closed, eyes to the lens. Vertical 4:5 picture, sharp focus on the eyes, natural skin texture with pores, no text, no logos, no watermark."
+        }
+      ]
+    }
+  },
+  "clips": [
+    {
+      "id": "nvda",
+      "by": "aoi",
+      "ticker": "NVDA",
+      "seconds": 9,
+      "soldAfterwards": false,
+      "caption": "Holding through every dip. The chips are still sold out.",
+      "spoken": "Everyone keeps asking when I'm selling Nvidia. I'm not. The chips are sold out for a year. I'm holding through every dip.",
+      "words": 22,
+      "refs": [
+        "aoi-selfie",
+        "aoi-face"
+      ],
+      "prompt": "Use pictures: aoi-selfie, aoi-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a Japanese woman of 26 with a short black bob, round thin-rimmed glasses and a calm, dry expression, in an oversized grey hoodie.\n\nsummary:\n[reference generation] The target video is a single continuous 9-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock she owns, in 4 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while her expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a Japanese woman of 26 with a short black bob, round thin-rimmed glasses and a calm, dry expression, in an oversized grey hoodie, is at her desk at night, two monitors glowing soft blue out of focus behind her and a small desk lamp to one side. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in a calm, dry young female voice, a clear mezzo, matter-of-fact and unhurried, <d>[English] Everyone keeps asking when I'm selling Nvidia. I'm not. The chips are sold out for a year. I'm holding through every dip.</d> She looks straight into the lens, shakes her head once, slowly, at the second sentence, and ends with a small shrug and the hint of a smile. Then her mouth closes and she holds the look into the lens for a moment.\n\noverall_soundscape:\nA computer fan hums quietly and a mechanical keyboard clicks once somewhere off-screen.\n\nnon_diegetic_music:\nN/A"
+    },
+    {
+      "id": "sndk",
+      "by": "ren",
+      "ticker": "SNDK",
+      "seconds": 9,
+      "soldAfterwards": false,
+      "caption": "Eight for one split lands tomorrow. I am not selling a share.",
+      "spoken": "Sandisk splits eight for one tomorrow. Same company, just more shares. And no, I'm not selling a single one.",
+      "words": 19,
+      "refs": [
+        "ren-selfie",
+        "ren-face"
+      ],
+      "prompt": "Use pictures: ren-selfie, ren-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a man of 34 with short dark hair, light stubble and tired, friendly eyes, in a navy overshirt over a white T-shirt.\n\nsummary:\n[reference generation] The target video is a single continuous 9-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock he owns, in 3 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while his expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a man of 34 with short dark hair, light stubble and tired, friendly eyes, in a navy overshirt over a white T-shirt, is in a small kitchen in soft morning window light, a kettle and a shelf of mugs out of focus behind him, a coffee mug in his free hand. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in a warm, low male voice, a relaxed baritone, friendly and a little amused, <d>[English] Sandisk splits eight for one tomorrow. Same company, just more shares. And no, I'm not selling a single one.</d> He lifts the mug slightly as he starts, raises his eyebrows on the second sentence, and finishes with a short laugh through his nose. Then his mouth closes and he holds the look into the lens for a moment.\n\noverall_soundscape:\nA fridge hums low, a spoon clinks against a mug and a bird sings faintly outside the window.\n\nnon_diegetic_music:\nN/A"
+    },
+    {
+      "id": "hood",
+      "by": "maya",
+      "ticker": "HOOD",
+      "seconds": 9,
+      "soldAfterwards": false,
+      "caption": "Every new trader I know opens this app first.",
+      "spoken": "Every friend of mine who started trading this year opened Robinhood first. So I bought the stock, not just the app.",
+      "words": 21,
+      "refs": [
+        "maya-selfie",
+        "maya-face"
+      ],
+      "prompt": "Use pictures: maya-selfie, maya-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a woman of 22 with loose dark curls, a small gold nose stud and a quick, bright smile, in a faded denim jacket over a striped top with white earbuds in.\n\nsummary:\n[reference generation] The target video is a single continuous 9-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock she owns, in 2 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while her expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a woman of 22 with loose dark curls, a small gold nose stud and a quick, bright smile, in a faded denim jacket over a striped top with white earbuds in, is in a window seat on a moving tram in the late afternoon, the city sliding past out of focus behind her and low sun on her face. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in a quick, bright young female voice, a light soprano, lively and confident, <d>[English] Every friend of mine who started trading this year opened Robinhood first. So I bought the stock, not just the app.</d> She leans a little closer to the lens as she starts, glances out of the window for a moment, then looks back and taps her temple with one finger on the last words. Then her mouth closes and she holds the look into the lens for a moment.\n\noverall_soundscape:\nThe tram rumbles steadily over its rails, a door chime sounds once and a few passengers murmur far off.\n\nnon_diegetic_music:\nN/A"
+    },
+    {
+      "id": "ttwo",
+      "by": "leo",
+      "ticker": "TTWO",
+      "seconds": 8,
+      "soldAfterwards": true,
+      "caption": "GTA 6 is the biggest launch in games. I am holding into it.",
+      "spoken": "GTA six is going to be the biggest launch in games, ever. I'm holding Take-Two right into it.",
+      "words": 18,
+      "refs": [
+        "leo-selfie",
+        "leo-face"
+      ],
+      "prompt": "Use pictures: leo-selfie, leo-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a man of 29 with a short fade haircut, a neat beard and an easy grin, in a black T-shirt with a large gaming headset resting round his neck.\n\nsummary:\n[reference generation] The target video is a single continuous 8-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock he owns, in 2 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while his expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a man of 29 with a short fade haircut, a neat beard and an easy grin, in a black T-shirt with a large gaming headset resting round his neck, is in a dim room lit by purple and teal LED strips, a gaming chair behind him and a wide monitor glowing out of focus. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in an energetic male voice, a bright tenor, fast and enthusiastic, <d>[English] GTA six is going to be the biggest launch in games, ever. I'm holding Take-Two right into it.</d> He points at the lens on the word biggest, grins, and nods twice as he finishes. Then his mouth closes and he holds the look into the lens for a moment.\n\noverall_soundscape:\nA desktop computer's fans whirr softly and a game menu plays a faint looping tone in the background.\n\nnon_diegetic_music:\nN/A"
+    },
+    {
+      "id": "googl",
+      "by": "sofia",
+      "ticker": "GOOGL",
+      "seconds": 9,
+      "soldAfterwards": false,
+      "caption": "I use four of their products before breakfast. So I own it.",
+      "spoken": "I use four Google products before I've had breakfast. At some point I stopped complaining and just bought the stock.",
+      "words": 20,
+      "refs": [
+        "sofia-selfie",
+        "sofia-face"
+      ],
+      "prompt": "Use pictures: sofia-selfie, sofia-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a woman of 41 with shoulder-length chestnut hair, light freckles and a steady, level gaze, in a camel wool coat and a cream scarf.\n\nsummary:\n[reference generation] The target video is a single continuous 9-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock she owns, in 2 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while her expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a woman of 41 with shoulder-length chestnut hair, light freckles and a steady, level gaze, in a camel wool coat and a cream scarf, is walking along a tree-lined city street on a bright cold morning, shopfronts and parked bicycles out of focus behind her, her breath just visible. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in a steady, assured female voice, a warm alto, measured and plain-spoken, <d>[English] I use four Google products before I've had breakfast. At some point I stopped complaining and just bought the stock.</d> She keeps walking at an easy pace, holds up four fingers briefly, and gives one firm nod at the end. Then her mouth closes and she holds the look into the lens for a moment.\n\noverall_soundscape:\nHer footsteps tap on the pavement, a bicycle bell rings once and traffic passes softly in the distance.\n\nnon_diegetic_music:\nN/A"
+    },
+    {
+      "id": "aapl",
+      "by": "kenji",
+      "ticker": "AAPL",
+      "seconds": 10,
+      "soldAfterwards": false,
+      "caption": "Bought my first share in 2009. Still holding, still adding.",
+      "spoken": "I bought my first Apple share in two thousand and nine. People told me I was late. I'm still holding, and I'm still adding.",
+      "words": 24,
+      "refs": [
+        "kenji-selfie",
+        "kenji-face"
+      ],
+      "prompt": "Use pictures: kenji-selfie, kenji-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a man of 58 with cropped grey hair, deep laugh lines and reading glasses pushed up on his forehead, in a worn canvas work apron over a checked flannel shirt.\n\nsummary:\n[reference generation] The target video is a single continuous 10-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock he owns, in 3 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while his expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a man of 58 with cropped grey hair, deep laugh lines and reading glasses pushed up on his forehead, in a worn canvas work apron over a checked flannel shirt, is in a small woodworking shop under warm overhead lights, hand tools hanging on a pegboard and wood shavings on the bench out of focus behind him. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in a gravelly older male voice, a slow, kindly bass, with dry humour, <d>[English] I bought my first Apple share in two thousand and nine. People told me I was late. I'm still holding, and I'm still adding.</d> He sets down a chisel out of frame before he starts, chuckles at the second sentence, and wags one finger gently on the last words. Then his mouth closes and he holds the look into the lens for a moment.\n\noverall_soundscape:\nA radio plays very quietly from a shelf, wood creaks and a clamp is set down on the bench with a soft knock.\n\nnon_diegetic_music:\nN/A"
+    }
+  ]
+}

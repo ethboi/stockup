@@ -5,28 +5,15 @@ import { useEffect, useRef, useState } from "react";
 import { APP_NAME } from "@/lib/brand";
 import { day, pct, usd, usdCompact } from "@/lib/format";
 import { priceAt, useCandles } from "@/lib/hooks";
-import { useLang, type Translate } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n";
 import { nameOf } from "@/lib/names";
 import { setMuted, useMuted } from "@/lib/sound";
 import { hueStyle } from "@/lib/stocks";
+import { StockLogo } from "./StockLogo";
 import type { CallView, StockView } from "@/lib/types";
 import { Avatar } from "./Avatar";
 import { Candles, Spark } from "./Chart";
 import { BuyersIcon, CheckIcon, FallIcon, PlayIcon, RiseIcon, ShareIcon, SoundOffIcon, SoundOnIcon } from "./icons";
-
-/** What the desk says about a stock nobody has called. Numbers come straight from the feed. */
-function narration(stock: StockView, name: string, t: Translate): string {
-  const sharePrice = stock.price / stock.multiplier;
-  const lines: string[] = [];
-  if (stock.change >= 3) lines.push(t("moveUp", { name, x: pct(stock.change, 1).replace("+", "") }));
-  else if (stock.change <= -3) lines.push(t("moveDown", { name, x: pct(stock.change, 1).replace("−", "") }));
-  else lines.push(t("quiet", { name, price: usd(sharePrice), x: pct(stock.change, 1) }));
-
-  if (stock.multiplier >= 1.5) {
-    lines.push(t("split", { ticker: stock.ticker, m: Number(stock.multiplier.toFixed(2)) }));
-  }
-  return lines.join(" ");
-}
 
 /** An arrow and a figure, so a move never rests on colour alone. */
 function Move({ value, digits = 2 }: { value: number; digits?: number }) {
@@ -255,11 +242,16 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
                   )}
                 </p>
               </>
-            ) : (
-              <p className="who">{t("desk")}</p>
-            )}
+            ) : null}
 
-            <p className={call && !video ? "caption quote" : "caption"}>{call ? call.line : narration(stock, name, t)}</p>
+            {/* A market clip says nothing the board above it does not, apart from a split. */}
+            {call ? (
+              <p className={video ? "caption" : "caption quote"}>{call.line}</p>
+            ) : (
+              stock.multiplier >= 1.5 && (
+                <p className="caption">{t("split", { ticker: stock.ticker, m: Number(stock.multiplier.toFixed(2)) })}</p>
+              )
+            )}
 
             {!call && canBuy && (
               <Link className="nudge" href={`/new?stock=${stock.ticker}`}>
@@ -302,7 +294,7 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
           {!sold && canBuy && <span className="peek" aria-hidden="true" />}
           {video && (
             <div className="strip">
-              <span className="token" aria-hidden="true" />
+              <StockLogo ticker={stock.ticker} className="token" />
               <span className="strip-id">
                 <b>{stock.ticker}</b>
                 <small>{name}</small>

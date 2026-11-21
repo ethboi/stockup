@@ -50,10 +50,6 @@ const en = {
   sold: "Sold",
   boughtCount: "{n} bought",
   today: "24h",
-  desk: "PopChing desk",
-  moveUp: "{name} is up {x} in 24 hours.",
-  moveDown: "{name} is down {x} in 24 hours.",
-  quiet: "{name} trades at {price} a share, {x} on the day.",
   split: "After its split, one token of {ticker} counts as {m} shares.",
 
   play: "Play",
@@ -250,10 +246,6 @@ const ja: Record<Key, string> = {
   sold: "売却済",
   boughtCount: "{n}人が購入",
   today: "24時間",
-  desk: "PopChing 編集部",
-  moveUp: "{name}は24時間で{x}上昇。",
-  moveDown: "{name}は24時間で{x}下落。",
-  quiet: "{name}は1株{price}、前日比{x}。",
   split: "株式分割により、{ticker}のトークン1枚は{m}株に相当します。",
 
   play: "再生",
