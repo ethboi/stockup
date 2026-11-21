@@ -35,6 +35,8 @@ export type SlideProps = {
   active: boolean;
   /** False where the visitor may not buy. */
   canBuy: boolean;
+  /** The test build before its contracts are up: the clip plays, buying is not open yet. */
+  soon?: boolean;
   onBuy: () => void;
   /** Hold everything still, for screenshots. */
   still?: boolean;
@@ -48,7 +50,7 @@ export type SlideProps = {
  * a market board drawn from its numbers instead. Either way the dock at the
  * bottom is where it is bought.
  */
-export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview }: SlideProps) {
+export function Slide({ stock, call, tape, active, canBuy, soon, onBuy, still, preview }: SlideProps) {
   const { lang, t } = useLang();
   const sound = useMuted();
   const muted = sound || !!preview;
@@ -230,19 +232,24 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
                 {isExample(call.creator) && <p className="example-tag">{t("exampleClip")}</p>}
                 <Link className="who" href={`/u/${call.creator}`}>
                   {nameOf(call.creator)}
-                  <span className="proof" data-sold={sold}>
-                    {!sold && <CheckIcon />}
-                    {sold ? t("sold") : t("holds", { band: bandLabel })}
-                  </span>
-                </Link>
-                <p className="stamp-line">
-                  {postedShare !== null
-                    ? t("calledAt", { date: day(call.postedAt, lang), price: usd(postedShare) })
-                    : t("calledOn", { date: day(call.postedAt, lang) })}
-                  {since !== null && (
-                    <span className={since >= 0 ? "lit-up" : "lit-down"}>{t("sinceShort", { x: pct(since, 1) })}</span>
+                  {/* What a creator holds and when they posted are read from the chain: nothing to show before it is up. */}
+                  {!soon && (
+                    <span className="proof" data-sold={sold}>
+                      {!sold && <CheckIcon />}
+                      {sold ? t("sold") : t("holds", { band: bandLabel })}
+                    </span>
                   )}
-                </p>
+                </Link>
+                {!soon && (
+                  <p className="stamp-line">
+                    {postedShare !== null
+                      ? t("calledAt", { date: day(call.postedAt, lang), price: usd(postedShare) })
+                      : t("calledOn", { date: day(call.postedAt, lang) })}
+                    {since !== null && (
+                      <span className={since >= 0 ? "lit-up" : "lit-down"}>{t("sinceShort", { x: pct(since, 1) })}</span>
+                    )}
+                  </p>
+                )}
               </>
             ) : null}
 
@@ -255,7 +262,7 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
               )
             )}
 
-            {!call && canBuy && (
+            {!call && canBuy && !soon && (
               <Link className="nudge" href={`/new?stock=${stock.ticker}`}>
                 {t("postFirst", { ticker: stock.ticker })}
               </Link>
@@ -268,7 +275,7 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
                 <Avatar address={call.creator} />
               </Link>
             )}
-            {call && (
+            {call && !soon && (
               <span className="rail-item">
                 <span className="rail-ico">
                   <BuyersIcon />
@@ -293,7 +300,7 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
 
         <div className="dock">
           {/* The lucky cat looks over the dock wherever there is something to buy. */}
-          {!sold && canBuy && <span className="peek" aria-hidden="true" />}
+          {!sold && canBuy && !soon && <span className="peek" aria-hidden="true" />}
           {video && (
             <div className="strip">
               <StockLogo ticker={stock.ticker} className="token" />
@@ -317,6 +324,8 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
             <p className="closed">{t("closedLink")}</p>
           ) : !canBuy ? (
             <p className="closed">{t("notHere")}</p>
+          ) : soon ? (
+            <p className="closed">{t("opensSoon")}</p>
           ) : (
             <button type="button" className="buy" onClick={onBuy}>
               {t("buyOf", { usd: "$5", ticker: stock.ticker })}

@@ -4,7 +4,7 @@
 //
 //   pnpm samples        (needs BLOB_READ_WRITE_TOKEN, e.g. from `vercel env pull`)
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { put } from "@vercel/blob";
@@ -20,7 +20,8 @@ if (!process.env.BLOB_READ_WRITE_TOKEN) {
 }
 
 const dir = join(web, "samples");
-for (const name of readdirSync(dir).filter((f) => f.endsWith(".mp4"))) {
+const hashes = {};
+for (const name of readdirSync(dir).filter((f) => f.endsWith(".mp4")).sort()) {
   const bytes = readFileSync(join(dir, name));
   const hex = createHash("sha256").update(bytes).digest("hex");
   const blob = await put(`videos/${hex}.mp4`, bytes, {
@@ -30,5 +31,10 @@ for (const name of readdirSync(dir).filter((f) => f.endsWith(".mp4"))) {
     contentType: "video/mp4",
     cacheControlMaxAge: 365 * 24 * 3600,
   });
+  hashes[name.replace(/\.mp4$/, "")] = `0x${hex}`;
   console.log(`${name}  0x${hex}\n  ${blob.url}`);
 }
+
+// The site reads these to show the example clips before the contracts are up.
+writeFileSync(join(web, "src/chain/samples.json"), JSON.stringify(hashes, null, 2) + "\n");
+console.log("Wrote src/chain/samples.json");

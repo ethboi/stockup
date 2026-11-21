@@ -104,6 +104,7 @@ const en = {
   feedDown: "The market feed is not answering. Trying again.",
   emptyFeed: "No stocks are listed right now.",
   openingSoon: "The test build opens here shortly.",
+  opensSoon: "Buying opens here shortly.",
 
   newTitle: "Post a call",
   newIntro: "Pick a stock you hold, add a video and a caption, and get a link that buys it.",
@@ -301,6 +302,7 @@ const ja: Record<Key, string> = {
   feedDown: "マーケット情報を取得できません。再試行しています。",
   emptyFeed: "現在、取扱銘柄はありません。",
   openingSoon: "テスト版はまもなくここで公開されます。",
+  opensSoon: "まもなく購入できるようになります。",
 
   newTitle: "コールを投稿",
   newIntro: "保有している銘柄を選び、動画とひとことを添えるだけ。購入リンクができます。",

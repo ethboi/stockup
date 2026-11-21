@@ -2,7 +2,9 @@ import "server-only";
 import { createPublicClient, fallback, formatUnits, http } from "viem";
 import { base } from "viem/chains";
 import { stockUpAbi } from "@/chain/abi";
-import { chain, IS_PRETEND, RPC_URLS, STOCKUP, STOCK_DECIMALS, tickerOf, tokenOf } from "./chain";
+import samples from "@/chain/samples.json";
+import people from "../../samples/people/people.json";
+import { chain, EXAMPLE_CREATORS, IS_PRETEND, RPC_URLS, SOON, STOCKUP, STOCK_DECIMALS, tickerOf, tokenOf } from "./chain";
 import { getQuotes } from "./market";
 import { MIN_POOL_USD, STOCKS } from "./stocks";
 import type { Band, CallView, Feed, StockView } from "./types";
@@ -58,7 +60,7 @@ function bandOf(dollars: number): Band {
 /** Every listed stock with its live price and chart. */
 export async function getStocks(): Promise<StockView[]> {
   const [quotes, multipliers] = await Promise.all([getQuotes(), getMultipliers()]);
-  const listed = STOCKS.filter((s) => (quotes.get(s.ticker)?.pool ?? 0) >= MIN_POOL_USD && tokenOf(s.ticker));
+  const listed = STOCKS.filter((s) => (quotes.get(s.ticker)?.pool ?? 0) >= MIN_POOL_USD && (tokenOf(s.ticker) || SOON));
 
   return listed.map((s) => {
     const q = quotes.get(s.ticker)!;
@@ -66,7 +68,7 @@ export async function getStocks(): Promise<StockView[]> {
       ticker: s.ticker,
       name: s.name,
       ja: s.ja,
-      token: tokenOf(s.ticker)!,
+      token: tokenOf(s.ticker) ?? s.address,
       price: q.price,
       change: q.change,
       pool: q.pool,
@@ -78,7 +80,7 @@ export async function getStocks(): Promise<StockView[]> {
 
 /** Every call on the contract, newest first, joined with live prices. */
 export async function getCalls(stocks: StockView[]): Promise<CallView[]> {
-  if (!STOCKUP) return [];
+  if (!STOCKUP) return SOON ? exampleCalls(stocks) : [];
   const byTicker = new Map(stocks.map((s) => [s.ticker, s]));
   const count = await publicClient.readContract({ address: STOCKUP, abi: stockUpAbi, functionName: "callCount" });
 
@@ -125,6 +127,37 @@ export async function getCalls(stocks: StockView[]): Promise<CallView[]> {
 }
 
 /**
+ * The example clips, shown before the test build's contracts are up. Nothing
+ * here is on a chain yet, so they carry no buyer counts, no holding and no
+ * date: only who made them, the clip and its caption.
+ */
+function exampleCalls(stocks: StockView[]): CallView[] {
+  const listed = new Set(stocks.map((s) => s.ticker));
+  const hashes = samples as Record<string, string>;
+  return people.clips
+    .map((clip, i): CallView | null => {
+      const creator = EXAMPLE_CREATORS[clip.by];
+      const video = hashes[clip.id];
+      if (!creator || !video || !listed.has(clip.ticker)) return null;
+      return {
+        // The feed shows the newest first, so the first clip listed gets the highest number.
+        id: people.clips.length - i,
+        creator: creator as `0x${string}`,
+        ticker: clip.ticker,
+        postedAt: 0,
+        closedAt: 0,
+        video: `/api/video/${video}`,
+        line: clip.caption,
+        buyers: 0,
+        creatorBuyers: 0,
+        open: true,
+        band: 0,
+      };
+    })
+    .filter((c): c is CallView => c !== null);
+}
+
+/**
  * Countries whose visitors may watch but not buy or post. Real stock tokens
  * are not sold in the US, so on Base it is blocked unless told otherwise. On
  * the test chains nothing real is sold, so nobody is.
@@ -144,5 +177,5 @@ export function mayBuy(headers: Headers): boolean {
 export async function getFeed(headers: Headers): Promise<Feed> {
   const stocks = await getStocks();
   const calls = await getCalls(stocks);
-  return { stocks, calls, canBuy: mayBuy(headers), at: Date.now() };
+  return { stocks, calls, canBuy: mayBuy(headers), soon: SOON, at: Date.now() };
 }

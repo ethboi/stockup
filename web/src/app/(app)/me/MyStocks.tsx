@@ -8,7 +8,7 @@ import { Area, Spark } from "@/components/Chart";
 import { FallIcon, RiseIcon } from "@/components/icons";
 import { StockLogo } from "@/components/StockLogo";
 import { WalletSheet } from "@/components/Shell";
-import { IS_PRETEND, STOCK_DECIMALS, USDC_DECIMALS } from "@/lib/chain";
+import { IS_PRETEND, STOCK_DECIMALS, USDC_DECIMALS, SOON } from "@/lib/chain";
 import { pct, shares, usd } from "@/lib/format";
 import { useHoldings, type Holding } from "@/lib/holdings";
 import { priceAt, useCandles, useCandlesFor, useFeed, useMounted } from "@/lib/hooks";
@@ -84,6 +84,15 @@ export function MyStocks() {
     } finally {
       setSelling(null);
     }
+  }
+
+  if (SOON) {
+    return (
+      <div className="sheetpage">
+        <h1 className="h1">{t("mineTitle")}</h1>
+        <p className="lede">{t("openingSoon")}</p>
+      </div>
+    );
   }
 
   return (

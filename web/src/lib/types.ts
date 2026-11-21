@@ -49,6 +49,8 @@ export type Feed = {
   calls: CallView[];
   /** False when the visitor's country may not buy. */
   canBuy: boolean;
+  /** True while the test build's contracts are not up yet: look, but nothing to buy. */
+  soon?: boolean;
   at: number;
 };
 

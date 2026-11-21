@@ -69,6 +69,12 @@ export const STOCKUP = (IS_PRETEND ? pretend.stockUp : process.env.NEXT_PUBLIC_S
 /** False until the contracts are up on the chain the site is set to. */
 export const READY = !!STOCKUP;
 
+/**
+ * The public test build before its contracts are up: the feed can be looked
+ * at, with the example clips and live prices, but nothing can be bought yet.
+ */
+export const SOON = IS_TESTNET && !READY;
+
 export const USDC = (IS_PRETEND ? pretend.usdc : "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913") as Address;
 
 /** The swap router buys are routed through. On Base this is KyberSwap's. */

@@ -10,6 +10,7 @@ import { WalletSheet } from "@/components/Shell";
 import { byteLength, usd } from "@/lib/format";
 import { useHoldings } from "@/lib/holdings";
 import { useFeed, useMounted } from "@/lib/hooks";
+import { SOON } from "@/lib/chain";
 import { useLang } from "@/lib/i18n";
 import { postCall, TradeError, uploadVideo } from "@/lib/trade";
 
@@ -97,6 +98,15 @@ export function NewCall() {
     } finally {
       setBusy(null);
     }
+  }
+
+  if (SOON) {
+    return (
+      <div className="sheetpage">
+        <h1 className="h1">{t("newTitle")}</h1>
+        <p className="lede">{t("openingSoon")}</p>
+      </div>
+    );
   }
 
   if (posted) {

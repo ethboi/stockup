@@ -5,6 +5,19 @@
   "router": "",
   "desk": "",
   "tokens": {},
-  "accounts": {},
-  "creators": {}
+  "accounts": {
+    "owner": "0x850ea2229e9ab1e82c3e1c5d0197ef7e60ca0e34",
+    "creatorA": "0x3cd13da39dabf39e918dd564d43254c15eccc019",
+    "buyer": "0x269625cfe07d49041fa6dac4ca45adb50fad1732",
+    "creatorB": "0x1eba11d2632aa9187ad01b52d7496bc3a79c95e3",
+    "sponsor": "0xf9cc090fd37d62195cc22a44f5fbc29e75852512"
+  },
+  "creators": {
+    "aoi": "0x3cd13da39dabf39e918dd564d43254c15eccc019",
+    "ren": "0x1eba11d2632aa9187ad01b52d7496bc3a79c95e3",
+    "maya": "0xc59b57709ee3fe148d424f38ebd3828190da9ca7",
+    "leo": "0xb8d01907b2d3295222e10892535cca922ecd26fa",
+    "sofia": "0x300acbff0aae47aee1cd55f985e1f68614a49256",
+    "kenji": "0xf998d8a51040bc391badcd4c2dc573da47a66c07"
+  }
 }

@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useAccount, useConfig, useDisconnect } from "wagmi";
 import { homeLink } from "@/lib/hosts";
 import { APP_NAME } from "@/lib/brand";
-import { IS_PRETEND, IS_TESTNET } from "@/lib/chain";
+import { IS_PRETEND, IS_TESTNET, SOON } from "@/lib/chain";
 import { usd } from "@/lib/format";
 import { clearFunding, getTestFunds, useFunding } from "@/lib/funds";
 import { useMounted } from "@/lib/hooks";
@@ -49,19 +49,22 @@ export function Shell({ children }: { children: ReactNode }) {
               <span className="logo-word">{APP_NAME}</span>
             </Link>
             {/* A connected wallet shows as its picture, the way it will on a clip. */}
-            <button type="button" className="wallet" data-on={!!address} onClick={() => setWalletOpen(true)}>
-              {address ? (
-                <>
-                  <Avatar address={address} />
-                  <span className="wallet-name">{isGuest ? t("guestName") : nameOf(address)}</span>
-                </>
-              ) : (
-                t("connect")
-              )}
-            </button>
+{/* There is nothing a wallet can do until the contracts are up. */}
+            {!SOON && (
+                          <button type="button" className="wallet" data-on={!!address} onClick={() => setWalletOpen(true)}>
+                {address ? (
+                  <>
+                    <Avatar address={address} />
+                    <span className="wallet-name">{isGuest ? t("guestName") : nameOf(address)}</span>
+                  </>
+                ) : (
+                  t("connect")
+                )}
+              </button>
+            )}
           </header>
 
-          {IS_TESTNET && <TestFunds />}
+          {IS_TESTNET && !SOON && <TestFunds />}
           {children}
           {walletOpen && <WalletSheet onClose={() => setWalletOpen(false)} />}
         </main>

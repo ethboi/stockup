@@ -12,7 +12,7 @@ import { useFeed } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
 import type { CallView, StockView } from "@/lib/types";
 
-type Showcase = { call: CallView; stock: StockView; canBuy: boolean };
+type Showcase = { call: CallView; stock: StockView; canBuy: boolean; soon?: boolean };
 
 /** The clip the page shows off: the open call most people have bought through. */
 function useShowcase(): Showcase | null {
@@ -23,7 +23,7 @@ function useShowcase(): Showcase | null {
       .filter((c) => c.open && c.video)
       .sort((a, b) => b.buyers - a.buyers || b.id - a.id)[0];
     const stock = call && data.stocks.find((s) => s.ticker === call.ticker);
-    return call && stock ? { call, stock, canBuy: data.canBuy } : null;
+    return call && stock ? { call, stock, canBuy: data.canBuy, soon: data.soon } : null;
   }, [data]);
 }
 
@@ -246,6 +246,7 @@ function Phone({ show, href }: { show: Showcase | null; href: string }) {
                   call={show.call}
                   active
                   canBuy={show.canBuy}
+                  soon={show.soon}
                   onBuy={() => {}}
                   still={reduced}
                   preview

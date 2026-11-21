@@ -159,6 +159,7 @@ export function FeedView({ startCall, startTicker }: { startCall?: number; start
                 active={index === active && !buying}
                 still={frozen}
                 canBuy={data.canBuy}
+                soon={data.soon}
                 onBuy={() => setBuying(item)}
               />
             </div>
