@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useAccount, useConnect, useDisconnect } from "wagmi";
+import { homeLink } from "@/lib/hosts";
 import { useMounted } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
 import { nameOf } from "@/lib/names";
@@ -89,6 +90,9 @@ export function Shell({ children }: { children: ReactNode }) {
       <aside className="stage-side stage-note">
         <h1>{t("pitchTitle")}</h1>
         <p>{t("pitchBody")}</p>
+        <a className="stage-about" href={homeLink}>
+          {t("about")}
+        </a>
       </aside>
     </div>
   );
@@ -152,6 +156,10 @@ export function WalletSheet({ onClose }: { onClose: () => void }) {
             </button>
           </div>
         </div>
+
+        <a className="sheet-about" href={homeLink}>
+          {t("about")}
+        </a>
       </div>
     </div>
   );

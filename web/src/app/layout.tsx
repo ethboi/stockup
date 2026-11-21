@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Outfit, Zen_Maru_Gothic } from "next/font/google";
-import { Providers } from "@/components/Providers";
-import { Shell } from "@/components/Shell";
 import "./globals.css";
 import "./feed.css";
 
@@ -31,14 +29,15 @@ export const viewport: Viewport = {
   themeColor: "#07070d",
 };
 
+/**
+ * Two things live under this layout: the app, in its phone-width frame (see
+ * (app)/layout), and the home page, which is an ordinary page that scrolls
+ * (see (site)/layout).
+ */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${ui.variable} ${jp.variable}`}>
-      <body>
-        <Providers>
-          <Shell>{children}</Shell>
-        </Providers>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

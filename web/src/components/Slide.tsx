@@ -50,6 +50,8 @@ export type SlideProps = {
   onBuy: () => void;
   /** Hold everything still, for screenshots. */
   still?: boolean;
+  /** Shown as a picture of the app, on the home page: always silent. */
+  preview?: boolean;
 };
 
 /**
@@ -58,9 +60,10 @@ export type SlideProps = {
  * a market board drawn from its numbers instead. Either way the dock at the
  * bottom is where it is bought.
  */
-export function Slide({ stock, call, tape, active, canBuy, onBuy, still }: SlideProps) {
+export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview }: SlideProps) {
   const { lang, t } = useLang();
-  const muted = useMuted();
+  const sound = useMuted();
+  const muted = sound || !!preview;
   const videoRef = useRef<HTMLVideoElement>(null);
   const barRef = useRef<HTMLElement>(null);
   const [paused, setPaused] = useState(false);

@@ -31,7 +31,7 @@ changed.
 | Folder | What it is |
 | --- | --- |
 | `contracts/` | The `StockUp` contract, its tests, and a simulation against live Base state |
-| `web/` | The site: the video feed, buying, posting a clip, creator pages, selling |
+| `web/` | The site: the home page, and the app (the video feed, buying, posting a clip, creator pages, selling) |
 | `web/samples/` | Four stand-in videos for the local chain, and the script that renders them |
 | `docs/` | The spec |
 
@@ -95,6 +95,9 @@ pnpm dev
 Open http://localhost:3000. The site offers three test wallets: a buyer and
 two creators who already hold stock and have clips posted. No browser wallet
 is needed.
+
+The home page is at http://localhost:3000/home. It shows the feed's top clip
+playing in a phone, so it needs the chain running too.
 
 To open it on a phone on the same network, put the computer's address in
 `web/.env.local` as `DEV_ORIGINS=192.168.1.20` and open
@@ -172,6 +175,14 @@ The site runs against the local chain unless told otherwise.
 | `BLOCKED_COUNTRIES` | Countries that can watch but not buy or post. Defaults to `US` |
 | `VIDEO_DIR` | Where videos are kept. Defaults to `web/.data/videos` |
 | `DEV_ORIGINS` | Other devices allowed to load the dev site, by hostname or address |
+| `NEXT_PUBLIC_SITE_URL` | The home page's address once hosted, such as `https://example.com` |
+| `NEXT_PUBLIC_APP_URL` | The app's address once hosted, such as `https://app.example.com` |
+
+One deployment serves both the home page and the app. With the last two
+variables set, the home page answers at the site's own name and the app at
+the `app.` name, and an app link opened on the site's name is sent on to the
+app (`web/src/proxy.ts`). Point both names at the same deployment. With
+neither set, the app is at `/` and the home page at `/home`.
 
 ## Licence
 

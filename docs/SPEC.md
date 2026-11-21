@@ -39,6 +39,7 @@ It is not a game, a contest or a ranking. There is no token.
 | Post a call | The stocks your wallet holds, a video, a caption | Pick a stock, add a video, write a caption, post |
 | Creator page | Every clip a creator has posted, each marked sold or not, and their counts | Open any clip |
 | My stocks | What the listed stocks in your wallet are worth now and over five days, and your USDC | Sell back to USDC with no fee, or post a clip for a stock you hold |
+| Home page | Outside the app, at the site's own name: what Stock Up is, the feed's top clip playing in a phone, the three steps, the rules, and what a creator earns | Open the app, or go straight to posting a clip |
 
 ## Rules and numbers
 
