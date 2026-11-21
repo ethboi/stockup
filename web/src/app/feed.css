@@ -88,12 +88,9 @@
   align-items: center;
   padding: 4px;
   border-radius: 23px;
-  background: var(--glass);
+  background: rgba(8, 15, 44, 0.42);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
-  box-shadow:
-    var(--glass-edge),
-    0 8px 20px rgba(0, 8, 50, 0.3);
 }
 
 .feedtabs button {
@@ -108,8 +105,7 @@
 }
 
 .feedtabs button[aria-pressed="true"] {
-  background: rgba(255, 255, 255, 0.24);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.18);
   color: #fff;
   font-weight: 700;
 }
@@ -185,7 +181,6 @@ video.media {
   background: var(--glass);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
-  box-shadow: var(--glass-edge);
   pointer-events: none;
   animation: pop 180ms var(--ease);
 }
@@ -254,10 +249,9 @@ video.media {
   height: 26px;
   padding: 0 11px 0 5px;
   border-radius: 13px;
-  background: var(--glass);
+  background: rgba(255, 255, 255, 0.16);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  box-shadow: var(--glass-edge);
   color: #fff;
   font-size: 12.5px;
   font-weight: 600;
@@ -319,7 +313,7 @@ video.media {
 .rail {
   display: grid;
   justify-items: center;
-  gap: 13px;
+  gap: 16px;
   padding-bottom: 2px;
 }
 
@@ -337,21 +331,15 @@ video.media {
 .rail-ico {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--blur);
-  backdrop-filter: var(--blur);
-  box-shadow:
-    var(--glass-edge),
-    0 8px 20px rgba(0, 8, 50, 0.35);
+  width: 44px;
+  height: 34px;
   transition: transform 120ms var(--ease);
 }
 
 .rail-ico svg {
-  width: 22px;
-  height: 22px;
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.55));
 }
 
 button.rail-item:active .rail-ico {
@@ -384,14 +372,12 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   position: relative;
   display: grid;
   gap: 14px;
-  padding: 16px 14px 14px;
-  border-radius: 30px;
-  background: var(--glass);
+  padding: 16px 12px 12px;
+  border-radius: 28px;
+  background: var(--surface);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
-  box-shadow:
-    var(--glass-edge),
-    0 18px 44px rgba(0, 8, 50, 0.45);
+  box-shadow: var(--surface-shadow);
 }
 
 /* The lucky cat, looking over the top edge of the dock. */
@@ -416,7 +402,7 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 12px;
-  padding: 0 4px;
+  padding: 0 6px;
 }
 
 /* A gold coin beside the ticker. */
@@ -470,22 +456,23 @@ button.rail-item[aria-pressed="true"] .rail-ico {
 .buy {
   position: relative;
   width: 100%;
-  height: 56px;
+  height: 58px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   padding: 0 18px;
-  border-radius: 28px;
-  background: var(--glow);
-  color: #fff;
-  font-size: 17px;
+  border-radius: 29px;
+  background: var(--go);
+  color: var(--on-go);
+  font-size: 17.5px;
   font-weight: 700;
   overflow: hidden;
-  box-shadow: var(--go-edge);
+  box-shadow: var(--go-shadow);
   transition:
     transform 120ms var(--ease),
     filter 120ms linear;
+  letter-spacing: -0.01em;
 }
 
 .buy:active {
@@ -541,9 +528,7 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   background: var(--glass);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
-  box-shadow:
-    var(--glass-edge),
-    0 18px 44px rgba(0, 8, 50, 0.5);
+  box-shadow: 0 18px 44px rgba(0, 8, 50, 0.5);
   color: #fff;
   transform: translate(-50%, -50%) rotate(-6deg);
   pointer-events: none;
@@ -788,8 +773,8 @@ button.rail-item[aria-pressed="true"] .rail-ico {
 .candles {
   display: block;
   width: 100%;
-  height: 17dvh;
-  max-height: 170px;
+  /* Short enough that the facts under it stay clear of the words at the bottom. */
+  height: clamp(84px, 13dvh, 150px);
   margin-top: 16px;
   overflow: visible;
 }

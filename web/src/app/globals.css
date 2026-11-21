@@ -1,13 +1,14 @@
 /*
   PopChing: a short-video feed for stocks.
 
-  The look is deep Base blue with light moving through it, and everything on
-  top of it is glass: see-through panels with a bright top edge, over the clip
-  or over the blue. The things you can hold are 3D: a lucky cat, the shop
-  charm that waves money in, and gold coins with a hole through them.
+  The look is deep Base blue with light moving through it. What sits on top
+  is plain and quiet: see-through panels in one tone, with no outlines and no
+  shine. The things you can hold are 3D: a lucky cat, the shop charm that
+  waves money in, and gold coins with a hole through them.
 
   One thing is solid and bright on every screen: the button that buys, in
-  glossy Base blue. Up is green and down is red, always with an arrow.
+  white. Blue stays in the light behind it. Up is green and down is red,
+  always with an arrow.
 */
 
 :root {
@@ -17,14 +18,14 @@
   --ink-2: rgba(255, 255, 255, 0.72);
   --ink-3: rgba(255, 255, 255, 0.48);
 
-  /* Glass: see-through, with a bright top edge. */
-  --panel: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
-  --panel-2: rgba(255, 255, 255, 0.2);
-  --line: rgba(255, 255, 255, 0.16);
-  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.07));
-  --glass-edge:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.15),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+  /* Panels: one see-through tone, with no rim and no shine. */
+  --panel: rgba(255, 255, 255, 0.07);
+  --panel-2: rgba(255, 255, 255, 0.17);
+  --line: rgba(255, 255, 255, 0.12);
+  --glass: rgba(255, 255, 255, 0.11);
+  /* The same idea, dark, for panels that sit over a video. */
+  --surface: rgba(18, 30, 82, 0.72);
+  --surface-shadow: 0 16px 40px rgba(0, 6, 40, 0.4);
   --blur: blur(26px) saturate(1.7);
 
   --blue: #0052ff;
@@ -32,10 +33,10 @@
   --up: #6ff0b4;
   --down: #ff9a90;
 
-  /* Anything that buys: glossy Base blue, lit from above. */
-  --glow: linear-gradient(180deg, #5b95ff 0%, #1b62ff 42%, #0046e0 100%);
-  --go-edge:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.6), inset 0 -2px 0 rgba(0, 20, 110, 0.45), 0 12px 30px rgba(0, 82, 255, 0.55);
+  /* Anything that buys or moves you on: solid white, with dark blue on it. */
+  --go: #ffffff;
+  --on-go: #06103a;
+  --go-shadow: 0 10px 30px rgba(0, 6, 40, 0.38);
 
   /* Night blue with light in it, behind every screen that has no video. */
   --sky:
@@ -318,12 +319,9 @@ legend {
   height: 46px;
   padding: 0 15px;
   border-radius: 23px;
-  background: var(--glass);
+  background: rgba(8, 15, 44, 0.42);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
-  box-shadow:
-    var(--glass-edge),
-    0 8px 20px rgba(0, 8, 50, 0.3);
   font-size: 14.5px;
   font-weight: 600;
   line-height: 1;
@@ -361,12 +359,10 @@ legend {
   grid-template-columns: repeat(3, 1fr);
   align-items: center;
   border-radius: 32px;
-  background: var(--glass);
+  background: var(--surface);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
-  box-shadow:
-    var(--glass-edge),
-    0 18px 44px rgba(0, 8, 50, 0.45);
+  box-shadow: var(--surface-shadow);
   color: rgba(255, 255, 255, 0.62);
 }
 
@@ -395,9 +391,9 @@ legend {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--glow);
-  color: #fff;
-  box-shadow: var(--go-edge);
+  background: var(--go);
+  color: var(--on-go);
+  box-shadow: var(--go-shadow);
 }
 
 .tabs a .tab-plus svg {
@@ -419,7 +415,7 @@ legend {
   height: var(--size);
   padding: max(2px, calc(var(--size) * 0.05));
   border-radius: 50%;
-  background: var(--ring, var(--glow));
+  background: var(--ring, var(--blue));
 }
 
 /* The ring's own light, spilling out behind it. */
@@ -469,14 +465,9 @@ legend {
   max-height: 92%;
   overflow-y: auto;
   padding: 10px 20px 24px;
-  border-radius: 34px 34px 0 0;
-  background:
-    radial-gradient(90% 60% at 50% 0%, rgba(0, 82, 255, 0.5), transparent 70%),
-    linear-gradient(180deg, #152864, #060d2c);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
-    0 -20px 60px rgba(0, 4, 30, 0.6);
+  border-radius: 30px 30px 0 0;
+  background: #0b1335;
+  box-shadow: 0 -20px 60px rgba(0, 4, 30, 0.55);
   color: var(--ink);
   animation: sheet-up 320ms var(--ease);
 }
@@ -533,7 +524,6 @@ legend {
   height: 36px;
   border-radius: 50%;
   background: var(--glass);
-  box-shadow: var(--glass-edge);
   color: var(--ink);
 }
 
@@ -549,9 +539,8 @@ legend {
   gap: 13px;
   margin-bottom: 16px;
   padding: 12px 14px 12px 12px;
-  border-radius: var(--r);
+  border-radius: 18px;
   background: var(--panel);
-  box-shadow: var(--glass-edge);
   font-size: 14.5px;
   font-weight: 600;
   line-height: 1.3;
@@ -590,17 +579,19 @@ legend {
   place-content: center;
   justify-items: center;
   gap: 3px;
-  height: 74px;
-  border-radius: var(--r);
+  height: 76px;
+  border-radius: 18px;
   background: var(--panel);
-  box-shadow: var(--glass-edge);
-  font-size: 25px;
+  font-size: 26px;
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  transition:
-    box-shadow 160ms linear,
-    background 160ms linear;
+  transition: background 140ms linear,
+    transform 120ms var(--ease);
+}
+
+.amounts button:active {
+  transform: scale(0.97);
 }
 
 .amounts button small {
@@ -612,15 +603,13 @@ legend {
 
 /* The chosen amount turns blue. */
 .amounts button[aria-pressed="true"] {
-  background: linear-gradient(180deg, rgba(91, 149, 255, 0.75), rgba(0, 70, 224, 0.7));
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
-    inset 0 0 0 1.5px rgba(156, 194, 255, 0.8),
-    0 10px 26px rgba(0, 82, 255, 0.45);
+  background: var(--go);
+  box-shadow: 0 8px 22px rgba(0, 6, 40, 0.3);
+  color: var(--on-go);
 }
 
 .amounts button[aria-pressed="true"] small {
-  color: var(--ink);
+  color: rgba(6, 16, 58, 0.66);
 }
 
 .lines {
@@ -650,35 +639,32 @@ legend {
 .hold {
   position: relative;
   width: 100%;
-  height: 60px;
-  border-radius: 30px;
-  background: rgba(0, 82, 255, 0.3);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    inset 0 0 0 1.5px rgba(156, 194, 255, 0.55);
-  color: #fff;
-  font-size: 17px;
+  height: 58px;
+  border-radius: 29px;
+  background: var(--go);
+  box-shadow: var(--go-shadow);
+  color: var(--on-go);
+  font-size: 17.5px;
   font-weight: 700;
   overflow: hidden;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   transition: box-shadow 200ms linear;
+  letter-spacing: -0.01em;
 }
 
 .hold::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--glow);
+  background: var(--blue-lit);
   transform: scaleX(0);
   transform-origin: left;
 }
 
 .hold[data-holding="true"] {
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.6),
-    0 12px 34px rgba(0, 82, 255, 0.7);
+  box-shadow: 0 12px 34px rgba(120, 170, 255, 0.6);
 }
 
 .hold[data-holding="true"]::before {
@@ -688,12 +674,11 @@ legend {
 
 .hold span {
   position: relative;
-  text-shadow: 0 1px 0 rgba(0, 20, 110, 0.4);
 }
 
 /* While the buy is going through the button stays full and breathes. */
 .hold:disabled {
-  background: var(--glow);
+  background: var(--go);
   cursor: progress;
   animation: breathe 1.2s ease-in-out infinite;
 }
@@ -727,9 +712,7 @@ legend {
   background: rgba(8, 24, 78, 0.78);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
-  box-shadow:
-    var(--glass-edge),
-    0 10px 28px rgba(0, 8, 50, 0.4);
+  box-shadow: 0 10px 28px rgba(0, 8, 50, 0.4);
   font-size: 13.5px;
   font-weight: 600;
   line-height: 1.3;
@@ -754,32 +737,35 @@ legend {
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-height: 52px;
+  min-height: 54px;
   padding: 10px 18px;
-  border-radius: 28px;
+  border-radius: 27px;
   background: var(--glass);
-  box-shadow: var(--glass-edge);
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 600;
   text-align: center;
-  transition: background 120ms linear;
+  transition: background 120ms linear,
+    transform 120ms var(--ease);
 }
 
 .btn:active {
   background: var(--panel-2);
+  transform: scale(0.975);
 }
 
 .btn-main {
-  min-height: 56px;
-  background: var(--glow);
-  box-shadow: var(--go-edge);
-  color: #fff;
-  font-size: 17px;
+  min-height: 58px;
+  background: var(--go);
+  box-shadow: var(--go-shadow);
+  color: var(--on-go);
+  font-size: 17.5px;
   font-weight: 700;
+  border-radius: 29px;
+  letter-spacing: -0.01em;
 }
 
 .btn-main:active {
-  background: var(--glow);
+  background: var(--go);
   filter: brightness(0.92);
 }
 
@@ -854,7 +840,6 @@ legend {
   padding: 3px;
   border-radius: 999px;
   background: var(--glass);
-  box-shadow: var(--glass-edge);
 }
 
 .lang button {
@@ -868,8 +853,7 @@ legend {
 }
 
 .lang button[aria-pressed="true"] {
-  background: rgba(255, 255, 255, 0.24);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.18);
   color: var(--ink);
 }
 
@@ -997,12 +981,10 @@ legend {
   position: relative;
   padding: 14px 16px 14px;
   border-radius: 30px;
-  background: var(--glass);
+  background: var(--surface);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
-  box-shadow:
-    var(--glass-edge),
-    0 18px 44px rgba(0, 8, 50, 0.45);
+  box-shadow: var(--surface-shadow);
   animation: rise-in 460ms var(--ease) 160ms backwards;
 }
 
@@ -1177,7 +1159,6 @@ legend {
   padding: 10px 15px 11px;
   border-radius: 16px;
   background: var(--panel);
-  box-shadow: var(--glass-edge);
   font-size: 16px;
   font-weight: 700;
   line-height: 1.2;
@@ -1193,11 +1174,13 @@ legend {
 }
 
 .chip[aria-pressed="true"] {
-  background: linear-gradient(180deg, rgba(91, 149, 255, 0.75), rgba(0, 70, 224, 0.7));
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
-    inset 0 0 0 1.5px rgba(156, 194, 255, 0.8),
-    0 10px 26px rgba(0, 82, 255, 0.4);
+  background: var(--go);
+  box-shadow: 0 8px 22px rgba(0, 6, 40, 0.3);
+  color: var(--on-go);
+}
+
+.chip[aria-pressed="true"] small {
+  color: rgba(6, 16, 58, 0.66);
 }
 
 .chip:disabled {
@@ -1314,7 +1297,6 @@ legend {
   background: rgba(4, 10, 34, 0.6);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  box-shadow: var(--glass-edge);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -1382,7 +1364,6 @@ legend {
   padding: 13px 16px;
   border-radius: var(--r);
   background: var(--panel);
-  box-shadow: var(--glass-edge);
   font-size: 14px;
   color: var(--ink-2);
 }
@@ -1417,9 +1398,7 @@ legend {
   background: var(--glass);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
-  box-shadow:
-    var(--glass-edge),
-    0 10px 24px rgba(0, 8, 50, 0.25);
+  box-shadow: 0 10px 24px rgba(0, 8, 50, 0.25);
 }
 
 /* The stock's ticker on a glossy blue bead. */
@@ -1528,7 +1507,6 @@ button.pill:disabled {
   padding: 14px 18px;
   border-radius: 24px;
   background: linear-gradient(100deg, rgba(0, 82, 255, 0.55), rgba(90, 150, 255, 0.28));
-  box-shadow: var(--glass-edge);
   line-height: 1.35;
 }
 

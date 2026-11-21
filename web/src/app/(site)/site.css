@@ -55,7 +55,6 @@
   background: var(--glass);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
-  box-shadow: var(--glass-edge);
   font-size: 14.5px;
   font-weight: 600;
   line-height: 1;
@@ -126,13 +125,13 @@
   height: 58px;
   padding: 0 34px;
   border-radius: 29px;
-  background: var(--glow);
-  color: #fff;
+  background: var(--go);
+  color: var(--on-go);
   font-size: 18px;
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
-  box-shadow: var(--go-edge);
+  box-shadow: var(--go-shadow);
   transition:
     transform 120ms var(--ease),
     filter 120ms linear;
@@ -345,7 +344,6 @@
   margin-bottom: 18px;
   border-radius: 50%;
   background: var(--glass);
-  box-shadow: var(--glass-edge);
   font-size: 16px;
   font-weight: 700;
   line-height: 1;
@@ -408,7 +406,6 @@
   background: var(--glass);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
-  box-shadow: var(--glass-edge);
 }
 .status-list > div[data-now="true"] {
   background: rgba(0, 82, 255, 0.3);
@@ -438,9 +435,7 @@
   background: var(--glass);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
-  box-shadow:
-    var(--glass-edge),
-    0 18px 44px rgba(0, 8, 50, 0.35);
+  box-shadow: 0 18px 44px rgba(0, 8, 50, 0.35);
 }
 
 .creators p {

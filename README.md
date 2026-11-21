@@ -199,17 +199,19 @@ ffmpeg and a copy of playwright-core.
 
 ## The look
 
-Deep Base blue with light moving through it, and glass on top: every panel is
-see-through, with a bright top edge, over the clip or over the blue.
+Deep Base blue with light moving through it. What sits on top is plain:
+see-through panels in one tone, with no outlines and no shine.
 
 - The things you can hold are 3D. A lucky cat, the Japanese shop charm that
   waves money in, is the mark and looks over the buy panel. Gold coins have a
   hole through them, like a five-yen piece.
-- One thing on each screen is solid: the button that buys, in glossy Base
-  blue. The hold-to-buy button fills with blue from the left while it is held.
-- The tabs float: a capsule of glass over whatever is on screen.
+- One thing on each screen is solid: the button that buys, in white. Blue
+  stays in the light behind it. The hold-to-buy button fills with light blue
+  from the left while it is held.
+- The tabs float: a dark see-through capsule over whatever is on screen.
+- The icons beside a clip are bare, the way short-video apps draw them.
 - A buy ends on "PopChing!": the screen turns blue, the cat comes up with
-  coins around it, a till sounds, and the receipt sits on glass underneath.
+  coins around it, a till sounds, and the receipt sits underneath.
   The sound can be turned off in the wallet sheet.
 - A creator is shown as their initial inside a ring of colour.
 - A market board draws the price as candles, with every listed stock running

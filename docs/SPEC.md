@@ -113,18 +113,18 @@ guest wallet and the test dollars exist on the test network only.
 
 ## The look
 
-Deep Base blue and glass, with a few 3D objects taken from Japan. Japan is
-the style, not the concept.
+Deep Base blue, plain panels and white buttons, with a few 3D objects taken
+from Japan. Japan is the style, not the concept.
 
-- Every screen is night blue with light in it. Panels are see-through glass
-  with a bright top edge, and the tabs are a floating glass capsule.
+- Every screen is night blue with light in it. Panels are see-through in one
+  tone, with no outlines and no shine, and the tabs are a floating capsule.
 - The things you can hold are 3D: a lucky cat (the shop charm that waves
   money in) as the mark, and gold coins with a hole through them.
-- On a clip, the one solid thing is the buy button, in glossy Base blue. The
-  day's move is shown once, beside the price.
-- The hold-to-buy button fills with blue from the left while it is held.
+- On a clip, the one solid thing is the buy button, in white. The day's move
+  is shown once, beside the price.
+- The hold-to-buy button fills with light blue from the left while it is held.
 - A buy ends on "PopChing!": the cat, coins in the air, a till's sound, and
-  the receipt on glass.
+  the receipt underneath.
 - A creator is shown as their initial inside a ring of colour, the same ring
   on every screen.
 - A market board draws the price as candles, and a tape of every listed
