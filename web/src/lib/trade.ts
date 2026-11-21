@@ -9,7 +9,7 @@ import { STOCKUP, USDC, tokenOf } from "./chain";
 import type { BuyQuote, SellQuote } from "./types";
 
 /**
- * Every transaction the site sends carries Stock Up's Builder Code, so Base
+ * Every transaction the site sends carries PopChing's Builder Code, so Base
  * counts it towards the app. The code comes from base.dev once registered.
  */
 const builderCode = process.env.NEXT_PUBLIC_BUILDER_CODE;

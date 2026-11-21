@@ -1,5 +1,5 @@
 /*
-  Stock Up: a short-video feed for stocks.
+  PopChing: a short-video feed for stocks.
 
   The look is a city street after dark. Every screen is night, panels are
   smoked glass, and the things that matter are lit: a price that moved, the
@@ -7,8 +7,8 @@
   which glows pink to orange. Pink means up and blue means down, the way a
   Japanese market board colours them.
 
-  There is very little Japanese lettering: the logo is 株, the character for
-  "stock", and the rest appears only when the app is set to Japanese.
+  There is no Japanese lettering in the look. Japanese is one of the app's two
+  languages, and that is all.
 */
 
 :root {
@@ -234,6 +234,12 @@ legend {
     color: var(--ink-2);
   }
 
+  .stage-note .stage-hack {
+    margin-top: 22px;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+
   .stage-about {
     display: inline-block;
     margin-top: 18px;
@@ -291,7 +297,7 @@ legend {
   white-space: nowrap;
 }
 
-/* The mark: 株, "stock", bent out of one pink tube. */
+/* The mark: a play button with a glint, in a frame of pink tube. */
 .logo-mark {
   display: grid;
   place-items: center;
@@ -303,11 +309,13 @@ legend {
   box-shadow:
     0 0 0 1.5px #ff9cc4,
     0 0 10px rgba(255, 61, 139, 0.45);
-  color: #fff;
-  font-family: var(--font-jp), sans-serif;
-  font-size: 21px;
-  font-weight: 700;
-  line-height: 1;
+  overflow: hidden;
+}
+
+.logo-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .bar[data-over="true"] .logo-word {
@@ -456,6 +464,8 @@ legend {
 }
 
 .sheet {
+  position: relative;
+  z-index: 1;
   max-height: 92%;
   overflow-y: auto;
   padding: 10px 20px 24px;
@@ -466,6 +476,70 @@ legend {
     0 -20px 60px rgba(0, 0, 0, 0.6);
   color: var(--ink);
   animation: sheet-up 320ms var(--ease);
+}
+
+/* Coins thrown up from the top of a receipt. They come down behind the sheet. */
+.coins {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--sheet-h, 60%) - 30px);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.coins i {
+  position: absolute;
+  left: calc(var(--s) / -2);
+  top: calc(var(--s) / -2);
+  width: var(--s);
+  height: var(--s);
+  opacity: 0;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+  animation: coin-fly 1250ms var(--d) both;
+}
+
+.coins svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: coin-turn 420ms linear infinite;
+}
+
+@keyframes coin-fly {
+  0% {
+    transform: translate(0, 24px) scale(0.4);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.15, 0.7, 0.3, 1);
+  }
+  10% {
+    opacity: 1;
+  }
+  52% {
+    transform: translate(calc(var(--x) * 0.82), var(--y)) scale(1);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  100% {
+    transform: translate(var(--x), calc(var(--y) + 210px)) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes coin-turn {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.22);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coins {
+    display: none;
+  }
 }
 
 .sheet::before {
@@ -503,6 +577,16 @@ legend {
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.015em;
+}
+
+/* Ka-ching: the word a buy ends on. */
+.sheet-title-big {
+  font-size: 38px;
+  letter-spacing: -0.025em;
+  background: var(--glow);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .sheet-sub {

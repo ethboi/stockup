@@ -6,6 +6,7 @@ import { useFeed } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
 import type { CallView, StockView } from "@/lib/types";
 import { BuySheet } from "./BuySheet";
+import { LogoMark } from "./Logo";
 import { Slide } from "./Slide";
 
 type Item = { key: string; stock: StockView; call?: CallView };
@@ -123,9 +124,7 @@ export function FeedView({ startCall, startTicker }: { startCall?: number; start
   if (isLoading) {
     return (
       <div className="notice">
-        <span className="logo-mark" lang="ja" aria-hidden="true">
-          株
-        </span>
+        <LogoMark />
         {t("loading")}
       </div>
     );

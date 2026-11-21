@@ -5,16 +5,19 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useAccount, useConnect, useDisconnect } from "wagmi";
 import { homeLink } from "@/lib/hosts";
+import { APP_NAME, APP_SIGN } from "@/lib/brand";
 import { useMounted } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
+import { setKaChing, useKaChing } from "@/lib/kaching";
 import { nameOf } from "@/lib/names";
 import { Avatar } from "./Avatar";
 import { STEP_EVENT } from "./FeedView";
 import { CloseIcon, DownIcon, HoldingsIcon, HomeIcon, PlusIcon, UpIcon } from "./icons";
+import { LogoMark } from "./Logo";
 
 /** The phone-width frame every screen sits in: top bar, content, tabs. */
 export function Shell({ children }: { children: ReactNode }) {
-  const { lang, t } = useLang();
+  const { t } = useLang();
   const pathname = usePathname();
   const account = useAccount();
   // The wallet reconnects in the browser only, so the server render and the
@@ -29,18 +32,16 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="stage">
       {/* The name down the side of a wide screen, lit like a sign on a building. */}
-      <div className="stage-side stage-name" data-upright={lang !== "ja"} aria-hidden="true">
-        {lang === "ja" ? "ストックアップ" : "STOCK UP"}
+      <div className="stage-side stage-name" data-upright="true" aria-hidden="true">
+        {APP_SIGN}
       </div>
 
       <div className="app">
         <main className="main" data-feed={onFeed}>
           <header className="bar" data-over={onFeed}>
-            <Link href="/" className="logo" aria-label="Stock Up">
-              <span className="logo-mark" lang="ja" aria-hidden="true">
-                株
-              </span>
-              <span className="logo-word">Stock Up</span>
+            <Link href="/" className="logo" aria-label={APP_NAME}>
+              <LogoMark />
+              <span className="logo-word">{APP_NAME}</span>
             </Link>
             {/* A connected wallet shows as its picture, the way it will on a clip. */}
             <button type="button" className="wallet" data-on={!!address} onClick={() => setWalletOpen(true)}>
@@ -93,6 +94,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <a className="stage-about" href={homeLink}>
           {t("about")}
         </a>
+        <p className="stage-hack">{t("hackathon")}</p>
       </aside>
     </div>
   );
@@ -104,6 +106,7 @@ export function WalletSheet({ onClose }: { onClose: () => void }) {
   const { address, connector } = useAccount();
   const { connectors, connect, isPending, error } = useConnect();
   const { disconnect } = useDisconnect();
+  const kaChing = useKaChing();
 
   return (
     <div className="scrim" onClick={onClose}>
@@ -157,9 +160,22 @@ export function WalletSheet({ onClose }: { onClose: () => void }) {
           </div>
         </div>
 
+        <div className="setting">
+          <span>{t("buySound")}</span>
+          <div className="lang" role="group" aria-label={t("buySound")}>
+            <button type="button" aria-pressed={kaChing} onClick={() => setKaChing(true)}>
+              {t("on")}
+            </button>
+            <button type="button" aria-pressed={!kaChing} onClick={() => setKaChing(false)}>
+              {t("off")}
+            </button>
+          </div>
+        </div>
+
         <a className="sheet-about" href={homeLink}>
           {t("about")}
         </a>
+        <p className="fine">{t("hackathon")}</p>
       </div>
     </div>
   );

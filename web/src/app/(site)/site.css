@@ -165,6 +165,16 @@
   color: var(--ink-3);
 }
 
+/* A blue dot before the hackathon line: Base's colour. */
+.hack-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #0052ff;
+}
+
 .hero-art {
   position: relative;
   justify-self: end;

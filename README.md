@@ -1,6 +1,7 @@
-# Stock Up
+# PopChing
 
-Short videos about stocks, from people who hold what they talk about.
+Short videos about stocks, from people who hold what they talk about. Built
+for Base's Stocks Maxxing hackathon.
 
 A creator posts a short video about a stock, with a button that buys $5 of it
 on Base. The button only works while the creator's own wallet holds that
@@ -159,8 +160,15 @@ the video shows:
   past on a tape.
 - A closed call has a white "Sold" sign hung across it.
 
-There is very little Japanese lettering: the logo is 株 (stock), and the rest
-appears only when the app is set to Japanese.
+A buy ends on "Ka-ching!": the sound of a till, made in the browser, and a
+handful of coins thrown up from the receipt. The sound can be turned off in
+the wallet sheet.
+
+The mark is a play button with a glint off its corner. There is no Japanese
+lettering in the look; Japanese is one of the app's two languages.
+
+PopChing was called Stock Up while it was being built. The contract, the
+repository and some names in the code still carry the old name.
 
 ## Environment
 

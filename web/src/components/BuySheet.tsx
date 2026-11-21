@@ -5,13 +5,16 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { formatUnits } from "viem";
 import { useAccount, useConfig, useConnect } from "wagmi";
+import { APP_NAME } from "@/lib/brand";
 import { STOCK_DECIMALS, USDC_DECIMALS } from "@/lib/chain";
 import { shares, usd } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
+import { playKaChing, primeKaChing } from "@/lib/kaching";
 import { nameOf } from "@/lib/names";
 import { buyStock, TradeError, type BuyResult } from "@/lib/trade";
 import type { CallView, StockView } from "@/lib/types";
 import { Avatar } from "./Avatar";
+import { Coins } from "./Coins";
 import { CheckIcon, CloseIcon } from "./icons";
 
 const AMOUNTS = [5, 20, 50];
@@ -46,6 +49,8 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
 
   async function run() {
     if (!address || working) return;
+    // The press that starts a buy is what lets its sound play at the end.
+    primeKaChing();
     setPhase({ at: "buy" });
     try {
       const result = await buyStock(config, {
@@ -56,6 +61,7 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
         onStep: (step) => setPhase({ at: step }),
       });
       setPhase({ at: "done", result });
+      playKaChing();
       queryClient.invalidateQueries({ queryKey: ["feed"] });
       queryClient.invalidateQueries({ queryKey: ["balances"] });
     } catch (err) {
@@ -75,6 +81,7 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
 
   function startHold() {
     if (working) return;
+    primeKaChing();
     setHolding(true);
     timer.current = setTimeout(() => {
       setHolding(false);
@@ -91,7 +98,7 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
   async function shareLink() {
     const url = `${location.origin}${call ? `/c/${call.id}` : `/s/${stock.ticker}`}`;
     try {
-      if (navigator.share) await navigator.share({ url, title: `${stock.ticker} on Stock Up` });
+      if (navigator.share) await navigator.share({ url, title: `${stock.ticker} on ${APP_NAME}` });
       else {
         await navigator.clipboard.writeText(url);
         setCopied(true);
@@ -107,10 +114,19 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
     const feePaid = Number(formatUnits(phase.result.fee, USDC_DECIMALS));
     return (
       <div className="scrim" onClick={onClose}>
-        <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        {/* Ka-ching: coins fly up from the top of the receipt. */}
+        <Coins />
+        <div
+          className="sheet"
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => e.stopPropagation()}
+          // Tell the coins where the top of the sheet is.
+          ref={(el) => void el?.parentElement?.style.setProperty("--sheet-h", `${el.offsetHeight}px`)}
+        >
           <div className="sheet-head">
             <div>
-              <h2 className="sheet-title">{t("bought")}</h2>
+              <h2 className="sheet-title sheet-title-big">{t("bought")}</h2>
               <p className="sheet-sub">{t("boughtLine", { n: shares(got), ticker: stock.ticker })}</p>
             </div>
             <button type="button" className="x" onClick={onClose} aria-label={t("done")}>

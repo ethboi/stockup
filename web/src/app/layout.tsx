@@ -17,7 +17,7 @@ const jp = Zen_Maru_Gothic({
 });
 
 export const metadata: Metadata = {
-  title: "Stock Up",
+  title: "PopChing",
   description:
     "Short videos about stocks, from people who hold what they talk about. Buy $5 of the stock on Base through their link.",
 };

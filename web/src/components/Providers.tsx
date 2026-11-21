@@ -5,7 +5,9 @@ import { useState, type ReactNode } from "react";
 import { WagmiProvider } from "wagmi";
 import { useMounted } from "@/lib/hooks";
 import { LangProvider } from "@/lib/i18n";
+import { APP_NAME } from "@/lib/brand";
 import { wagmiConfig } from "@/lib/wagmi";
+import { LogoMark } from "./Logo";
 
 /**
  * Everything a visitor sees depends on things only their browser knows: the
@@ -36,10 +38,8 @@ function Frame() {
         <main className="main" data-feed="true">
           <header className="bar" data-over="true">
             <span className="logo">
-              <span className="logo-mark" lang="ja" aria-hidden="true">
-                株
-              </span>
-              <span className="logo-word">Stock Up</span>
+              <LogoMark />
+              <span className="logo-word">{APP_NAME}</span>
             </span>
           </header>
         </main>

@@ -1,5 +1,5 @@
 /**
- * Where the two halves of Stock Up live once it is hosted: the home page on
+ * Where the two halves of PopChing live once it is hosted: the home page on
  * the site's own name and the app on "app." in front of it.
  *
  *   NEXT_PUBLIC_SITE_URL=https://example.com

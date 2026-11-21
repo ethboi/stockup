@@ -1,13 +1,13 @@
-# Stock Up spec
+# PopChing spec
 
-Stock Up is a short-video feed where creators post clips about stocks they
+PopChing is a short-video feed where creators post clips about stocks they
 hold, each with a buy button, and anyone outside the US can buy $5 of that
 stock on Base through it. A creator's link only works while their own wallet
 holds the stock.
 
 ## The idea
 
-Influencers already tell people which stocks to buy. Stock Up gives each of
+Influencers already tell people which stocks to buy. PopChing gives each of
 them a video with a button that buys the stock, and shows proof that they own
 it themselves.
 
@@ -39,7 +39,7 @@ It is not a game, a contest or a ranking. There is no token.
 | Post a call | The stocks your wallet holds, a video, a caption | Pick a stock, add a video, write a caption, post |
 | Creator page | Every clip a creator has posted, each marked sold or not, and their counts | Open any clip |
 | My stocks | What the listed stocks in your wallet are worth now and over five days, and your USDC | Sell back to USDC with no fee, or post a clip for a stock you hold |
-| Home page | Outside the app, at the site's own name: what Stock Up is, the feed's top clip playing in a phone, the three steps, the rules, and what a creator earns | Open the app, or go straight to posting a clip |
+| Home page | Outside the app, at the site's own name: what PopChing is, the feed's top clip playing in a phone, the three steps, the rules, and what a creator earns | Open the app, or go straight to posting a clip |
 
 ## Rules and numbers
 
@@ -122,14 +122,16 @@ Japanese elements. Japan is the style, not the concept.
   stock runs across it.
 - Pink for up and blue for down, as on Japanese market boards, always with an
   arrow and a sign.
-- Very little Japanese lettering: 株 (stock) is the logo mark, and the rest
-  appears only when the app is set to Japanese.
+- A buy ends on "Ka-ching!": a till's sound and coins thrown up from the
+  receipt.
+- No Japanese lettering in the look. The mark is a play button with a glint.
+  Japanese is one of the app's two languages.
 ## Not tested yet
 
 | Unknown | If it fails |
 | --- | --- |
 | Builder Code credit through the contract and a passkey wallet | No fallback. Tested first on mainnet |
-| Stock Up paying the network fee | Buyers pay about a cent themselves |
+| PopChing paying the network fee | Buyers pay about a cent themselves |
 | Buying with no wallet pop-up after the first buy | One wallet confirmation per buy |
 | Opening inside the Base app and Farcaster feed | The link opens the website |
 | Video on a real iPhone and a real Android phone | Checked in desktop Chromium only so far |

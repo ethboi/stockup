@@ -2,7 +2,9 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import { CheckIcon, HoldingsIcon, HomeIcon, PlusIcon } from "@/components/icons";
+import { LogoMark } from "@/components/Logo";
 import { Slide } from "@/components/Slide";
+import { APP_NAME, APP_SIGN } from "@/lib/brand";
 import { IS_LOCAL } from "@/lib/chain";
 import { day } from "@/lib/format";
 import { appLink } from "@/lib/hosts";
@@ -40,7 +42,7 @@ function useReducedMotion(): boolean {
 }
 
 /**
- * The home page: what Stock Up is, in one screen and three short sections,
+ * The home page: what PopChing is, in one screen and three short sections,
  * with the app itself playing in a phone beside the headline.
  */
 export function HomePage() {
@@ -51,11 +53,9 @@ export function HomePage() {
   return (
     <div className="site">
       <header className="site-in site-nav">
-        <a className="logo" href={open} aria-label="Stock Up">
-          <span className="logo-mark" lang="ja" aria-hidden="true">
-            株
-          </span>
-          <span className="logo-word">Stock Up</span>
+        <a className="logo" href={open} aria-label={APP_NAME}>
+          <LogoMark />
+          <span className="logo-word">{APP_NAME}</span>
         </a>
         <div className="site-nav-acts">
           <div className="lang" role="group" aria-label={t("language")}>
@@ -87,14 +87,19 @@ export function HomePage() {
                 {t("homeHow")}
               </a>
             </div>
-            <p className="hero-note">{IS_LOCAL ? t("homeTest") : t("homeNotUs")}</p>
+            <p className="hero-note">
+              <span className="hack-dot" aria-hidden="true" />
+              {t("hackathon")}
+              {". "}
+              {IS_LOCAL ? t("homeTest") : t("homeNotUs")}
+            </p>
           </div>
 
           <div className="hero-art">
             <Phone show={show} href={show ? appLink(`/c/${show.call.id}`) : open} />
             {/* The name on a sign fixed to the side, as on the wide-screen app. */}
-            <p className="hero-sign" data-upright={lang !== "ja"} aria-hidden="true">
-              {lang === "ja" ? "ストックアップ" : "STOCK UP"}
+            <p className="hero-sign" data-upright="true" aria-hidden="true">
+              {APP_SIGN}
             </p>
           </div>
         </section>
@@ -171,12 +176,14 @@ export function HomePage() {
 
       <footer className="site-in site-foot">
         <span className="logo">
-          <span className="logo-mark" lang="ja" aria-hidden="true">
-            株
-          </span>
-          <span className="logo-word">Stock Up</span>
+          <LogoMark />
+          <span className="logo-word">{APP_NAME}</span>
         </span>
-        <p>{t("homeSmall")}</p>
+        <p>
+          {t("hackathon")}
+          {". "}
+          {t("homeSmall")}
+        </p>
       </footer>
     </div>
   );
@@ -197,9 +204,7 @@ function Phone({ show, href }: { show: Showcase | null; href: string }) {
         <div className="main" data-feed="true">
           <div className="bar" data-over="true">
             <span className="logo">
-              <span className="logo-mark" lang="ja" aria-hidden="true">
-                株
-              </span>
+              <LogoMark />
             </span>
             <span className="wallet">{t("connect")}</span>
           </div>

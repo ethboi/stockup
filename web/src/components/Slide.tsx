@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { APP_NAME } from "@/lib/brand";
 import { day, pct, usd, usdCompact } from "@/lib/format";
 import { priceAt, useCandles } from "@/lib/hooks";
 import { useLang, type Translate } from "@/lib/i18n";
@@ -125,7 +126,7 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
   async function share() {
     const url = `${location.origin}${call ? `/c/${call.id}` : `/s/${stock.ticker}`}`;
     try {
-      if (navigator.share) await navigator.share({ url, title: `${stock.ticker} on Stock Up` });
+      if (navigator.share) await navigator.share({ url, title: `${stock.ticker} on ${APP_NAME}` });
       else {
         await navigator.clipboard.writeText(url);
         setCopied(true);

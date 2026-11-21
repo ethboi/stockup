@@ -28,9 +28,9 @@ const en = {
   creatorFee: "Fee to {name}",
   noFee: "Fee",
   free: "None",
-  approving: "Allowing Stock Up to spend {usd}…",
+  approving: "Allowing PopChing to spend {usd}…",
   buying: "Buying…",
-  bought: "Bought",
+  bought: "Ka-ching!",
   boughtLine: "{n} shares of {ticker} are in your wallet.",
   share: "Share",
   copied: "Link copied",
@@ -50,7 +50,7 @@ const en = {
   sold: "Sold",
   boughtCount: "{n} bought",
   today: "24h",
-  desk: "Stock Up desk",
+  desk: "PopChing desk",
   moveUp: "{name} is up {x} in 24 hours.",
   moveDown: "{name} is down {x} in 24 hours.",
   quiet: "{name} trades at {price} a share, {x} on the day.",
@@ -176,7 +176,11 @@ const en = {
     "You earn 1% of every buy made through your clip, paid to your wallet at once. You need about $10 of the stock to post.",
   homeSmall:
     "Clips are their creators' own views, not investment advice. Stock tokens can lose value. Buying is not available in the US.",
-  about: "About Stock Up",
+  about: "About PopChing",
+  hackathon: "Built for Base's Stocks Maxxing hackathon",
+  buySound: "Ka-ching sound",
+  on: "On",
+  off: "Off",
 } as const;
 
 type Key = keyof typeof en;
@@ -197,9 +201,9 @@ const ja: Record<Key, string> = {
   creatorFee: "{name}への手数料",
   noFee: "手数料",
   free: "なし",
-  approving: "Stock Upに{usd}の支払いを許可中…",
+  approving: "PopChingに{usd}の支払いを許可中…",
   buying: "購入中…",
-  bought: "購入しました",
+  bought: "Ka-ching!",
   boughtLine: "{ticker} {n}株がウォレットに届きました。",
   share: "シェア",
   copied: "リンクをコピーしました",
@@ -219,7 +223,7 @@ const ja: Record<Key, string> = {
   sold: "売却済",
   boughtCount: "{n}人が購入",
   today: "24時間",
-  desk: "Stock Up 編集部",
+  desk: "PopChing 編集部",
   moveUp: "{name}は24時間で{x}上昇。",
   moveDown: "{name}は24時間で{x}下落。",
   quiet: "{name}は1株{price}、前日比{x}。",
@@ -341,7 +345,11 @@ const ja: Record<Key, string> = {
   homeCreatorsBody:
     "あなたの動画を通じた購入ごとに、1%がすぐにあなたのウォレットへ支払われます。投稿には、その株を約10ドル分保有している必要があります。",
   homeSmall: "動画は投稿者個人の見解であり、投資助言ではありません。株式トークンは値下がりすることがあります。米国からは購入できません。",
-  about: "Stock Upについて",
+  about: "PopChingについて",
+  hackathon: "BaseのStocks Maxxingハッカソンのために作りました",
+  buySound: "購入時の効果音",
+  on: "オン",
+  off: "オフ",
 };
 
 const dictionaries: Record<Lang, Record<Key, string>> = { en, ja };

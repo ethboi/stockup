@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_NAME } from "./brand";
 import { numberToHex, type Address } from "viem";
 import { createConfig, createConnector, http, type CreateConnectorFn } from "wagmi";
 import { baseAccount, injected } from "wagmi/connectors";
@@ -76,7 +77,7 @@ const connectors: CreateConnectorFn[] = IS_LOCAL
       testWallet("test-creator-a", "Aoi (test creator)", LOCAL_ACCOUNTS.creatorA),
       testWallet("test-creator-b", "Ren (test creator)", LOCAL_ACCOUNTS.creatorB),
     ]
-  : [baseAccount({ appName: "Stock Up" }), injected()];
+  : [baseAccount({ appName: APP_NAME }), injected()];
 
 export const wagmiConfig = createConfig({
   chains: [chain],
