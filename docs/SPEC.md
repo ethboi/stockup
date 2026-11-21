@@ -122,7 +122,7 @@ Japanese elements. Japan is the style, not the concept.
   stock runs across it.
 - Pink for up and blue for down, as on Japanese market boards, always with an
   arrow and a sign.
-- A buy ends on "Ka-ching!": a till's sound and coins thrown up from the
+- A buy ends on "PopChing!": a till's sound and coins thrown up from the
   receipt.
 - No Japanese lettering in the look. The mark is a play button with a glint.
   Japanese is one of the app's two languages.

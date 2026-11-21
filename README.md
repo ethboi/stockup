@@ -160,7 +160,7 @@ the video shows:
   past on a tape.
 - A closed call has a white "Sold" sign hung across it.
 
-A buy ends on "Ka-ching!": the sound of a till, made in the browser, and a
+A buy ends on "PopChing!": the sound of a till, made in the browser, and a
 handful of coins thrown up from the receipt. The sound can be turned off in
 the wallet sheet.
 
