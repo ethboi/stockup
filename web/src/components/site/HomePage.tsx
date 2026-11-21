@@ -5,7 +5,7 @@ import { CheckIcon, HoldingsIcon, HomeIcon, PlusIcon } from "@/components/icons"
 import { LogoMark } from "@/components/Logo";
 import { Slide } from "@/components/Slide";
 import { APP_NAME } from "@/lib/brand";
-import { IS_PRETEND } from "@/lib/chain";
+import { IS_PRETEND, READY } from "@/lib/chain";
 import { day } from "@/lib/format";
 import { appLink } from "@/lib/hosts";
 import { useFeed } from "@/lib/hooks";
@@ -170,7 +170,7 @@ export function HomePage() {
               <dl className="status-list">
                 <div data-now="true">
                   <dt>{t("homeNow")}</dt>
-                  <dd>{t("homeNowBody")}</dd>
+                  <dd>{READY ? t("homeNowBody") : t("homeNowSoon")}</dd>
                 </div>
                 <div>
                   <dt>{t("homeNext")}</dt>

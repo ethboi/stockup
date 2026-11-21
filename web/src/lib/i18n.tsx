@@ -202,6 +202,8 @@ const en = {
   homeNow: "Today",
   homeNowBody:
     "The test build is live on Base's test network. Open it as a guest and you get $100 of pretend dollars to buy pretend stock with. Prices are the real ones.",
+  homeNowSoon:
+    "The test build is about to open on Base's test network. As a guest you will get $100 of pretend dollars to buy pretend stock with, at the real prices.",
   homeNext: "Next",
   homeNextBody: "The same contract on Base, with real stock tokens and real buys from $5.",
   homeSmallTest:
@@ -396,6 +398,8 @@ const ja: Record<Key, string> = {
   homeNow: "いま",
   homeNowBody:
     "テスト版がBaseのテストネットワークで動いています。ゲストで開くと、テスト用の100ドルで株を試し買いできます。価格は実際の値です。",
+  homeNowSoon:
+    "テスト版はまもなくBaseのテストネットワークで公開されます。ゲストとして、テスト用の100ドルで実際の価格の株を試し買いできます。",
   homeNext: "次に",
   homeNextBody: "同じコントラクトをBaseで動かし、本物の株式トークンを5ドルから買えるようにします。",
   homeSmallTest:
