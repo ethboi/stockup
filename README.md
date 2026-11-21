@@ -38,9 +38,12 @@ changed.
 
 ## Status
 
-**It runs on a local test chain only. Nothing is deployed to Base.**
+**No real money moves anywhere yet. Nothing is deployed to Base mainnet.**
 
-Working today, on the local chain with stand-in tokens and live market prices:
+It runs on a local test chain, and it is set up to run as a public test build
+on Base Sepolia (see "The public test build" below).
+
+Working today, with stand-in tokens and live market prices:
 
 - The feed: videos play by themselves, one per screen, with swipe, pause and sound,
   and a second tab with a market board for every listed stock
@@ -51,6 +54,11 @@ Working today, on the local chain with stand-in tokens and live market prices:
 - A receipt, and a way for the buyer to post their own clip
 - Creator pages and a "my stocks" page with selling
 - English and Japanese
+- On the public test network: a guest wallet made in the visitor's browser,
+  given gas and $100 of test dollars by the site, so anyone can try a buy
+  with no wallet app
+- Hosted video storage, where the browser uploads straight to the store and
+  the site checks the file against its hash before it can be played
 
 Checked against Base mainnet without sending anything
 (`contracts/scripts/simulate-mainnet.ts`): a real stock token, a real
@@ -59,8 +67,9 @@ creator sells.
 
 Not done yet:
 
-- The contract is not deployed to Base
-- Videos are kept on the local disk. A hosted site needs an object store
+- The contract is not deployed to Base mainnet
+- On the public test network only the guest wallet has been tried. A browser
+  wallet and Base Account are offered there too, untested
 - The sample videos are stand-ins (a drawn close shot of a trading screen with
   captions over it, made by a script), not footage of anyone. The prices on
   that screen are made up
@@ -109,6 +118,44 @@ Real stock tokens on Base are built into the chain itself, so a local node
 cannot fork them. The local chain uses mock tokens instead, priced from the
 live market.
 
+## The public test build
+
+The same site runs on Base Sepolia, Base's public test network, so it can be
+hosted and tried by anyone. The stocks and dollars there are stand-ins, as on
+the local chain. Prices are the live ones.
+
+```sh
+# 1. Wallets: put a fresh phrase in contracts/.env (see .env.example) and
+#    send some Base Sepolia ETH to its first wallet. 0.01 is enough.
+cd contracts
+
+# 2. Deploy the stand-in tokens, the contract and the guest desk, post the
+#    four calls and add the stand-in buyers. Writes web/src/chain/testnet.json
+pnpm hardhat run scripts/dev-chain.ts --network baseSepolia
+
+# 3. Put the four stand-in videos in the hosted video store
+cd ../web
+pnpm samples
+```
+
+Then host `web/` with `NEXT_PUBLIC_CHAIN=testnet`, `NEXT_PUBLIC_VIDEO_STORE=blob`
+and `GUEST_SPONSOR_KEY` set (see Environment).
+
+A visitor there can "Try as a guest". That makes a key in their own browser
+and asks the site for test funds: `/api/guest` has a sponsor wallet call the
+`GuestDesk` contract, which sends a little ETH for gas and mints $100 of
+stand-in dollars in one transaction. A wallet that already has both gets
+nothing, and the route limits how often one visitor, one wallet and everyone
+together can ask. The sponsor holds test ETH only. None of this exists when
+the site runs on Base.
+
+To try all of it before paying for it, start a second local node that passes
+for Base Sepolia (`REHEARSE=1 pnpm hardhat node --port 8546`), give the first
+wallet a balance with `hardhat_setBalance`, and run step 2 with
+`BASE_SEPOLIA_RPC=http://127.0.0.1:8546`. The site reads batches through
+Multicall3, which that node lacks: copy its code there from Base Sepolia with
+`hardhat_setCode`. Point the site at it with `NEXT_PUBLIC_TESTNET_RPC`.
+
 ## Check it against Base mainnet
 
 ```sh
@@ -139,6 +186,13 @@ A video can be up to 60 seconds and 40 MB, as MP4, MOV or WebM. The site
 stores it under the SHA-256 of its bytes, and the call carries that hash on
 chain. A different file has a different hash, so the video behind a call
 cannot be swapped for another later.
+
+On one machine the site takes the whole file, hashes it and keeps it on disk.
+A hosted site cannot take a 40 MB request, so there the browser hashes the
+file and uploads it straight to Vercel Blob under `incoming/<hash>`. The site
+then reads it back, checks that the bytes match the hash and that it is a
+video, and only then copies it to `videos/<hash>`, the one place clips play
+from. An upload nobody confirms deletes itself after a day.
 
 `web/samples/make/render.cjs` renders the four stand-in videos. It needs
 ffmpeg and a copy of playwright-core.
@@ -175,12 +229,18 @@ The site runs against the local chain unless told otherwise.
 
 | Variable | Meaning |
 | --- | --- |
-| `NEXT_PUBLIC_CHAIN` | `base` for Base mainnet. Anything else is the local chain |
+| `NEXT_PUBLIC_CHAIN` | `testnet` for Base Sepolia, `base` for Base mainnet. Anything else is the local chain |
+| `NEXT_PUBLIC_TESTNET_RPC` | A Base Sepolia RPC URL. Defaults to the public one, with a second public one behind it |
+| `GUEST_SPONSOR_KEY` | Test network only. The private key of the wallet that pays for guests. Test funds only |
+| `GUEST_DRIP_ETH` | Test network only. The least ETH a guest is given for gas. Defaults to `0.0001` |
+| `GUEST_MAX_PER_HOUR` | Test network only. How many wallets can be funded in an hour. Defaults to `150` |
 | `NEXT_PUBLIC_STOCKUP_ADDRESS` | The deployed contract on Base |
 | `NEXT_PUBLIC_BASE_RPC` | A Base RPC URL. Defaults to the public one |
 | `NEXT_PUBLIC_BUILDER_CODE` | The app's Builder Code, added to every transaction |
-| `BLOCKED_COUNTRIES` | Countries that can watch but not buy or post. Defaults to `US` |
-| `VIDEO_DIR` | Where videos are kept. Defaults to `web/.data/videos` |
+| `BLOCKED_COUNTRIES` | Countries that can watch but not buy or post. Defaults to `US` on Base and to none on the test chains, where nothing real is sold |
+| `NEXT_PUBLIC_VIDEO_STORE` | `blob` to keep videos in Vercel Blob. Anything else keeps them on disk |
+| `BLOB_READ_WRITE_TOKEN` | The Vercel Blob store's token. Vercel sets it when a store is connected |
+| `VIDEO_DIR` | Where videos are kept on disk. Defaults to `web/.data/videos` |
 | `DEV_ORIGINS` | Other devices allowed to load the dev site, by hostname or address |
 | `NEXT_PUBLIC_SITE_URL` | The home page's address once hosted, such as `https://example.com` |
 | `NEXT_PUBLIC_APP_URL` | The app's address once hosted, such as `https://app.example.com` |

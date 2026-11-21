@@ -945,3 +945,48 @@ export const mockRouterAbi = [
     "type": "function"
   }
 ] as const;
+
+export const guestDeskAbi = [
+  {
+    "inputs": [
+      {
+        "internalType": "contract MockToken",
+        "name": "usdc_",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "constructor"
+  },
+  {
+    "inputs": [],
+    "name": "usdc",
+    "outputs": [
+      {
+        "internalType": "contract MockToken",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address payable",
+        "name": "guest",
+        "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "dollars",
+        "type": "uint256"
+      }
+    ],
+    "name": "welcome",
+    "outputs": [],
+    "stateMutability": "payable",
+    "type": "function"
+  }
+] as const;

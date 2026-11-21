@@ -1,13 +1,13 @@
 import "server-only";
-import { createPublicClient, formatUnits, http } from "viem";
+import { createPublicClient, fallback, formatUnits, http } from "viem";
 import { base } from "viem/chains";
 import { stockUpAbi } from "@/chain/abi";
-import { chain, RPC_URL, STOCKUP, STOCK_DECIMALS, tickerOf, tokenOf } from "./chain";
+import { chain, IS_PRETEND, RPC_URLS, STOCKUP, STOCK_DECIMALS, tickerOf, tokenOf } from "./chain";
 import { getQuotes } from "./market";
 import { MIN_POOL_USD, STOCKS } from "./stocks";
 import type { Band, CallView, Feed, StockView } from "./types";
 
-export const publicClient = createPublicClient({ chain, transport: http(RPC_URL) });
+export const publicClient = createPublicClient({ chain, transport: fallback(RPC_URLS.map((url) => http(url))) });
 
 const PAGE = 200n;
 const NO_VIDEO = `0x${"0".repeat(64)}`;
@@ -124,8 +124,17 @@ export async function getCalls(stocks: StockView[]): Promise<CallView[]> {
   return views.sort((a, b) => b.id - a.id);
 }
 
-/** Countries whose visitors may watch but not buy or post. */
-const BLOCKED = new Set((process.env.BLOCKED_COUNTRIES ?? "US").split(",").map((c) => c.trim().toUpperCase()));
+/**
+ * Countries whose visitors may watch but not buy or post. Real stock tokens
+ * are not sold in the US, so on Base it is blocked unless told otherwise. On
+ * the test chains nothing real is sold, so nobody is.
+ */
+const BLOCKED = new Set(
+  (process.env.BLOCKED_COUNTRIES ?? (IS_PRETEND ? "" : "US"))
+    .split(",")
+    .map((c) => c.trim().toUpperCase())
+    .filter(Boolean),
+);
 
 export function mayBuy(headers: Headers): boolean {
   const country = (headers.get("x-vercel-ip-country") ?? process.env.DEV_COUNTRY ?? "").toUpperCase();

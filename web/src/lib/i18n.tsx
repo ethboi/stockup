@@ -107,6 +107,7 @@ const en = {
   loading: "Reading the market…",
   feedDown: "The market feed is not answering. Trying again.",
   emptyFeed: "No stocks are listed right now.",
+  openingSoon: "The test build opens here shortly.",
 
   newTitle: "Post a call",
   newIntro: "Pick a stock you hold, add a video and a caption, and get a link that buys it.",
@@ -153,7 +154,7 @@ const en = {
   homeTitle2: "Buy the stock.",
   homeLede:
     "Short videos from people who hold the stock they talk about. Every clip has a button that buys $5 of it on Base. If the creator sells, the button stops working.",
-  homeTest: "Test build. It runs on a test chain, so no real money moves.",
+  homeTest: "Test build on Base's test network. The stocks and dollars are pretend, so no real money moves.",
   homeNotUs: "Anyone can watch. Buying is not available in the US.",
   homeStep1: "Watch",
   homeStep1Body:
@@ -181,6 +182,30 @@ const en = {
   buySound: "Buy sound",
   on: "On",
   off: "Off",
+
+  guestWallet: "Try as a guest",
+  browserWallet: "Browser wallet",
+  guestName: "Guest",
+  guestNote: "Your guest wallet is kept in this browser. It holds test funds only.",
+  testDollars: "Test dollars",
+  testNote: "Test network. The stocks and dollars here are pretend.",
+  toSpendTest: "Test dollars to spend",
+  getFunds: "Get test dollars",
+  gettingFunds: "Getting your test dollars…",
+  gotFunds: "{usd} of test dollars added",
+  fundsFailed: "Test dollars could not be sent. Try again in a moment.",
+  pitchBodyTest:
+    "A creator's link only works while their own wallet holds the stock. If they sell, the link closes. This is the test build, so the stocks and dollars are pretend.",
+  homeStatus: "Where it stands",
+  homeStatusBody:
+    "PopChing is being built in the open for Stocks Maxxing, Base's season for apps on tokenized stocks. It runs until 5 December 2026.",
+  homeNow: "Today",
+  homeNowBody:
+    "The test build is live on Base's test network. Open it as a guest and you get $100 of pretend dollars to buy pretend stock with. Prices are the real ones.",
+  homeNext: "Next",
+  homeNextBody: "The same contract on Base, with real stock tokens and real buys from $5.",
+  homeSmallTest:
+    "Clips are their creators' own views, not investment advice. This is a test build: nothing here is real stock or real money.",
 } as const;
 
 type Key = keyof typeof en;
@@ -280,6 +305,7 @@ const ja: Record<Key, string> = {
   loading: "マーケットを読み込み中…",
   feedDown: "マーケット情報を取得できません。再試行しています。",
   emptyFeed: "現在、取扱銘柄はありません。",
+  openingSoon: "テスト版はまもなくここで公開されます。",
 
   newTitle: "コールを投稿",
   newIntro: "保有している銘柄を選び、動画とひとことを添えるだけ。購入リンクができます。",
@@ -326,7 +352,7 @@ const ja: Record<Key, string> = {
   homeTitle2: "株を買う。",
   homeLede:
     "自分が持っている株について語る人たちのショート動画。どの動画にも、その株をBaseで5ドル分買えるボタンが付いています。投稿者が売ると、ボタンは使えなくなります。",
-  homeTest: "テスト版です。テスト用チェーンで動いており、実際のお金は動きません。",
+  homeTest: "Baseのテストネットワークで動くテスト版です。株もドルも本物ではなく、実際のお金は動きません。",
   homeNotUs: "視聴はどなたでもできます。米国からは購入できません。",
   homeStep1: "見る",
   homeStep1Body: "投稿者が自分の保有株について話します。動画には保有額の目安と、投稿時の価格が表示されます。",
@@ -350,6 +376,30 @@ const ja: Record<Key, string> = {
   buySound: "購入時の効果音",
   on: "オン",
   off: "オフ",
+
+  guestWallet: "ゲストで試す",
+  browserWallet: "ブラウザのウォレット",
+  guestName: "ゲスト",
+  guestNote: "ゲストウォレットはこのブラウザに保存されます。入っているのはテスト用の資金だけです。",
+  testDollars: "テスト用ドル",
+  testNote: "テストネットワークです。ここの株とドルは本物ではありません。",
+  toSpendTest: "使えるテスト用ドル",
+  getFunds: "テスト用ドルを受け取る",
+  gettingFunds: "テスト用ドルを準備中…",
+  gotFunds: "テスト用ドル{usd}を追加しました",
+  fundsFailed: "テスト用ドルを送れませんでした。少し待ってからもう一度お試しください。",
+  pitchBodyTest:
+    "クリエイターのリンクは、本人がその株を保有している間だけ使えます。売却すればリンクは終了。これはテスト版なので、株もドルも本物ではありません。",
+  homeStatus: "現在の状況",
+  homeStatusBody:
+    "PopChingは、Baseのトークン化株式アプリの企画「Stocks Maxxing」に向けて公開しながら開発しています。期間は2026年12月5日までです。",
+  homeNow: "いま",
+  homeNowBody:
+    "テスト版がBaseのテストネットワークで動いています。ゲストで開くと、テスト用の100ドルで株を試し買いできます。価格は実際の値です。",
+  homeNext: "次に",
+  homeNextBody: "同じコントラクトをBaseで動かし、本物の株式トークンを5ドルから買えるようにします。",
+  homeSmallTest:
+    "動画は投稿者個人の見解であり、投資助言ではありません。これはテスト版で、本物の株もお金も扱っていません。",
 };
 
 const dictionaries: Record<Lang, Record<Key, string>> = { en, ja };

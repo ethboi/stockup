@@ -1,0 +1,35 @@
+import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
+import { mayBuy } from "@/lib/feed";
+import { HOSTED, INCOMING, MAX_VIDEO_BYTES } from "@/lib/videos";
+
+/**
+ * Lets a browser send one video straight to storage, under the name of its
+ * own hash and no other. What it sends is not playable from there: the site
+ * checks it first (see /api/video/confirm).
+ */
+export async function POST(request: Request) {
+  if (!HOSTED) return new Response("Not found.", { status: 404 });
+  if (!mayBuy(request.headers)) return Response.json({ error: "Posting is not available where you are." }, { status: 451 });
+
+  try {
+    const body = (await request.json()) as HandleUploadBody;
+    const answer = await handleUpload({
+      request,
+      body,
+      onBeforeGenerateToken: async (pathname) => {
+        if (!INCOMING.test(pathname)) throw new Error("Not a video upload.");
+        return {
+          allowedContentTypes: ["video/mp4", "video/webm"],
+          maximumSizeInBytes: MAX_VIDEO_BYTES,
+          addRandomSuffix: false,
+          allowOverwrite: true,
+          // An upload nobody confirms clears itself away.
+          ttlDays: 1,
+        };
+      },
+    });
+    return Response.json(answer);
+  } catch (err) {
+    return Response.json({ error: err instanceof Error ? err.message : "The upload was refused." }, { status: 400 });
+  }
+}

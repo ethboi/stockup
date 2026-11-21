@@ -38,7 +38,11 @@ function asTradeError(err: unknown): TradeError {
   if (err instanceof TradeError) return err;
   const text = err instanceof Error ? `${err.name} ${err.message}` : String(err);
   if (/reject|denied|cancel/i.test(text)) return new TradeError("rejected", text);
+  // No ETH left to pay for the transaction itself.
+  if (/insufficient funds|exceeds the balance/i.test(text)) return new TradeError("funds", text);
   if (/BelowFloor|CallIsClosed/.test(text)) return new TradeError("closed", text);
+  // Nothing on screen says why, so the reason is left where it can be found.
+  console.error("trade failed", err);
   return new TradeError("failed", text);
 }
 
@@ -150,15 +154,56 @@ export async function sellStock(
 
 const NO_VIDEO: Hex = `0x${"0".repeat(64)}`;
 
+const HOSTED_VIDEOS = process.env.NEXT_PUBLIC_VIDEO_STORE === "blob";
+
 /**
  * Stores a creator's video with the site and returns its hash, which is what
  * the call then carries on chain.
  */
 export async function uploadVideo(file: Blob): Promise<Hex> {
+  try {
+    return HOSTED_VIDEOS ? await uploadToStore(file) : await uploadWhole(file);
+  } catch (err) {
+    if (err instanceof TradeError) throw err;
+    throw new TradeError("upload", "The video could not be stored. Try again in a moment.");
+  }
+}
+
+/** One machine: the site takes the whole file and hashes it itself. */
+async function uploadWhole(file: Blob): Promise<Hex> {
   const res = await fetch("/api/video", {
     method: "POST",
     headers: { "content-type": file.type || "application/octet-stream" },
     body: file,
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || !body.hash) throw new TradeError("upload", body.error ?? "The video could not be stored.");
+  return body.hash as Hex;
+}
+
+/**
+ * A hosted site: the browser hashes the file, sends it straight to storage
+ * under that hash, and the site then checks that the two match.
+ */
+async function uploadToStore(file: Blob): Promise<Hex> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  const hex = Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("");
+  const webm = bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3;
+  const ext = webm ? "webm" : "mp4";
+
+  const { upload } = await import("@vercel/blob/client");
+  await upload(`incoming/${hex}.${ext}`, file, {
+    access: "public",
+    handleUploadUrl: "/api/video/upload",
+    contentType: `video/${ext}`,
+    multipart: file.size > 8 * 1024 * 1024,
+  });
+
+  const res = await fetch("/api/video/confirm", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ hash: `0x${hex}` }),
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok || !body.hash) throw new TradeError("upload", body.error ?? "The video could not be stored.");

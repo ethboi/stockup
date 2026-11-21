@@ -5,7 +5,7 @@ import { CheckIcon, HoldingsIcon, HomeIcon, PlusIcon } from "@/components/icons"
 import { LogoMark } from "@/components/Logo";
 import { Slide } from "@/components/Slide";
 import { APP_NAME } from "@/lib/brand";
-import { IS_LOCAL } from "@/lib/chain";
+import { IS_PRETEND } from "@/lib/chain";
 import { day } from "@/lib/format";
 import { appLink } from "@/lib/hosts";
 import { useFeed } from "@/lib/hooks";
@@ -91,7 +91,7 @@ export function HomePage() {
               <span className="hack-dot" aria-hidden="true" />
               {t("hackathon")}
               {". "}
-              {IS_LOCAL ? t("homeTest") : t("homeNotUs")}
+              {IS_PRETEND ? t("homeTest") : t("homeNotUs")}
             </p>
           </div>
 
@@ -160,6 +160,27 @@ export function HomePage() {
           </div>
         </section>
 
+        {IS_PRETEND && (
+          <section className="band" id="status">
+            <div className="site-in status">
+              <div className="status-words">
+                <h2>{t("homeStatus")}</h2>
+                <p>{t("homeStatusBody")}</p>
+              </div>
+              <dl className="status-list">
+                <div data-now="true">
+                  <dt>{t("homeNow")}</dt>
+                  <dd>{t("homeNowBody")}</dd>
+                </div>
+                <div>
+                  <dt>{t("homeNext")}</dt>
+                  <dd>{t("homeNextBody")}</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+        )}
+
         <section className="band">
           <div className="site-in">
             <div className="creators">
@@ -183,7 +204,7 @@ export function HomePage() {
         <p>
           {t("hackathon")}
           {". "}
-          {t("homeSmall")}
+          {IS_PRETEND ? t("homeSmallTest") : t("homeSmall")}
         </p>
       </footer>
     </div>

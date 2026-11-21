@@ -1,14 +1,14 @@
 import "server-only";
 import { encodeFunctionData, parseUnits, type Address, type Hex } from "viem";
 import { mockRouterAbi } from "@/chain/abi";
-import { IS_LOCAL, ROUTER, STOCKUP, STOCK_DECIMALS, USDC, USDC_DECIMALS, tokenOf } from "./chain";
+import { IS_PRETEND, ROUTER, STOCKUP, STOCK_DECIMALS, USDC, USDC_DECIMALS, tokenOf } from "./chain";
 import { getQuotes } from "./market";
 import { stockByTicker } from "./stocks";
 
 /**
  * Builds the swap calldata a buy or a sell needs.
  *
- * On Base the route comes from KyberSwap. On the local chain a mock router
+ * On Base the route comes from KyberSwap. On the test chains a mock router
  * stands in for it, filled at the live market price.
  */
 
@@ -79,7 +79,7 @@ export async function quoteBuy(ticker: string, usdcIn: bigint, buyer: Address, v
   const price = await priceOf(ticker);
 
   let built: Built;
-  if (IS_LOCAL) {
+  if (IS_PRETEND) {
     const dollars = Number(swapIn) / 10 ** USDC_DECIMALS;
     const out = parseUnits((dollars / price).toFixed(STOCK_DECIMALS), STOCK_DECIMALS);
     built = mock(USDC, token, swapIn, out, buyer);
@@ -107,7 +107,7 @@ export async function quoteSell(ticker: string, stockIn: bigint, seller: Address
   const price = await priceOf(ticker);
 
   let built: Built;
-  if (IS_LOCAL) {
+  if (IS_PRETEND) {
     const sharesAmount = Number(stockIn) / 10 ** STOCK_DECIMALS;
     const out = parseUnits((sharesAmount * price).toFixed(USDC_DECIMALS), USDC_DECIMALS);
     built = mock(token, USDC, stockIn, out, seller);

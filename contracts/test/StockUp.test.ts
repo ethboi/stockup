@@ -356,3 +356,33 @@ describe("StockUp", () => {
     });
   });
 });
+
+describe("GuestDesk", () => {
+  it("gives a guest test dollars and the gas sent with the call", async () => {
+    const [sponsor, , , guest] = await hre.viem.getWalletClients();
+    const publicClient = await hre.viem.getPublicClient();
+    const usdc = await hre.viem.deployContract("MockToken", ["USD Coin", "USDC", 6]);
+    const desk = await hre.viem.deployContract("GuestDesk", [usdc.address]);
+
+    const before = await publicClient.getBalance({ address: guest.account.address });
+    await desk.write.welcome([guest.account.address, usd("100")], { account: sponsor.account, value: 1234n });
+
+    expect(await usdc.read.balanceOf([guest.account.address])).to.equal(usd("100"));
+    expect((await publicClient.getBalance({ address: guest.account.address })) - before).to.equal(1234n);
+  });
+
+  it("can give dollars alone, or gas alone", async () => {
+    const [sponsor, , , guest] = await hre.viem.getWalletClients();
+    const publicClient = await hre.viem.getPublicClient();
+    const usdc = await hre.viem.deployContract("MockToken", ["USD Coin", "USDC", 6]);
+    const desk = await hre.viem.deployContract("GuestDesk", [usdc.address]);
+
+    await desk.write.welcome([guest.account.address, usd("20")], { account: sponsor.account });
+    expect(await usdc.read.balanceOf([guest.account.address])).to.equal(usd("20"));
+
+    const before = await publicClient.getBalance({ address: guest.account.address });
+    await desk.write.welcome([guest.account.address, 0n], { account: sponsor.account, value: 99n });
+    expect(await usdc.read.balanceOf([guest.account.address])).to.equal(usd("20"));
+    expect((await publicClient.getBalance({ address: guest.account.address })) - before).to.equal(99n);
+  });
+});

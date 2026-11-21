@@ -1,11 +1,11 @@
-import { IS_LOCAL, LOCAL_ACCOUNTS } from "./chain";
+import { PRETEND_ACCOUNTS } from "./chain";
 import { shortAddress } from "./format";
 
 /**
  * What to call a wallet, and what its picture looks like.
  *
- * On the local chain the test wallets get names so the screens read like the
- * real thing. On Base a wallet is shown by its short address until name
+ * On the test chains the stand-in creators get names so the screens read like
+ * the real thing. On Base a wallet is shown by its short address until name
  * lookup (Base names, Farcaster) is wired in.
  */
 
@@ -20,15 +20,18 @@ const RINGS = [
 
 type Person = { name: string; ring: string };
 
+const NAMED: [keyof typeof PRETEND_ACCOUNTS, Person][] = [
+  ["creatorA", { name: "Aoi", ring: RINGS[1] }],
+  ["creatorB", { name: "Ren", ring: RINGS[0] }],
+  ["buyer", { name: "Test buyer", ring: RINGS[2] }],
+  ["owner", { name: "Owner", ring: RINGS[3] }],
+];
+
 const local = new Map<string, Person>(
-  IS_LOCAL
-    ? [
-        [LOCAL_ACCOUNTS.creatorA.toLowerCase(), { name: "Aoi", ring: RINGS[1] }],
-        [LOCAL_ACCOUNTS.creatorB.toLowerCase(), { name: "Ren", ring: RINGS[0] }],
-        [LOCAL_ACCOUNTS.buyer.toLowerCase(), { name: "Test buyer", ring: RINGS[2] }],
-        [LOCAL_ACCOUNTS.owner.toLowerCase(), { name: "Owner", ring: RINGS[3] }],
-      ]
-    : [],
+  NAMED.flatMap(([role, person]) => {
+    const address = PRETEND_ACCOUNTS[role];
+    return address ? [[address.toLowerCase(), person] as [string, Person]] : [];
+  }),
 );
 
 export function nameOf(address: string): string {

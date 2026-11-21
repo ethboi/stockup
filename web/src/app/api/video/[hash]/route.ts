@@ -13,6 +13,14 @@ export async function GET(request: Request, ctx: RouteContext<"/api/video/[hash]
   const video = await findVideo(hash);
   if (!video) return new Response("No such video.", { status: 404 });
 
+  // A hosted site keeps videos in a store that serves them itself.
+  if ("url" in video) {
+    return new Response(null, {
+      status: 307,
+      headers: { location: video.url, "cache-control": "public, max-age=3600, s-maxage=86400" },
+    });
+  }
+
   const headers: Record<string, string> = {
     "content-type": video.type,
     "accept-ranges": "bytes",

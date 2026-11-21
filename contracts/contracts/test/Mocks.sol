@@ -34,3 +34,22 @@ contract MockRouter {
         revert("router says no");
     }
 }
+
+/// @dev Hands a new wallet what it needs to try the app on a public test
+///      network: stand-in dollars, and a little ETH for gas sent along with
+///      the call. One transaction per guest, so the sender's nonce moves once.
+contract GuestDesk {
+    MockToken public immutable usdc;
+
+    constructor(MockToken usdc_) {
+        usdc = usdc_;
+    }
+
+    function welcome(address payable guest, uint256 dollars) external payable {
+        if (dollars > 0) usdc.mint(guest, dollars);
+        if (msg.value > 0) {
+            (bool ok, ) = guest.call{value: msg.value}("");
+            require(ok, "gas not delivered");
+        }
+    }
+}

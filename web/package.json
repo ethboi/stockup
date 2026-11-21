@@ -6,10 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "samples": "node scripts/upload-samples.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.1",
+    "@vercel/blob": "^2.9.0",
     "next": "16.4.6",
     "ox": "0.14.67",
     "react": "19.3.0",

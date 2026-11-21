@@ -391,6 +391,42 @@
 }
 
 /* For creators: one panel of smoked glass. */
+/* Where the build stands: what runs today, and what comes next. */
+.status {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: start;
+  gap: 28px clamp(32px, 6vw, 88px);
+}
+.status-list {
+  display: grid;
+  gap: 14px;
+}
+.status-list > div {
+  padding: 20px 22px;
+  border-radius: 22px;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--glass-edge);
+}
+.status-list > div[data-now="true"] {
+  background: rgba(0, 82, 255, 0.3);
+}
+.status-list dt {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--blue-lit);
+}
+.status-list > div[data-now="true"] dt {
+  color: var(--up);
+}
+.status-list dd {
+  margin: 6px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
 .creators {
   display: flex;
   flex-wrap: wrap;
@@ -442,6 +478,9 @@
 
 /* One column: the words, then the phone. */
 @media (max-width: 820px) {
+  .status {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .site-nav {
     height: 66px;
   }

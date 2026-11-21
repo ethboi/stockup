@@ -4,15 +4,17 @@ import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { formatUnits } from "viem";
-import { useAccount, useConfig, useConnect } from "wagmi";
+import { useAccount, useConfig } from "wagmi";
 import { APP_NAME } from "@/lib/brand";
-import { STOCK_DECIMALS, USDC_DECIMALS } from "@/lib/chain";
+import { IS_PRETEND, IS_TESTNET, STOCK_DECIMALS, USDC_DECIMALS } from "@/lib/chain";
 import { shares, usd } from "@/lib/format";
+import { getTestFunds, useFunding } from "@/lib/funds";
 import { useLang } from "@/lib/i18n";
 import { playKaChing, primeKaChing } from "@/lib/kaching";
 import { nameOf } from "@/lib/names";
 import { buyStock, TradeError, type BuyResult } from "@/lib/trade";
 import type { CallView, StockView } from "@/lib/types";
+import { useWallets } from "@/lib/wallets";
 import { Avatar } from "./Avatar";
 import { Coins } from "./Coins";
 import { CloseIcon } from "./icons";
@@ -23,7 +25,13 @@ const AMOUNTS = [5, 20, 50];
 const bandOf = (band: number) => "$" + band.toLocaleString("en-US") + "+";
 const HOLD_MS = 650;
 
-type Phase = { at: "pick" } | { at: "approve" } | { at: "buy" } | { at: "done"; result: BuyResult } | { at: "error"; text: string };
+type Phase =
+  | { at: "pick" }
+  | { at: "funds" }
+  | { at: "approve" }
+  | { at: "buy" }
+  | { at: "done"; result: BuyResult }
+  | { at: "error"; text: string };
 
 /** The sheet a buy happens in: pick an amount, hold to buy, get a receipt. */
 export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: CallView; onClose: () => void }) {
@@ -31,7 +39,9 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
   const config = useConfig();
   const queryClient = useQueryClient();
   const { address } = useAccount();
-  const { connectors, connect, isPending: connecting } = useConnect();
+  const { choices, open, isPending: connecting } = useWallets();
+  // A wallet that has just connected may still be waiting for its test funds.
+  const fundsOnTheWay = useFunding().state === "asking";
 
   const [amount, setAmount] = useState(AMOUNTS[0]);
   const [phase, setPhase] = useState<Phase>({ at: "pick" });
@@ -45,21 +55,34 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
   const fee = call ? amount * 0.01 : 0;
   const estShares = (amount - fee) / sharePrice;
   const creator = call ? nameOf(call.creator) : "";
-  const working = phase.at === "approve" || phase.at === "buy";
+  const working = phase.at === "funds" || phase.at === "approve" || phase.at === "buy";
 
   async function run() {
     if (!address || working) return;
     // The press that starts a buy is what lets its sound play at the end.
     primeKaChing();
     setPhase({ at: "buy" });
-    try {
-      const result = await buyStock(config, {
+    const buy = () =>
+      buyStock(config, {
         buyer: address,
         usd: amount,
         callId: call?.id,
         ticker: stock.ticker,
         onStep: (step) => setPhase({ at: step }),
       });
+    try {
+      let result: BuyResult;
+      try {
+        result = await buy();
+      } catch (err) {
+        // On the test network a wallet short of gas or test dollars is topped
+        // up, and the buy goes again.
+        if (!IS_TESTNET || (err as TradeError).kind !== "funds") throw err;
+        setPhase({ at: "funds" });
+        if (!(await getTestFunds(config, address))) throw err;
+        setPhase({ at: "buy" });
+        result = await buy();
+      }
       setPhase({ at: "done", result });
       playKaChing();
       queryClient.invalidateQueries({ queryKey: ["feed"] });
@@ -216,7 +239,7 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
           </div>
           <div>
             <dt>{t("payWith")}</dt>
-            <dd>{t("usdcOnBase")}</dd>
+            <dd>{IS_PRETEND ? t("testDollars") : t("usdcOnBase")}</dd>
           </div>
         </dl>
 
@@ -227,7 +250,7 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
               className="hold"
               data-holding={holding}
               style={{ ["--hold-ms" as string]: `${HOLD_MS}ms` }}
-              disabled={working}
+              disabled={working || fundsOnTheWay}
               onPointerDown={startHold}
               onPointerUp={endHold}
               onPointerLeave={endHold}
@@ -237,29 +260,38 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
               onClick={(e) => e.detail === 0 && run()}
             >
               <span>
-                {phase.at === "approve"
-                  ? t("approving", { usd: usd(amount) })
-                  : phase.at === "buy"
-                    ? t("buying")
-                    : holding
-                      ? t("keepHolding")
-                      : phase.at === "error"
-                        ? t("tryAgain")
-                        : t("holdToBuyUsd", { usd: `$${amount}` })}
+                {phase.at === "funds" || fundsOnTheWay
+                  ? t("gettingFunds")
+                  : phase.at === "approve"
+                    ? t("approving", { usd: usd(amount) })
+                    : phase.at === "buy"
+                      ? t("buying")
+                      : holding
+                        ? t("keepHolding")
+                        : phase.at === "error"
+                          ? t("tryAgain")
+                          : t("holdToBuyUsd", { usd: `$${amount}` })}
               </span>
             </button>
             <p className="fine hold-hint">{t("holdHint")}</p>
+            {IS_PRETEND && <p className="fine test-line">{t("testNote")}</p>}
           </>
         ) : (
           <>
             <div className="stack">
-              {connectors.map((c) => (
-                <button key={c.uid} type="button" className="btn" disabled={connecting} onClick={() => connect({ connector: c })}>
-                  {c.name}
+              {choices.map((c) => (
+                <button
+                  key={c.connector.uid}
+                  type="button"
+                  className={c.main ? "btn btn-main" : "btn"}
+                  disabled={connecting}
+                  onClick={() => open(c.connector)}
+                >
+                  {c.label}
                 </button>
               ))}
             </div>
-            <p className="fine">{t("chooseWallet")}</p>
+            <p className="fine">{IS_PRETEND ? t("testNote") : t("chooseWallet")}</p>
           </>
         )}
       </div>

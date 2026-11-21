@@ -99,11 +99,17 @@ event Bought(uint256 indexed callId, address indexed buyer, address indexed crea
 | Contract | The rules above | Solidity on Base |
 | Swap | The route from USDC to the stock | KyberSwap |
 | Prices and pools | Price, 24-hour change, pool size, hourly candles | DexScreener, GeckoTerminal |
-| Videos | Stored under their hash, played in the feed | The local disk for now. An object store once hosted |
+| Videos | Stored under their hash, played in the feed | The local disk on one machine. Vercel Blob once hosted |
 | Market clips | Drawn in the browser from price data | HTML, CSS and SVG |
 
 It is built and tested on a local chain first, with stand-in tokens and a
-stand-in swap router. Nothing is deployed to Base yet.
+stand-in swap router. Nothing is deployed to Base mainnet yet.
+
+The second step is a public test build on Base Sepolia, with the same
+stand-ins, so the site can be hosted and tried by anyone before real money is
+involved. There a visitor can open a guest wallet: a key made in their own
+browser, which the site gives a little gas and $100 of test dollars. The
+guest wallet and the test dollars exist on the test network only.
 
 ## The look
 

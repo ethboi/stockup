@@ -1,20 +1,59 @@
-import { base, hardhat } from "viem/chains";
+import { base, baseSepolia, hardhat } from "viem/chains";
 import type { Address } from "viem";
 import local from "@/chain/local.json";
+import testnet from "@/chain/testnet.json";
 import { STOCKS } from "./stocks";
 
 /**
- * The site runs against one of two chains.
+ * The site runs against one of three chains, chosen by NEXT_PUBLIC_CHAIN.
  *
- * "local" is a Hardhat node with stand-in tokens (see contracts/scripts/
- * dev-chain.ts). "base" is Base mainnet with the real stock tokens.
- * Prices come from the live market in both.
+ * "local" (the default) is a Hardhat node on this machine. "testnet" is Base
+ * Sepolia, the public test network. Both use stand-in tokens set up by
+ * contracts/scripts/dev-chain.ts, so no real money moves on either. "base"
+ * is Base mainnet with the real stock tokens.
+ *
+ * Prices come from the live market in all three.
  */
-export const IS_LOCAL = process.env.NEXT_PUBLIC_CHAIN !== "base";
+export type Mode = "local" | "testnet" | "base";
 
-export const chain = IS_LOCAL ? hardhat : base;
+const asked = process.env.NEXT_PUBLIC_CHAIN;
+export const MODE: Mode = asked === "base" || asked === "testnet" ? asked : "local";
 
-export const RPC_URL = IS_LOCAL ? local.rpc : (process.env.NEXT_PUBLIC_BASE_RPC ?? "https://mainnet.base.org");
+/** The chain on this machine, where the node signs for its own test wallets. */
+export const IS_LOCAL = MODE === "local";
+/** The public test network. */
+export const IS_TESTNET = MODE === "testnet";
+/** Stand-in tokens and a stand-in router: nothing bought here is real. */
+export const IS_PRETEND = MODE !== "base";
+
+type Deployment = {
+  chainId: number;
+  rpc?: string;
+  stockUp: string;
+  usdc: string;
+  router: string;
+  /** Hands guests gas and test dollars. Public test network only. */
+  desk?: string;
+  tokens: Record<string, string>;
+  accounts: Partial<Record<"owner" | "creatorA" | "buyer" | "creatorB" | "sponsor", string>>;
+};
+
+const pretend: Deployment = IS_TESTNET ? testnet : local;
+
+export const chain = IS_LOCAL ? hardhat : IS_TESTNET ? baseSepolia : base;
+
+const TESTNET_RPC = process.env.NEXT_PUBLIC_TESTNET_RPC || "https://sepolia.base.org";
+const BASE_RPC = process.env.NEXT_PUBLIC_BASE_RPC ?? "https://mainnet.base.org";
+
+export const RPC_URL = IS_LOCAL ? local.rpc : IS_TESTNET ? TESTNET_RPC : BASE_RPC;
+
+/**
+ * Every address chain requests may go to, first choice first. The public test
+ * network's own address limits how often it can be asked, so a second public
+ * one stands behind it unless a single address was set by hand.
+ */
+export const RPC_URLS: string[] =
+  IS_TESTNET && !process.env.NEXT_PUBLIC_TESTNET_RPC ? [RPC_URL, "https://base-sepolia-rpc.publicnode.com"] : [RPC_URL];
 
 /**
  * The address a browser sends chain requests to. The local test chain is
@@ -23,31 +62,38 @@ export const RPC_URL = IS_LOCAL ? local.rpc : (process.env.NEXT_PUBLIC_BASE_RPC 
  */
 export const BROWSER_RPC = IS_LOCAL ? "/api/rpc" : RPC_URL;
 
-export const STOCKUP = (IS_LOCAL ? local.stockUp : process.env.NEXT_PUBLIC_STOCKUP_ADDRESS) as Address;
+export const STOCKUP = (IS_PRETEND ? pretend.stockUp : process.env.NEXT_PUBLIC_STOCKUP_ADDRESS) as Address;
 
-export const USDC = (IS_LOCAL ? local.usdc : "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913") as Address;
+/** False until the contracts are up on the chain the site is set to. */
+export const READY = !!STOCKUP;
+
+export const USDC = (IS_PRETEND ? pretend.usdc : "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913") as Address;
 
 /** The swap router buys are routed through. On Base this is KyberSwap's. */
-export const ROUTER = (IS_LOCAL ? local.router : "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5") as Address;
+export const ROUTER = (IS_PRETEND ? pretend.router : "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5") as Address;
+
+/** The contract that gives a guest gas and test dollars, where there is one. */
+export const DESK = (IS_TESTNET ? pretend.desk : undefined) as Address | undefined;
 
 export const USDC_DECIMALS = 6;
 export const STOCK_DECIMALS = 8;
 
-const localTokens = local.tokens as Record<string, string>;
-
 /** The token address for a ticker on the chain the site is running against. */
 export function tokenOf(ticker: string): Address | undefined {
-  if (IS_LOCAL) return localTokens[ticker] as Address | undefined;
+  if (IS_PRETEND) return pretend.tokens[ticker] as Address | undefined;
   return STOCKS.find((s) => s.ticker === ticker)?.address;
 }
 
 const tickerByToken = new Map<string, string>(
-  STOCKS.map((s) => [(IS_LOCAL ? localTokens[s.ticker] : s.address)?.toLowerCase() ?? "", s.ticker]),
+  STOCKS.map((s) => [(IS_PRETEND ? pretend.tokens[s.ticker] : s.address)?.toLowerCase() ?? "", s.ticker]),
 );
 
 export function tickerOf(token: string): string | undefined {
   return tickerByToken.get(token.toLowerCase());
 }
 
-/** Test wallets that exist only on the local chain. */
-export const LOCAL_ACCOUNTS = local.accounts as Record<"owner" | "creatorA" | "buyer" | "creatorB", Address>;
+/** The wallets the stand-in feed was set up with. Empty on Base. */
+export const PRETEND_ACCOUNTS: Deployment["accounts"] = IS_PRETEND ? pretend.accounts : {};
+
+/** Where a transaction can be looked up, on chains that have an explorer. */
+export const EXPLORER = IS_LOCAL ? null : chain.blockExplorers?.default.url ?? null;

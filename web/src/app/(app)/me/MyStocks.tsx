@@ -7,7 +7,7 @@ import { useAccount, useConfig } from "wagmi";
 import { Area, Spark } from "@/components/Chart";
 import { FallIcon, RiseIcon } from "@/components/icons";
 import { WalletSheet } from "@/components/Shell";
-import { STOCK_DECIMALS, USDC_DECIMALS } from "@/lib/chain";
+import { IS_PRETEND, STOCK_DECIMALS, USDC_DECIMALS } from "@/lib/chain";
 import { pct, shares, usd } from "@/lib/format";
 import { useHoldings, type Holding } from "@/lib/holdings";
 import { priceAt, useCandles, useCandlesFor, useFeed, useMounted } from "@/lib/hooks";
@@ -120,7 +120,7 @@ export function MyStocks() {
           </div>
 
           <p className="cash">
-            <span>{t("toSpend")}</span>
+            <span>{IS_PRETEND ? t("toSpendTest") : t("toSpend")}</span>
             <b>{usd(usdc)}</b>
           </p>
 
