@@ -231,6 +231,20 @@ video.media {
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
 }
 
+/* Says that a clip is one of the examples a test chain starts with. */
+.example-tag {
+  justify-self: start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-shadow: none;
+}
+
 .who {
   display: flex;
   align-items: center;
@@ -941,12 +955,12 @@ button.rail-item[aria-pressed="true"] .rail-ico {
 
   /* The words reach further up the clip, so the dark behind them does too. */
   .shade-bottom {
-    height: 78%;
+    height: 74%;
     background: linear-gradient(
       to top,
-      rgba(4, 10, 34, 0.95) 0%,
-      rgba(4, 10, 34, 0.86) 42%,
-      rgba(4, 10, 34, 0.55) 70%,
+      rgba(4, 10, 34, 0.93) 0%,
+      rgba(4, 10, 34, 0.74) 38%,
+      rgba(4, 10, 34, 0.36) 68%,
       transparent 100%
     );
   }

@@ -179,6 +179,7 @@ const en = {
   on: "On",
   off: "Off",
 
+  exampleClip: "Example clip, made with AI",
   guestWallet: "Try as a guest",
   browserWallet: "Browser wallet",
   guestName: "Guest",
@@ -203,7 +204,7 @@ const en = {
   homeNext: "Next",
   homeNextBody: "The same contract on Base, with real stock tokens and real buys from $5.",
   homeSmallTest:
-    "Clips are their creators' own views, not investment advice. This is a test build: nothing here is real stock or real money.",
+    "This is a test build: nothing here is real stock or real money. The clips are examples made with AI, and the people in them are not real.",
 } as const;
 
 type Key = keyof typeof en;
@@ -371,6 +372,7 @@ const ja: Record<Key, string> = {
   on: "オン",
   off: "オフ",
 
+  exampleClip: "サンプル動画(AI生成)",
   guestWallet: "ゲストで試す",
   browserWallet: "ブラウザのウォレット",
   guestName: "ゲスト",
@@ -395,7 +397,7 @@ const ja: Record<Key, string> = {
   homeNext: "次に",
   homeNextBody: "同じコントラクトをBaseで動かし、本物の株式トークンを5ドルから買えるようにします。",
   homeSmallTest:
-    "動画は投稿者個人の見解であり、投資助言ではありません。これはテスト版で、本物の株もお金も扱っていません。",
+    "これはテスト版で、本物の株もお金も扱っていません。動画はAIで作成したサンプルで、登場する人物は実在しません。",
 };
 
 const dictionaries: Record<Lang, Record<Key, string>> = { en, ja };

@@ -6,8 +6,9 @@
  * token per listed stock, a mock router and the real StockUp contract.
  * Prices still come from the live market, through the site.
  *
- * It then posts a call for each stand-in creator video in web/samples and
- * has a handful of other wallets buy through them.
+ * It then posts a call for each example creator's clip (web/samples, listed
+ * in web/samples/people/people.json) and has a handful of other wallets buy
+ * through them.
  *
  * On this machine (writes web/src/chain/local.json):
  *
@@ -29,6 +30,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import hre from "hardhat";
 import { encodeFunctionData, formatEther, parseEther, parseUnits } from "viem";
+import people from "../../web/samples/people/people.json";
 import stocks from "../../web/src/lib/stocks.json";
 
 const usd = (n: string) => parseUnits(n, 6);
@@ -64,7 +66,10 @@ function videoHash(name: string): `0x${string}` {
 }
 
 async function main() {
-  const [owner, creatorA, buyer, creatorB, sponsor, ...crowd] = await hre.viem.getWalletClients();
+  const [owner, creatorA, buyer, creatorB, sponsor, c3, c4, c5, c6, ...crowd] = await hre.viem.getWalletClients();
+  // The example creators, by the key they have in people.json.
+  const creators = { aoi: creatorA, ren: creatorB, maya: c3, leo: c4, sofia: c5, kenji: c6 };
+  type Who = keyof typeof creators;
   const publicClient = await hre.viem.getPublicClient();
 
   // On a real network a transaction is not done when it is sent, so every
@@ -96,10 +101,10 @@ async function main() {
   }
 
   if (PUBLIC) {
-    for (const who of [creatorA, creatorB]) {
+    for (const who of Object.values(creators)) {
       await done(owner.sendTransaction({ to: who.account.address, value: CREATOR_GAS }));
     }
-    for (const who of crowd.slice(0, 14)) {
+    for (const who of crowd) {
       await done(owner.sendTransaction({ to: who.account.address, value: BUYER_GAS }));
     }
   }
@@ -113,19 +118,16 @@ async function main() {
     await done(token.write.mint([to, shares(amount)]));
   };
 
-  // Two creators who hold stock, with a few calls already posted.
-  await mint("NVDA", creatorA.account.address, "3");
-  await mint("HOOD", creatorA.account.address, "12");
-  await mint("SNDK", creatorB.account.address, "0.4");
-  await mint("TTWO", creatorB.account.address, "2");
-
-  const asA = { account: creatorA.account };
-  const asB = { account: creatorB.account };
-  await done(stockUp.write.postCall([tokens.NVDA, videoHash("nvda"), "Holding through every dip. The chips are still sold out."], asA));
-  await done(stockUp.write.postCall([tokens.SNDK, videoHash("sndk"), "Eight for one split lands tomorrow. I am not selling a share."], asB));
-  await done(stockUp.write.postCall([tokens.HOOD, videoHash("hood"), "Every new trader I know opens this app first."], asA));
-  await done(stockUp.write.postCall([tokens.TTWO, videoHash("ttwo"), "GTA 6 is the biggest launch in games. I am holding into it."], asB));
-  console.log("  four calls posted");
+  // Each example creator holds the stock their clip is about, and posts it.
+  const HOLDING: Record<string, string> = { NVDA: "3", SNDK: "0.4", HOOD: "12", TTWO: "2", GOOGL: "2", AAPL: "8" };
+  for (const clip of people.clips) {
+    const creator = creators[clip.by as Who];
+    await mint(clip.ticker, creator.account.address, HOLDING[clip.ticker] ?? "1");
+    await done(
+      stockUp.write.postCall([tokens[clip.ticker], videoHash(clip.id), clip.caption], { account: creator.account }),
+    );
+  }
+  console.log(`  ${people.clips.length} calls posted`);
 
   // Other wallets buy $5 through each call, so the counts are not all zero.
   const routerAbi = (await hre.artifacts.readArtifact("MockRouter")).abi;
@@ -146,15 +148,23 @@ async function main() {
     }
     console.log(`  ${wallets.length} bought through call ${callId}`);
   };
-  await buyThrough(1n, "NVDA", crowd.slice(0, 14));
-  await buyThrough(2n, "SNDK", crowd.slice(0, 9));
-  await buyThrough(3n, "HOOD", crowd.slice(3, 9));
-  await buyThrough(4n, "TTWO", crowd.slice(10, 13));
+  const BUYERS: Record<string, [number, number]> = {
+    NVDA: [0, 11], AAPL: [0, 9], SNDK: [0, 8], HOOD: [2, 8], GOOGL: [1, 6], TTWO: [8, 11],
+  };
+  for (const [i, clip] of people.clips.entries()) {
+    const [from, to] = BUYERS[clip.ticker] ?? [0, 2];
+    await buyThrough(BigInt(i + 1), clip.ticker, crowd.slice(from, to));
+  }
 
-  // The second creator then sells their Take-Two, which closes that link.
-  const ttwo = await hre.viem.getContractAt("MockToken", tokens.TTWO);
-  await done(ttwo.write.transfer([owner.account.address, await ttwo.read.balanceOf([creatorB.account.address])], asB));
-  await done(stockUp.write.close([4n]));
+  // A creator who then sells: their link closes.
+  for (const [i, clip] of people.clips.entries()) {
+    if (!clip.soldAfterwards) continue;
+    const creator = creators[clip.by as Who];
+    const token = await hre.viem.getContractAt("MockToken", tokens[clip.ticker]);
+    const held = await token.read.balanceOf([creator.account.address]);
+    await done(token.write.transfer([owner.account.address, held], { account: creator.account }));
+    await done(stockUp.write.close([BigInt(i + 1)]));
+  }
 
   if (PUBLIC) {
     // The sponsor pays for guests, so that is where the rest of the ETH goes.
@@ -181,6 +191,7 @@ async function main() {
       creatorB: creatorB.account.address,
       ...(PUBLIC ? { sponsor: sponsor.account.address } : {}),
     },
+    creators: Object.fromEntries(Object.entries(creators).map(([key, w]) => [key, w.account.address])),
   };
 
   const file = join(WEB, "src/chain", PUBLIC ? "testnet.json" : "local.json");

@@ -1,4 +1,4 @@
-import { PRETEND_ACCOUNTS } from "./chain";
+import { EXAMPLE_CREATORS, PRETEND_ACCOUNTS } from "./chain";
 import { shortAddress } from "./format";
 
 /**
@@ -18,21 +18,39 @@ const RINGS = [
   "linear-gradient(135deg, #c98bff, #ff3d8b)",
 ];
 
-type Person = { name: string; ring: string };
+type Person = { name: string; ring: string; face?: string };
 
 const NAMED: [keyof typeof PRETEND_ACCOUNTS, Person][] = [
-  ["creatorA", { name: "Aoi", ring: RINGS[1] }],
-  ["creatorB", { name: "Ren", ring: RINGS[0] }],
   ["buyer", { name: "Test buyer", ring: RINGS[2] }],
   ["owner", { name: "Owner", ring: RINGS[3] }],
 ];
 
-const local = new Map<string, Person>(
-  NAMED.flatMap(([role, person]) => {
+const cap = (key: string) => key[0].toUpperCase() + key.slice(1);
+
+const local = new Map<string, Person>([
+  ...NAMED.flatMap(([role, person]) => {
     const address = PRETEND_ACCOUNTS[role];
     return address ? [[address.toLowerCase(), person] as [string, Person]] : [];
   }),
-);
+  // The example creators: invented people, with a picture made by AI.
+  ...Object.entries(EXAMPLE_CREATORS).map(
+    ([key, address], i) =>
+      [address.toLowerCase(), { name: cap(key), ring: RINGS[i % RINGS.length], face: `/people/${key}.webp` }] as [
+        string,
+        Person,
+      ],
+  ),
+]);
+
+/** A creator's picture, for the few wallets that have one. */
+export function faceOf(address: string): string | undefined {
+  return local.get(address.toLowerCase())?.face;
+}
+
+/** True for the example creators a test chain is set up with. Their clips are made with AI. */
+export function isExample(address: string): boolean {
+  return !!local.get(address.toLowerCase())?.face;
+}
 
 export function nameOf(address: string): string {
   return local.get(address.toLowerCase())?.name ?? shortAddress(address);

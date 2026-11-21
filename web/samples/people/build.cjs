@@ -17,42 +17,42 @@ const LOOK =
 const PEOPLE = {
   aoi: {
     name: "Aoi",
-    who: "a Japanese woman of 26 with a short black bob, round thin-rimmed glasses and a calm, dry expression, in an oversized grey hoodie",
+    who: "a strikingly pretty Japanese woman of 26 with a sleek black bob, round thin-rimmed glasses, clear skin and a calm, dry half-smile, in an oversized grey hoodie",
     place: "at her desk at night, two monitors glowing soft blue out of focus behind her and a small desk lamp to one side",
     voice: "in a calm, dry young female voice, a clear mezzo, matter-of-fact and unhurried",
     sound: "A computer fan hums quietly and a mechanical keyboard clicks once somewhere off-screen.",
   },
   ren: {
     name: "Ren",
-    who: "a man of 34 with short dark hair, light stubble and tired, friendly eyes, in a navy overshirt over a white T-shirt",
+    who: "a handsome man of 34 with short dark hair, light stubble, a strong jaw and warm, friendly eyes, in a navy overshirt over a white T-shirt",
     place: "in a small kitchen in soft morning window light, a kettle and a shelf of mugs out of focus behind him, a coffee mug in his free hand",
     voice: "in a warm, low male voice, a relaxed baritone, friendly and a little amused",
     sound: "A fridge hums low, a spoon clinks against a mug and a bird sings faintly outside the window.",
   },
   maya: {
     name: "Maya",
-    who: "a woman of 22 with loose dark curls, a small gold nose stud and a quick, bright smile, in a faded denim jacket over a striped top with white earbuds in",
+    who: "a beautiful woman of 22 with loose dark curls, glowing brown skin, a small gold nose stud and a quick, bright smile, in a faded denim jacket over a striped top with white earbuds in",
     place: "in a window seat on a moving tram in the late afternoon, the city sliding past out of focus behind her and low sun on her face",
     voice: "in a quick, bright young female voice, a light soprano, lively and confident",
     sound: "The tram rumbles steadily over its rails, a door chime sounds once and a few passengers murmur far off.",
   },
   leo: {
     name: "Leo",
-    who: "a man of 29 with a short fade haircut, a neat beard and an easy grin, in a black T-shirt with a large gaming headset resting round his neck",
+    who: "a good-looking man of 29 with a short fade haircut, a neat beard, bright eyes and an easy grin, in a black T-shirt with a large gaming headset resting round his neck",
     place: "in a dim room lit by purple and teal LED strips, a gaming chair behind him and a wide monitor glowing out of focus",
     voice: "in an energetic male voice, a bright tenor, fast and enthusiastic",
     sound: "A desktop computer's fans whirr softly and a game menu plays a faint looping tone in the background.",
   },
   sofia: {
     name: "Sofia",
-    who: "a woman of 41 with shoulder-length chestnut hair, light freckles and a steady, level gaze, in a camel wool coat and a cream scarf",
+    who: "an elegant, beautiful woman of 41 with shoulder-length chestnut hair, light freckles, green eyes and a steady, level gaze, in a camel wool coat and a cream scarf",
     place: "walking along a tree-lined city street on a bright cold morning, shopfronts and parked bicycles out of focus behind her, her breath just visible",
     voice: "in a steady, assured female voice, a warm alto, measured and plain-spoken",
     sound: "Her footsteps tap on the pavement, a bicycle bell rings once and traffic passes softly in the distance.",
   },
   kenji: {
     name: "Kenji",
-    who: "a man of 58 with cropped grey hair, deep laugh lines and reading glasses pushed up on his forehead, in a worn canvas work apron over a checked flannel shirt",
+    who: "a distinguished, handsome man of 58 with cropped grey hair, deep laugh lines and reading glasses pushed up on his forehead, in a worn canvas work apron over a checked flannel shirt",
     place: "in a small woodworking shop under warm overhead lights, hand tools hanging on a pegboard and wood shavings on the bench out of focus behind him",
     voice: "in a gravelly older male voice, a slow, kindly bass, with dry humour",
     sound: "A radio plays very quietly from a shelf, wood creaks and a clamp is set down on the bench with a soft knock.",
@@ -96,7 +96,7 @@ function pictures(key) {
   return [
     {
       file: `${key}-selfie.png`,
-      prompt: `${base} A phone selfie taken at arm's length ${p.place}. Framed from the chest up in a vertical 9:16 picture, the face in the upper middle, looking into the lens with a relaxed, natural expression and the mouth closed. Slight wide-angle look of a phone's front camera, natural skin texture, no make-up look, no text, no logos, no watermark.`,
+      prompt: `${base} A phone selfie taken at arm's length ${p.place}. Framed from the chest up in a vertical 9:16 picture, the face in the upper middle, looking into the lens with a relaxed, natural expression and the mouth closed. Slight wide-angle look of a phone's front camera, natural skin texture, flattering natural light, no text, no logos, no watermark.`,
     },
     {
       file: `${key}-face.png`,

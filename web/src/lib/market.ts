@@ -53,20 +53,18 @@ type DexPair = {
 };
 
 async function fetchQuotes(): Promise<Map<string, Quote>> {
-  const addresses = STOCKS.map((s) => s.address).join(",");
-  const pairs = (await getJson(`https://api.dexscreener.com/tokens/v1/base/${addresses}`)) as DexPair[];
-
   const byAddress = new Map(STOCKS.map((s) => [s.address.toLowerCase(), s]));
   const best = new Map<string, Quote>();
 
-  for (const p of pairs) {
+  // Keeps a pool if it is the stock's largest one against USDC so far.
+  const consider = (p: DexPair) => {
     const stock = byAddress.get(p.baseToken.address.toLowerCase());
-    if (!stock || p.quoteToken.address.toLowerCase() !== USDC_BASE) continue;
+    if (!stock || p.quoteToken.address.toLowerCase() !== USDC_BASE) return;
     const pool = p.liquidity?.usd ?? 0;
     const price = Number(p.priceUsd);
-    if (!Number.isFinite(price) || price <= 0) continue;
+    if (!Number.isFinite(price) || price <= 0) return;
     const prev = best.get(stock.ticker);
-    if (prev && prev.pool >= pool) continue;
+    if (prev && prev.pool >= pool) return;
     best.set(stock.ticker, {
       ticker: stock.ticker,
       price,
@@ -75,7 +73,24 @@ async function fetchQuotes(): Promise<Map<string, Quote>> {
       volume: p.volume?.h24 ?? 0,
       pair: p.pairAddress,
     });
-  }
+  };
+
+  const addresses = STOCKS.map((s) => s.address).join(",");
+  const pairs = (await getJson(`https://api.dexscreener.com/tokens/v1/base/${addresses}`)) as DexPair[];
+  pairs.forEach(consider);
+
+  // Asked about many tokens at once, the feed answers with one pool each, and
+  // that pool is not always the USDC one. A stock left without one is asked
+  // about on its own, which lists all of its pools.
+  const missing = STOCKS.filter((s) => !best.has(s.ticker));
+  await Promise.all(
+    missing.map(async (s) => {
+      try {
+        const all = (await getJson(`https://api.dexscreener.com/token-pairs/v1/base/${s.address}`)) as DexPair[];
+        all.forEach(consider);
+      } catch {} // it stays unlisted until the next look
+    }),
+  );
   return best;
 }
 

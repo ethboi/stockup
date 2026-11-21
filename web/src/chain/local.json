@@ -1,31 +1,39 @@
 {
   "chainId": 31337,
   "rpc": "http://127.0.0.1:8545",
-  "stockUp": "0x83943e85c4e4e80a712fca4ffe8e56d37bb207c4",
-  "usdc": "0xe8b3cb3bf75ae25ec97942aaace603590de2b668",
-  "router": "0x6ae0b2c523183c8490dd18a4e05696119a2fe99d",
+  "stockUp": "0x0db32f0b116773fdd78c2e1b5e6609cc502e6784",
+  "usdc": "0xb10982193b39eda3428d6aaebbd7986f2a2baa1a",
+  "router": "0x74156a1f9736307b7ad34e3691f3a5b54a0b3eb8",
   "tokens": {
-    "NVDA": "0x6dae33ad974cd5337652a3bcd6e4a3e563f75ece",
-    "SNDK": "0x888af33efe8584cf0f39f63c381ac77900205536",
-    "GOOGL": "0x25e0d6e5a35afeac83167b9a01dea0a8e23853be",
-    "SPCX": "0x92f04d478ea99d8dcf564aab6444dd347de1766e",
-    "META": "0x4c5e52efc85134bb973904e5a3a4ef04693f2525",
-    "AAPL": "0xadba8c6b588401f5c4b1b7371bbec244a8ab2235",
-    "MSFT": "0xa4d3463f6f04a4a615b99eaa281fc949a571f028",
-    "ORCL": "0x7f7706fa625eeba5052610e6d388b512fee1b44b",
-    "TTWO": "0x422527176f8b33977364a2d5abb332e2e49f21ce",
-    "HIMS": "0x029018e31007d326d93c5535aa0f8a1f68214160",
-    "MRNA": "0x561d39042b6fc0d5fa78dae730468e2c339b5ed3",
-    "MRVL": "0x413b5b07557a0e80bfde84b1d9283cc163a3f3e9",
-    "BE": "0x7b9c26146afadbcf5e6cea3fd98d73c93c0149df",
-    "HOOD": "0xe844df90c946cecd08076d129e14a3bc04c9f5d5",
-    "LITE": "0xf44221af97aa54444164233e0c2ea5932db55938",
-    "AAOI": "0x0d92c6d62552d732b3b9dbd7fe6e98e5a71c9d67"
+    "NVDA": "0x770ace66dd84b035f71ffc977448032ee688604d",
+    "SNDK": "0x7cf1c7d93cf18b37febb03d02565fbc8887d906c",
+    "GOOGL": "0xb8357f7f41125d4b24ad052c1b7288bef5c43446",
+    "SPCX": "0x604b179ce5607ed63def24d54f3bce01d6fac1b6",
+    "META": "0x16b293f3e1c995b4ea9938c41006021d9810878b",
+    "AAPL": "0x180faf09add6a27554b11a131dce6f6a3ddf4cbf",
+    "MSFT": "0x0c1924b16c9d7d3b3294e15ba11af27f64f944fb",
+    "ORCL": "0x8642500ac47424de5fa9756e16407f8bbfc1e039",
+    "TTWO": "0x32c1f353b042902cf959879d56dca3e87bb42dd1",
+    "HIMS": "0x59e0b0c67a8f14be8c5855c95cdd2ba95a7f2bbb",
+    "MRNA": "0xc65ccb966873969179b6b0ba53d67d14bbf1204c",
+    "MRVL": "0x11dc91d71c05d82f0232493d814a6af41a229b4c",
+    "BE": "0xe87fd3cd67850ca11859c8be9b060e8b0fe9853c",
+    "HOOD": "0x969aa7de33fdfdab7c11ade6a0288ec79f12fb19",
+    "LITE": "0x30474ce2de03045b8d0ae76f8a30dbfc8f000cea",
+    "AAOI": "0xb2377aae57f2072f52fbc38696be573af2ce5bd9"
   },
   "accounts": {
     "owner": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
     "creatorA": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
     "buyer": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
     "creatorB": "0x90f79bf6eb2c4f870365e785982e1f101e93b906"
+  },
+  "creators": {
+    "aoi": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+    "ren": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+    "maya": "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+    "leo": "0x976ea74026e726554db657fa54763abd0c3a0aa9",
+    "sofia": "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+    "kenji": "0x23618e81e3f5cdf7f54c3d65f7fbc0abf5b21e8f"
   }
 }

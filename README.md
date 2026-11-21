@@ -33,7 +33,7 @@ changed.
 | --- | --- |
 | `contracts/` | The `StockUp` contract, its tests, and a simulation against live Base state |
 | `web/` | The site: the home page, and the app (the video feed, buying, posting a clip, creator pages, selling) |
-| `web/samples/` | Four stand-in videos for the local chain, and the script that renders them |
+| `web/samples/` | Six example clips for the test chains, with the creators, prompts and scripts that make them in `people/` |
 | `docs/` | The spec |
 
 ## Status
@@ -70,9 +70,11 @@ Not done yet:
 - The contract is not deployed to Base mainnet
 - On the public test network only the guest wallet has been tried. A browser
   wallet and Base Account are offered there too, untested
-- The sample videos are stand-ins (a drawn close shot of a trading screen with
-  captions over it, made by a script), not footage of anyone. The prices on
-  that screen are made up
+- The example clips are picture clips for now: each example creator's selfie
+  with a slow push-in and their words as captions. The six creators are
+  invented and their pictures are made with AI, and the app marks every one
+  of their clips "Example clip, made with AI". Talking videos of the same six
+  are to be made from the prompts in `web/samples/people/people.json`
 - Builder Code credit, paid network fees and buying with no wallet pop-up are
   untested
 - Names for wallets (Base names, Farcaster)
@@ -194,7 +196,10 @@ then reads it back, checks that the bytes match the hash and that it is a
 video, and only then copies it to `videos/<hash>`, the one place clips play
 from. An upload nobody confirms deletes itself after a day.
 
-`web/samples/make/render.cjs` renders the four stand-in videos. It needs
+`web/samples/people/render.cjs` renders the six example clips from the
+pictures in `web/samples/people/pictures/` (`build.cjs` beside it holds the
+creators, their lines and the prompts). `web/samples/make/` is the older
+renderer for clips with no person in them. It needs
 ffmpeg and a copy of playwright-core.
 
 ## The look

@@ -6,7 +6,7 @@ import { APP_NAME } from "@/lib/brand";
 import { day, pct, usd, usdCompact } from "@/lib/format";
 import { priceAt, useCandles } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
-import { nameOf } from "@/lib/names";
+import { isExample, nameOf } from "@/lib/names";
 import { setMuted, useMuted } from "@/lib/sound";
 import { hueStyle } from "@/lib/stocks";
 import { StockLogo } from "./StockLogo";
@@ -226,6 +226,8 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
           <div className="meta">
             {call ? (
               <>
+                {/* The clips a test chain starts with are examples, and say so. */}
+                {isExample(call.creator) && <p className="example-tag">{t("exampleClip")}</p>}
                 <Link className="who" href={`/u/${call.creator}`}>
                   {nameOf(call.creator)}
                   <span className="proof" data-sold={sold}>

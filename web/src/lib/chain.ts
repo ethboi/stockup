@@ -36,6 +36,8 @@ type Deployment = {
   desk?: string;
   tokens: Record<string, string>;
   accounts: Partial<Record<"owner" | "creatorA" | "buyer" | "creatorB" | "sponsor", string>>;
+  /** The example creators the feed was set up with, by their key in samples/people. */
+  creators?: Record<string, string>;
 };
 
 const pretend: Deployment = IS_TESTNET ? testnet : local;
@@ -97,3 +99,7 @@ export const PRETEND_ACCOUNTS: Deployment["accounts"] = IS_PRETEND ? pretend.acc
 
 /** Where a transaction can be looked up, on chains that have an explorer. */
 export const EXPLORER = IS_LOCAL ? null : chain.blockExplorers?.default.url ?? null;
+
+/** The example creators on the test chains: key to wallet. Empty on Base. */
+export const EXAMPLE_CREATORS: Record<string, string> = IS_PRETEND ? (pretend.creators ?? {}) : {};
+
