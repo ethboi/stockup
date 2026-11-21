@@ -110,9 +110,9 @@ A short-video app that looks like a city street after dark, with a few
 Japanese elements. Japan is the style, not the concept.
 
 - Every screen is night. Panels are smoked glass.
-- What matters is lit. The day's move is a lit figure at the top of the
-  clip, the stock's name is on a blue sign down the edge of it, and anything
-  that buys glows pink to orange.
+- On a clip, only the buy button is lit: anything that buys glows pink to
+  orange. The stock's name is on a small glass sign down the edge of the
+  clip, and the day's move is shown once, beside the price.
 - The hold-to-buy button starts unlit and lights from the left while it is
   held.
 - A creator is shown as their initial inside a ring of light, the same ring

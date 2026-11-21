@@ -1,11 +1,13 @@
 /*
   The feed: one clip per screen.
 
-  A clip is video (or a drawn market board) edge to edge. Four things sit on
-  it: the day's move as a lit figure at the top left, the stock's name on a
-  sign down the right edge, the creator and their words at the lower left
-  with the rail beside them, and the dock at the bottom, which is the stock
-  and the buy button in one piece of smoked glass.
+  A clip is video (or a drawn market board) edge to edge. Three things sit on
+  it: the stock's name on a small glass sign down the right edge, the creator
+  and their words at the lower left with the rail beside them, and the dock at
+  the bottom, which is the stock and the buy button in one piece of smoked
+  glass.
+
+  Only the buy button is lit. Everything else stays quiet so the clip shows.
 */
 
 .feed {
@@ -113,8 +115,7 @@
   bottom: -2px;
   height: 3px;
   border-radius: 3px;
-  background: #ffd3e4;
-  box-shadow: var(--lit-pink);
+  background: #fff;
 }
 
 /* What plays behind the words: a video, or a drawn backdrop. */
@@ -165,14 +166,14 @@ video.media {
 
 .shade-top {
   top: 0;
-  height: 150px;
-  background: linear-gradient(to bottom, rgba(7, 7, 13, 0.72), transparent);
+  height: 130px;
+  background: linear-gradient(to bottom, rgba(7, 7, 13, 0.66), transparent);
 }
 
 .shade-bottom {
   bottom: 0;
-  height: 64%;
-  background: linear-gradient(to top, rgba(7, 7, 13, 0.97) 0%, rgba(7, 7, 13, 0.8) 42%, transparent 100%);
+  height: 52%;
+  background: linear-gradient(to top, rgba(7, 7, 13, 0.94) 0%, rgba(7, 7, 13, 0.62) 40%, transparent 100%);
 }
 
 .paused {
@@ -206,118 +207,40 @@ video.media {
   }
 }
 
-/* The day's move, lit: pink for a rise, blue for a fall. */
-.move {
-  position: absolute;
-  top: calc(var(--bar) + 12px);
-  left: 18px;
-  pointer-events: none;
-}
-
-.move b {
-  display: flex;
-  align-items: center;
-  font-size: 36px;
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
-  color: #f1feff;
-  text-shadow:
-    0 0 6px var(--cyan),
-    0 0 18px var(--cyan),
-    0 0 40px rgba(61, 232, 255, 0.6);
-}
-
-.move[data-up="true"] b {
-  color: #fff3f8;
-  text-shadow:
-    0 0 6px var(--pink),
-    0 0 18px var(--pink),
-    0 0 40px rgba(255, 61, 139, 0.7);
-}
-
-.move .tri {
-  width: 20px;
-  height: 20px;
-  margin-right: 7px;
-  filter: drop-shadow(0 0 6px var(--cyan));
-}
-
-.move[data-up="true"] .tri {
-  filter: drop-shadow(0 0 6px var(--pink));
-}
-
-.move span {
-  display: block;
-  margin-top: 2px;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  color: rgba(255, 255, 255, 0.8);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
-}
-
 /* The stock's name down the edge, like a sign on the side of a building:
-   a blue tube round smoked glass, held off the wall by two brackets. */
+   smoked glass with a thin rim, unlit so it never competes with the clip. */
 .sign {
   position: absolute;
   top: calc(var(--bar) + 16px);
-  right: 18px;
-  width: 42px;
-  padding: 16px 0 14px;
+  right: 16px;
+  width: 36px;
+  padding: 13px 0 11px;
   display: flex;
   align-items: center;
   justify-content: center;
   writing-mode: vertical-rl;
-  border-radius: 13px;
-  border: 1.5px solid #c9f8ff;
-  background: rgba(3, 12, 20, 0.6);
+  border-radius: 11px;
+  background: rgba(10, 10, 18, 0.38);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
-  box-shadow: var(--tube-cyan);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
   font-family: var(--font-jp), var(--font-ui), sans-serif;
-  font-size: 19px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.2em;
   white-space: nowrap;
-  color: #f1feff;
-  text-shadow: var(--lit-cyan);
+  color: rgba(255, 255, 255, 0.92);
   pointer-events: none;
 }
 
 /* A ticker in Latin letters stands each letter upright, one over the next. */
 .sign[data-upright="true"] {
   text-orientation: upright;
-  padding: 13px 0 11px;
+  padding: 11px 0 9px;
   font-family: var(--font-ui), sans-serif;
-  font-size: 18px;
+  font-size: 15px;
   letter-spacing: 0.04em;
-}
-
-.sign::before,
-.sign::after {
-  content: "";
-  position: absolute;
-  right: -19px;
-  width: 18px;
-  height: 3px;
-  border-radius: 2px;
-  background: #3a3f50;
-}
-
-.sign::before {
-  top: 20px;
-}
-
-.sign::after {
-  bottom: 20px;
-}
-
-/* The sign catches when its clip comes on screen. */
-.slide[data-active="true"] .sign {
-  animation: light-up 800ms linear 250ms backwards;
 }
 
 /* Everything along the bottom is one column: the words and the rail side by
@@ -328,8 +251,8 @@ video.media {
   right: 0;
   bottom: 0;
   display: grid;
-  gap: 14px;
-  padding: 0 12px 14px;
+  gap: 12px;
+  padding: 0 12px 10px;
   pointer-events: none;
 }
 
@@ -370,11 +293,9 @@ video.media {
   height: 24px;
   padding: 0 10px 0 7px;
   border-radius: 12px;
-  background: rgba(61, 232, 255, 0.12);
-  box-shadow:
-    inset 0 0 0 1px rgba(61, 232, 255, 0.55),
-    0 0 12px rgba(61, 232, 255, 0.3);
-  color: var(--cyan-lit);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  color: #fff;
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
@@ -385,12 +306,11 @@ video.media {
 .proof svg {
   width: 13px;
   height: 13px;
+  color: var(--cyan-lit);
 }
 
 .proof[data-sold="true"] {
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .stamp-line {
@@ -431,7 +351,7 @@ video.media {
 .rail {
   display: grid;
   justify-items: center;
-  gap: 15px;
+  gap: 12px;
   padding-bottom: 2px;
 }
 
@@ -449,8 +369,8 @@ video.media {
 .rail-ico {
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.13);
   -webkit-backdrop-filter: blur(14px);
@@ -460,23 +380,27 @@ video.media {
 }
 
 .rail-ico svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 
 button.rail-item:active .rail-ico {
   transform: scale(0.9);
 }
 
-/* Sound that is on shows as a lit button. */
+/* Sound that is on shows as a filled button. */
 button.rail-item[aria-pressed="true"] .rail-ico {
-  box-shadow:
-    inset 0 0 0 1.5px #c9f8ff,
-    0 0 14px rgba(61, 232, 255, 0.5);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: none;
+  color: #0b0b14;
 }
 
 .rail-who {
   margin-bottom: 2px;
+}
+
+.rail-who .ava {
+  --size: 46px;
 }
 
 .slide[data-sold="true"] .rail-who .ava {
@@ -488,9 +412,9 @@ button.rail-item[aria-pressed="true"] .rail-ico {
 
 .dock {
   display: grid;
-  gap: 13px;
-  padding: 14px;
-  border-radius: 26px;
+  gap: 9px;
+  padding: 10px;
+  border-radius: 22px;
   background: rgba(18, 15, 30, 0.64);
   -webkit-backdrop-filter: blur(26px) saturate(1.5);
   backdrop-filter: blur(26px) saturate(1.5);
@@ -505,7 +429,7 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 14px;
-  padding: 0 4px;
+  padding: 2px 6px 0;
 }
 
 .strip-id {
@@ -515,7 +439,7 @@ button.rail-item[aria-pressed="true"] .rail-ico {
 }
 
 .strip-id b {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 800;
   letter-spacing: 0.01em;
 }
@@ -536,7 +460,7 @@ button.rail-item[aria-pressed="true"] .rail-ico {
 }
 
 .strip-px b {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -551,13 +475,13 @@ button.rail-item[aria-pressed="true"] .rail-ico {
 .buy {
   position: relative;
   width: 100%;
-  height: 56px;
+  height: 50px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   padding: 0 18px;
-  border-radius: 18px;
+  border-radius: 15px;
   background: var(--glow);
   color: #fff;
   font-size: 17px;
@@ -601,9 +525,9 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 56px;
-  padding: 10px 16px;
-  border-radius: 18px;
+  min-height: 50px;
+  padding: 8px 16px;
+  border-radius: 15px;
   background: rgba(255, 255, 255, 0.07);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   font-size: 13.5px;
@@ -671,7 +595,6 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   display: block;
   height: 100%;
   background: linear-gradient(90deg, var(--pink), var(--orange));
-  box-shadow: 0 0 8px var(--pink);
   transform-origin: left;
   transform: scaleX(0);
 }
@@ -803,14 +726,6 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   font-weight: 600;
 }
 
-.tape-run .lit-up {
-  text-shadow: 0 0 8px rgba(255, 61, 139, 0.8);
-}
-
-.tape-run .lit-down {
-  text-shadow: 0 0 8px rgba(61, 232, 255, 0.7);
-}
-
 @keyframes tape {
   to {
     transform: translateX(-50%);
@@ -879,20 +794,11 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   letter-spacing: 0;
 }
 
-.board-move.lit-up {
-  text-shadow: var(--lit-pink);
-}
-
-.board-move.lit-down {
-  text-shadow: var(--lit-cyan);
-}
-
 .board-move small {
   margin-left: 7px;
   font-size: 12.5px;
   font-weight: 500;
   color: var(--ink-2);
-  text-shadow: none;
 }
 
 /* Candles: the Japanese way of drawing a price, from the rice markets of
@@ -904,7 +810,6 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   max-height: 170px;
   margin-top: 16px;
   overflow: visible;
-  filter: drop-shadow(0 0 5px rgba(255, 140, 190, 0.35));
 }
 
 .candle line {
@@ -998,25 +903,21 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   }
 
   .rail {
-    gap: 10px;
+    gap: 9px;
   }
 
   .rail-ico {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
   }
 
   .rail-ico svg {
-    width: 19px;
-    height: 19px;
+    width: 18px;
+    height: 18px;
   }
 
   .rail-who .ava {
-    --size: 44px;
-  }
-
-  .move b {
-    font-size: 30px;
+    --size: 42px;
   }
 
   .board-price {

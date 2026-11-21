@@ -142,14 +142,15 @@ ffmpeg and a copy of playwright-core.
 ## The look
 
 A short-video app that looks like a city street after dark. Every screen is
-night, panels are smoked glass, and what matters is lit:
+night and panels are smoked glass. On a clip, only the buy button is lit, so
+the video shows:
 
-- The day's move sits at the top of each clip as a lit figure, pink for a
-  rise and blue for a fall, as on Japanese market boards.
-- The stock's name runs down the edge of its clip on a blue sign, like the
-  signs on the side of a building.
 - Anything that buys glows pink to orange. The hold-to-buy button starts
   unlit and lights from the left while it is held.
+- The stock's name runs down the edge of its clip on a small glass sign, like
+  the signs on the side of a building.
+- The day's move is shown once, beside the price: pink for a rise and blue
+  for a fall, as on Japanese market boards.
 - A creator is shown as their initial inside a ring of light.
 - A market board draws the price as candles, with every listed stock running
   past on a tape.

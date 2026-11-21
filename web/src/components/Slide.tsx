@@ -37,18 +37,6 @@ function Move({ value, digits = 2 }: { value: number; digits?: number }) {
   );
 }
 
-/** The day's move, lit like a sign: pink for up, blue for down. */
-function MoveSign({ change, label }: { change: number; label: string }) {
-  return (
-    <p className="move" data-up={change >= 0}>
-      <b>
-        <Move value={change} />
-      </b>
-      <span>{label}</span>
-    </p>
-  );
-}
-
 export type SlideProps = {
   stock: StockView;
   /** The creator's call, or nothing for a market board. */
@@ -190,13 +178,10 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still }: Slide
       )}
 
       {video ? (
-        <>
-          <MoveSign change={stock.change} label={`${stock.ticker} ${t("today")}`} />
-          {/* The stock's name down the edge, like a sign on the side of a building. */}
-          <p className="sign" data-upright={lang !== "ja"} aria-hidden="true">
-            {lang === "ja" ? stock.ja : stock.ticker}
-          </p>
-        </>
+        // The stock's name down the edge, like a sign on the side of a building.
+        <p className="sign" data-upright={lang !== "ja"} aria-hidden="true">
+          {lang === "ja" ? stock.ja : stock.ticker}
+        </p>
       ) : (
         <>
           {tape && tape.length > 0 && (
