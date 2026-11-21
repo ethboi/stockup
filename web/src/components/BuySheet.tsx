@@ -15,7 +15,7 @@ import { buyStock, TradeError, type BuyResult } from "@/lib/trade";
 import type { CallView, StockView } from "@/lib/types";
 import { Avatar } from "./Avatar";
 import { Coins } from "./Coins";
-import { CheckIcon, CloseIcon } from "./icons";
+import { CloseIcon } from "./icons";
 
 const AMOUNTS = [5, 20, 50];
 
@@ -113,61 +113,49 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
     const paid = Number(formatUnits(phase.result.usdcIn, USDC_DECIMALS));
     const feePaid = Number(formatUnits(phase.result.fee, USDC_DECIMALS));
     return (
-      <div className="scrim" onClick={onClose}>
-        {/* Ka-ching: coins fly up from the top of the receipt. */}
-        <Coins />
-        <div
-          className="sheet"
-          role="dialog"
-          aria-modal="true"
-          onClick={(e) => e.stopPropagation()}
-          // Tell the coins where the top of the sheet is.
-          ref={(el) => void el?.parentElement?.style.setProperty("--sheet-h", `${el.offsetHeight}px`)}
-        >
-          <div className="sheet-head">
-            <div>
-              <h2 className="sheet-title sheet-title-big">{t("bought")}</h2>
-              <p className="sheet-sub">{t("boughtLine", { n: shares(got), ticker: stock.ticker })}</p>
-            </div>
-            <button type="button" className="x" onClick={onClose} aria-label={t("done")}>
-              <CloseIcon />
-            </button>
-          </div>
+      // PopChing: the screen turns blue, the cat comes up with coins around it,
+      // and the receipt sits on glass underneath.
+      <div className="win" role="dialog" aria-modal="true" aria-label={t("bought")}>
+        <div className="win-top">
+          <h2 className="win-title">{t("bought")}</h2>
+          <p className="win-sub">{t("boughtLine", { n: shares(got), ticker: stock.ticker })}</p>
+        </div>
 
-          {/* The receipt: a ticket with what was bought, what it cost and who it went through. */}
-          <div className="receipt">
-            <p className="receipt-head">
-              <span className="receipt-tick">
-                <CheckIcon />
-              </span>
-              <span className="receipt-id">
-                <b>{stock.ticker}</b>
-                <small>{call ? t("via", { name: creator }) : t("direct")}</small>
-              </span>
-              {call && <Avatar address={call.creator} />}
-            </p>
-            <dl className="receipt-lines">
-              <div>
-                <dt>{t("got")}</dt>
-                <dd>{t("sharesCount", { n: shares(got) })}</dd>
-              </div>
-              <div>
-                <dt>{t("paid")}</dt>
-                <dd>{usd(paid)}</dd>
-              </div>
-              <div>
-                <dt>{call ? t("creatorFee", { name: creator }) : t("noFee")}</dt>
-                <dd>{call ? usd(feePaid) : t("free")}</dd>
-              </div>
-            </dl>
-            <p className="receipt-no">
-              {t("receipt")} <span>No. {String(call?.id ?? 0).padStart(4, "0")}</span>
-            </p>
-          </div>
-          <div className="stack">
-            <Link className="btn btn-main" href={`/new?stock=${stock.ticker}`} onClick={onClose}>
-              {t("ownLink")}
-            </Link>
+        <div className="win-stage" aria-hidden="true">
+          <span className="win-glow" />
+          <Coins />
+          <span className="win-cat" />
+        </div>
+
+        <div className="receipt">
+          <p className="receipt-head">
+            {call && <Avatar address={call.creator} />}
+            <span className="receipt-id">
+              <b>{stock.ticker}</b>
+              <small>{call ? t("via", { name: creator }) : t("direct")}</small>
+            </span>
+            <span className="receipt-no">
+              {t("receipt")} No. {String(call?.id ?? 0).padStart(4, "0")}
+            </span>
+          </p>
+          <dl className="receipt-lines">
+            <div>
+              <dt>{t("got")}</dt>
+              <dd>{t("sharesCount", { n: shares(got) })}</dd>
+            </div>
+            <div>
+              <dt>{t("paid")}</dt>
+              <dd>{usd(paid)}</dd>
+            </div>
+            <div>
+              <dt>{call ? t("creatorFee", { name: creator }) : t("noFee")}</dt>
+              <dd>{call ? usd(feePaid) : t("free")}</dd>
+            </div>
+          </dl>
+          <Link className="btn btn-main" href={`/new?stock=${stock.ticker}`} onClick={onClose}>
+            {t("ownLink")}
+          </Link>
+          <div className="win-acts">
             <button type="button" className="btn" onClick={shareLink}>
               {copied ? t("copied") : t("share")}
             </button>

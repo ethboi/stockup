@@ -1,13 +1,12 @@
 /*
   The feed: one clip per screen.
 
-  A clip is video (or a drawn market board) edge to edge. Three things sit on
-  it: the stock's name on a small glass sign down the right edge, the creator
-  and their words at the lower left with the rail beside them, and the dock at
-  the bottom, which is the stock and the buy button in one piece of smoked
-  glass.
+  A clip is video (or a drawn market board) edge to edge, right down behind
+  the floating tabs. Everything on top of it is glass: the creator and their
+  words at the lower left, the rail of round buttons beside them, and the buy
+  panel, with the lucky cat looking over its edge.
 
-  Only the buy button is lit. Everything else stays quiet so the clip shows.
+  The buy button is the one solid thing: glossy Base blue.
 */
 
 .feed {
@@ -77,44 +76,42 @@
   }
 }
 
-/* Which feed: everything, or only the market boards. */
+/* Which feed: a two-way switch made of glass. */
 .feedtabs {
   position: absolute;
   z-index: 7;
-  top: 0;
+  top: calc((var(--bar) - 46px) / 2);
   left: 50%;
   transform: translateX(-50%);
-  height: var(--bar);
+  height: 46px;
   display: flex;
   align-items: center;
-  gap: 22px;
+  padding: 4px;
+  border-radius: 23px;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow:
+    var(--glass-edge),
+    0 8px 20px rgba(0, 8, 50, 0.3);
 }
 
 .feedtabs button {
-  position: relative;
-  padding: 6px 0;
-  font-size: 17px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 19px;
+  font-size: 14.5px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.58);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+  color: rgba(255, 255, 255, 0.8);
   white-space: nowrap;
-  transition: color 140ms linear;
+  transition: background 140ms linear;
 }
 
 .feedtabs button[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
   color: #fff;
   font-weight: 700;
-}
-
-.feedtabs button[aria-pressed="true"]::after {
-  content: "";
-  position: absolute;
-  left: 22%;
-  right: 22%;
-  bottom: -2px;
-  height: 3px;
-  border-radius: 3px;
-  background: #fff;
 }
 
 /* What plays behind the words: a video, or a drawn backdrop. */
@@ -142,7 +139,7 @@ video.media {
 .media-wait {
   background:
     radial-gradient(120% 70% at 20% 10%, color-mix(in srgb, var(--hue) 40%, transparent), transparent 70%),
-    radial-gradient(90% 60% at 90% 80%, rgba(255, 61, 139, 0.3), transparent 70%), var(--night);
+    radial-gradient(90% 60% at 90% 80%, rgba(0, 82, 255, 0.5), transparent 70%), var(--night);
   transition: opacity 300ms linear;
   pointer-events: none;
 }
@@ -155,7 +152,7 @@ video.media {
   filter: grayscale(1) brightness(0.4);
 }
 
-/* Night at the top and bottom so the lettering holds on any footage. */
+/* Night blue at the top and bottom so the lettering holds on any footage. */
 .shade {
   position: absolute;
   left: 0;
@@ -165,14 +162,14 @@ video.media {
 
 .shade-top {
   top: 0;
-  height: 130px;
-  background: linear-gradient(to bottom, rgba(7, 7, 13, 0.66), transparent);
+  height: 120px;
+  background: linear-gradient(to bottom, rgba(4, 10, 34, 0.55), transparent);
 }
 
 .shade-bottom {
   bottom: 0;
-  height: 52%;
-  background: linear-gradient(to top, rgba(7, 7, 13, 0.94) 0%, rgba(7, 7, 13, 0.62) 40%, transparent 100%);
+  height: 56%;
+  background: linear-gradient(to top, rgba(4, 10, 34, 0.92) 0%, rgba(4, 10, 34, 0.6) 34%, rgba(4, 10, 34, 0.22) 66%, transparent 100%);
 }
 
 .paused {
@@ -185,10 +182,10 @@ video.media {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(18, 15, 30, 0.55);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--glass-edge);
   pointer-events: none;
   animation: pop 180ms var(--ease);
 }
@@ -206,42 +203,6 @@ video.media {
   }
 }
 
-/* The stock's name down the edge, like a sign on the side of a building:
-   smoked glass with a thin rim, unlit so it never competes with the clip. */
-.sign {
-  position: absolute;
-  top: calc(var(--bar) + 16px);
-  right: 16px;
-  width: 36px;
-  padding: 13px 0 11px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  writing-mode: vertical-rl;
-  border-radius: 11px;
-  background: rgba(10, 10, 18, 0.38);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
-  font-family: var(--font-jp), var(--font-ui), sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.2em;
-  white-space: nowrap;
-  color: rgba(255, 255, 255, 0.92);
-  pointer-events: none;
-}
-
-/* A ticker in Latin letters stands each letter upright, one over the next. */
-.sign[data-upright="true"] {
-  text-orientation: upright;
-  padding: 11px 0 9px;
-  font-family: var(--font-ui), sans-serif;
-  font-size: 15px;
-  letter-spacing: 0.04em;
-}
-
 /* Everything along the bottom is one column: the words and the rail side by
    side, then the dock. Nothing here is placed by a measured offset. */
 .bottom {
@@ -250,8 +211,9 @@ video.media {
   right: 0;
   bottom: 0;
   display: grid;
-  gap: 12px;
-  padding: 0 12px 10px;
+  gap: 14px;
+  /* Clear of the floating tabs. */
+  padding: 0 12px calc(var(--tabs) + var(--tabs-gap) + 14px);
   pointer-events: none;
 }
 
@@ -284,18 +246,20 @@ video.media {
   line-height: 1.2;
 }
 
-/* The proof, as a tag beside the name: a tick and how much they hold. */
+/* The proof, as a glass tag beside the name: a blue tick and how much they hold. */
 .proof {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 24px;
-  padding: 0 10px 0 7px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  gap: 6px;
+  height: 26px;
+  padding: 0 11px 0 5px;
+  border-radius: 13px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--glass-edge);
   color: #fff;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   line-height: 1;
   text-shadow: none;
@@ -303,13 +267,18 @@ video.media {
 }
 
 .proof svg {
-  width: 13px;
-  height: 13px;
-  color: var(--cyan-lit);
+  box-sizing: content-box;
+  width: 11px;
+  height: 11px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
 }
 
 .proof[data-sold="true"] {
-  color: rgba(255, 255, 255, 0.7);
+  padding-left: 11px;
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .stamp-line {
@@ -350,7 +319,7 @@ video.media {
 .rail {
   display: grid;
   justify-items: center;
-  gap: 12px;
+  gap: 13px;
   padding-bottom: 2px;
 }
 
@@ -368,19 +337,21 @@ video.media {
 .rail-ico {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.13);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow:
+    var(--glass-edge),
+    0 8px 20px rgba(0, 8, 50, 0.35);
   transition: transform 120ms var(--ease);
 }
 
 .rail-ico svg {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
 }
 
 button.rail-item:active .rail-ico {
@@ -399,7 +370,7 @@ button.rail-item[aria-pressed="true"] .rail-ico {
 }
 
 .rail-who .ava {
-  --size: 46px;
+  --size: 50px;
 }
 
 .slide[data-sold="true"] .rail-who .ava {
@@ -407,28 +378,53 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   opacity: 0.7;
 }
 
-/* The dock: the stock and the way to buy it, in one piece of glass. */
+/* The dock: the stock and the way to buy it, on one sheet of glass. */
 
 .dock {
+  position: relative;
   display: grid;
-  gap: 9px;
-  padding: 10px;
-  border-radius: 22px;
-  background: rgba(18, 15, 30, 0.64);
-  -webkit-backdrop-filter: blur(26px) saturate(1.5);
-  backdrop-filter: blur(26px) saturate(1.5);
+  gap: 14px;
+  padding: 16px 14px 14px;
+  border-radius: 30px;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 20px 44px rgba(0, 0, 0, 0.45);
+    var(--glass-edge),
+    0 18px 44px rgba(0, 8, 50, 0.45);
+}
+
+/* The lucky cat, looking over the top edge of the dock. */
+.peek {
+  position: absolute;
+  right: 18px;
+  bottom: 100%;
+  width: 92px;
+  height: 48px;
+  background: url("/brand/cat.webp") top center / 100% auto no-repeat;
+  filter: drop-shadow(0 -2px 8px rgba(0, 8, 50, 0.4));
+  pointer-events: none;
+}
+
+/* Where the cat looks over, the words and the rail sit a little higher. */
+.bottom:has(.peek) .over {
+  margin-bottom: 36px;
 }
 
 .strip {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 14px;
-  padding: 2px 6px 0;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+/* A gold coin beside the ticker. */
+.token {
+  width: 42px;
+  height: 42px;
+  background: url("/brand/coin1.webp") center / contain no-repeat;
+  filter: brightness(1.18) saturate(1.1) drop-shadow(0 4px 8px rgba(0, 8, 50, 0.5));
 }
 
 .strip-id {
@@ -438,9 +434,9 @@ button.rail-item[aria-pressed="true"] .rail-ico {
 }
 
 .strip-id b {
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: 0.01em;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .strip-id small {
@@ -459,7 +455,7 @@ button.rail-item[aria-pressed="true"] .rail-ico {
 }
 
 .strip-px b {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
 }
 
@@ -474,23 +470,19 @@ button.rail-item[aria-pressed="true"] .rail-ico {
 .buy {
   position: relative;
   width: 100%;
-  height: 50px;
+  height: 56px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   padding: 0 18px;
-  border-radius: 15px;
+  border-radius: 28px;
   background: var(--glow);
   color: #fff;
   font-size: 17px;
   font-weight: 700;
-  text-shadow: 0 1px 0 rgba(120, 0, 40, 0.35);
   overflow: hidden;
-  box-shadow:
-    0 10px 32px rgba(255, 61, 120, 0.55),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+  box-shadow: var(--go-edge);
   transition:
     transform 120ms var(--ease),
     filter 120ms linear;
@@ -524,11 +516,11 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 50px;
-  padding: 8px 16px;
-  border-radius: 15px;
-  background: rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  min-height: 56px;
+  padding: 8px 18px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
   font-size: 13.5px;
   font-weight: 600;
   line-height: 1.4;
@@ -536,7 +528,7 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   color: var(--ink-2);
 }
 
-/* A closed call: a white sign hung across the clip. */
+/* A closed call: a plate of glass hung across the clip. */
 .sold-sign {
   position: absolute;
   top: 36%;
@@ -544,21 +536,16 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   display: grid;
   justify-items: center;
   gap: 4px;
-  padding: 12px 28px 14px;
-  border-radius: 18px;
-  border: 2.5px solid rgba(255, 255, 255, 0.85);
-  background: rgba(10, 10, 16, 0.45);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  padding: 14px 30px 16px;
+  border-radius: 24px;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
   box-shadow:
-    0 0 10px rgba(255, 255, 255, 0.5),
-    inset 0 0 10px rgba(255, 255, 255, 0.35),
-    0 0 34px rgba(255, 255, 255, 0.22);
+    var(--glass-edge),
+    0 18px 44px rgba(0, 8, 50, 0.5);
   color: #fff;
-  text-shadow:
-    0 0 8px rgba(255, 255, 255, 0.85),
-    0 0 20px rgba(255, 255, 255, 0.5);
-  transform: translate(-50%, -50%) rotate(-7deg);
+  transform: translate(-50%, -50%) rotate(-6deg);
   pointer-events: none;
 }
 
@@ -576,10 +563,6 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   opacity: 0.85;
 }
 
-.slide[data-active="true"] .sold-sign {
-  animation: light-up 800ms linear 300ms backwards;
-}
-
 /* How far through the clip is. */
 .progress {
   position: absolute;
@@ -593,7 +576,7 @@ button.rail-item[aria-pressed="true"] .rail-ico {
 .progress i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--pink), var(--orange));
+  background: linear-gradient(90deg, #5b95ff, #cfe0ff);
   transform-origin: left;
   transform: scaleX(0);
 }
@@ -632,7 +615,7 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   overflow: hidden;
 }
 
-/* Two slow lights: the stock's own colour, and the street's pink. */
+/* Two slow lights: the stock's own colour, and Base blue. */
 .market::before,
 .market::after {
   content: "";
@@ -654,8 +637,8 @@ button.rail-item[aria-pressed="true"] .rail-ico {
 .market::after {
   right: -75%;
   bottom: 2%;
-  background: var(--pink);
-  opacity: 0.24;
+  background: #2a6bff;
+  opacity: 0.5;
   animation: drift-b 17s ease-in-out infinite alternate;
 }
 
@@ -680,13 +663,13 @@ button.rail-item[aria-pressed="true"] .rail-ico {
    floor or the sign over a station platform. */
 .tape {
   position: absolute;
-  top: var(--bar);
+  top: calc(var(--bar) + 4px);
   left: 0;
   right: 0;
   height: 34px;
   overflow: hidden;
-  background: rgba(7, 7, 13, 0.5);
-  border-block: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(4, 10, 34, 0.5);
+  border-block: 1px solid rgba(255, 255, 255, 0.1);
   font-size: 13.5px;
   font-weight: 500;
   line-height: 32px;
@@ -739,7 +722,7 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   position: absolute;
   left: 18px;
   right: 18px;
-  top: calc(var(--bar) + 56px);
+  top: calc(var(--bar) + 60px);
   display: grid;
   gap: 2px;
 }
@@ -801,7 +784,7 @@ button.rail-item[aria-pressed="true"] .rail-ico {
 }
 
 /* Candles: the Japanese way of drawing a price, from the rice markets of
-   Osaka. Pink bodies rose over the stretch, blue ones fell. */
+   Osaka. Green bodies rose over the stretch, red ones fell. */
 .candles {
   display: block;
   width: 100%;
@@ -817,13 +800,13 @@ button.rail-item[aria-pressed="true"] .rail-ico {
 }
 
 .candle[data-up="true"] {
-  fill: var(--pink-lit);
-  stroke: var(--pink-lit);
+  fill: var(--up);
+  stroke: var(--up);
 }
 
 .candle[data-up="false"] {
-  fill: var(--cyan-lit);
-  stroke: var(--cyan-lit);
+  fill: var(--down);
+  stroke: var(--down);
 }
 
 .slide[data-active="true"] .candle {
@@ -895,9 +878,9 @@ button.rail-item[aria-pressed="true"] .rail-ico {
   }
 }
 
-/* Short screens: drop the sign and draw the rail tighter. */
+/* Short screens: no cat over the dock, and the rail drawn tighter. */
 @media (max-height: 700px) {
-  .sign {
+  .peek {
     display: none;
   }
 

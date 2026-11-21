@@ -145,27 +145,26 @@ ffmpeg and a copy of playwright-core.
 
 ## The look
 
-A short-video app that looks like a city street after dark. Every screen is
-night and panels are smoked glass. On a clip, only the buy button is lit, so
-the video shows:
+Deep Base blue with light moving through it, and glass on top: every panel is
+see-through, with a bright top edge, over the clip or over the blue.
 
-- Anything that buys glows pink to orange. The hold-to-buy button starts
-  unlit and lights from the left while it is held.
-- The stock's name runs down the edge of its clip on a small glass sign, like
-  the signs on the side of a building.
-- The day's move is shown once, beside the price: pink for a rise and blue
-  for a fall, as on Japanese market boards.
-- A creator is shown as their initial inside a ring of light.
+- The things you can hold are 3D. A lucky cat, the Japanese shop charm that
+  waves money in, is the mark and looks over the buy panel. Gold coins have a
+  hole through them, like a five-yen piece.
+- One thing on each screen is solid: the button that buys, in glossy Base
+  blue. The hold-to-buy button fills with blue from the left while it is held.
+- The tabs float: a capsule of glass over whatever is on screen.
+- A buy ends on "PopChing!": the screen turns blue, the cat comes up with
+  coins around it, a till sounds, and the receipt sits on glass underneath.
+  The sound can be turned off in the wallet sheet.
+- A creator is shown as their initial inside a ring of colour.
 - A market board draws the price as candles, with every listed stock running
   past on a tape.
-- A closed call has a white "Sold" sign hung across it.
+- Up is green and down is red, always with an arrow.
 
-A buy ends on "PopChing!": the sound of a till, made in the browser, and a
-handful of coins thrown up from the receipt. The sound can be turned off in
-the wallet sheet.
-
-The mark is a play button with a glint off its corner. There is no Japanese
-lettering in the look; Japanese is one of the app's two languages.
+There is no Japanese lettering in the look; Japanese is one of the app's two
+languages. The cat and coins are rendered from a small 3D scene and kept as
+pictures in `web/public/brand/`.
 
 PopChing was called Stock Up while it was being built. The contract, the
 repository and some names in the code still carry the old name.

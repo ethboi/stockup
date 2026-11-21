@@ -4,7 +4,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import { CheckIcon, HoldingsIcon, HomeIcon, PlusIcon } from "@/components/icons";
 import { LogoMark } from "@/components/Logo";
 import { Slide } from "@/components/Slide";
-import { APP_NAME, APP_SIGN } from "@/lib/brand";
+import { APP_NAME } from "@/lib/brand";
 import { IS_LOCAL } from "@/lib/chain";
 import { day } from "@/lib/format";
 import { appLink } from "@/lib/hosts";
@@ -97,10 +97,11 @@ export function HomePage() {
 
           <div className="hero-art">
             <Phone show={show} href={show ? appLink(`/c/${show.call.id}`) : open} />
-            {/* The name on a sign fixed to the side, as on the wide-screen app. */}
-            <p className="hero-sign" data-upright="true" aria-hidden="true">
-              {APP_SIGN}
-            </p>
+            {/* The lucky cat stands by the phone, with a few coins in the air. */}
+            <span className="hero-cat" aria-hidden="true" />
+            <span className="hero-coin" data-n="1" aria-hidden="true" />
+            <span className="hero-coin" data-n="2" aria-hidden="true" />
+            <span className="hero-coin" data-n="3" aria-hidden="true" />
           </div>
         </section>
 

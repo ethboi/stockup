@@ -107,25 +107,26 @@ stand-in swap router. Nothing is deployed to Base yet.
 
 ## The look
 
-A short-video app that looks like a city street after dark, with a few
-Japanese elements. Japan is the style, not the concept.
+Deep Base blue and glass, with a few 3D objects taken from Japan. Japan is
+the style, not the concept.
 
-- Every screen is night. Panels are smoked glass.
-- On a clip, only the buy button is lit: anything that buys glows pink to
-  orange. The stock's name is on a small glass sign down the edge of the
-  clip, and the day's move is shown once, beside the price.
-- The hold-to-buy button starts unlit and lights from the left while it is
-  held.
-- A creator is shown as their initial inside a ring of light, the same ring
+- Every screen is night blue with light in it. Panels are see-through glass
+  with a bright top edge, and the tabs are a floating glass capsule.
+- The things you can hold are 3D: a lucky cat (the shop charm that waves
+  money in) as the mark, and gold coins with a hole through them.
+- On a clip, the one solid thing is the buy button, in glossy Base blue. The
+  day's move is shown once, beside the price.
+- The hold-to-buy button fills with blue from the left while it is held.
+- A buy ends on "PopChing!": the cat, coins in the air, a till's sound, and
+  the receipt on glass.
+- A creator is shown as their initial inside a ring of colour, the same ring
   on every screen.
 - A market board draws the price as candles, and a tape of every listed
   stock runs across it.
-- Pink for up and blue for down, as on Japanese market boards, always with an
-  arrow and a sign.
-- A buy ends on "PopChing!": a till's sound and coins thrown up from the
-  receipt.
-- No Japanese lettering in the look. The mark is a play button with a glint.
-  Japanese is one of the app's two languages.
+- Green for up and red for down, always with an arrow and a sign.
+- No Japanese lettering in the look. Japanese is one of the app's two
+  languages.
+
 ## Not tested yet
 
 | Unknown | If it fails |

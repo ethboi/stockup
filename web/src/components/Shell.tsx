@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useAccount, useConnect, useDisconnect } from "wagmi";
 import { homeLink } from "@/lib/hosts";
-import { APP_NAME, APP_SIGN } from "@/lib/brand";
+import { APP_NAME } from "@/lib/brand";
 import { useMounted } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
 import { setKaChing, useKaChing } from "@/lib/kaching";
@@ -31,10 +31,8 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="stage">
-      {/* The name down the side of a wide screen, lit like a sign on a building. */}
-      <div className="stage-side stage-name" data-upright="true" aria-hidden="true">
-        {APP_SIGN}
-      </div>
+      {/* On a wide screen the lucky cat stands beside the phone. */}
+      <div className="stage-side stage-cat" aria-hidden="true" />
 
       <div className="app">
         <main className="main" data-feed={onFeed}>

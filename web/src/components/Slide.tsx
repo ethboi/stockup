@@ -181,12 +181,7 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
         </span>
       )}
 
-      {video ? (
-        // The stock's name down the edge, like a sign on the side of a building.
-        <p className="sign" data-upright={lang !== "ja"} aria-hidden="true">
-          {lang === "ja" ? stock.ja : stock.ticker}
-        </p>
-      ) : (
+      {!video && (
         <>
           {tape && tape.length > 0 && (
             <div className="tape" aria-hidden="true">
@@ -303,8 +298,11 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
         </div>
 
         <div className="dock">
+          {/* The lucky cat looks over the dock wherever there is something to buy. */}
+          {!sold && canBuy && <span className="peek" aria-hidden="true" />}
           {video && (
             <div className="strip">
+              <span className="token" aria-hidden="true" />
               <span className="strip-id">
                 <b>{stock.ticker}</b>
                 <small>{name}</small>

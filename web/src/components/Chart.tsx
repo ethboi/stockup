@@ -75,12 +75,12 @@ export function Area({ values }: { values: number[] }) {
     <svg className="area" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
       <defs>
         <linearGradient id={`${id}-line`} x1="0" x2="1">
-          <stop offset="0" stopColor="#ff3d8b" />
-          <stop offset="1" stopColor="#ffb23d" />
+          <stop offset="0" stopColor="#3d8bff" />
+          <stop offset="1" stopColor="#b9d8ff" />
         </linearGradient>
         <linearGradient id={`${id}-fill`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#ff3d8b" stopOpacity="0.36" />
-          <stop offset="1" stopColor="#ff3d8b" stopOpacity="0" />
+          <stop offset="0" stopColor="#3d8bff" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#3d8bff" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={`${d}L${last[0]},${H}L0,${H}Z`} fill={`url(#${id}-fill)`} />

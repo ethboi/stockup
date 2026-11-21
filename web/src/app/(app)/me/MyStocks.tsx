@@ -160,6 +160,8 @@ export function MyStocks() {
               </span>
             </Link>
           )}
+
+          <p className="hack">{t("hackathon")}</p>
         </>
       )}
 

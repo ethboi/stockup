@@ -1,15 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit, Zen_Maru_Gothic } from "next/font/google";
+import { Geist, Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
 import "./feed.css";
 
-// The app's lettering: a round, even sans that holds up at every size, from a
+// The app's lettering: a plain, tight sans that holds up at every size, from a
 // price set large to a label under an icon.
-const ui = Outfit({ subsets: ["latin"], variable: "--font-ui", display: "swap" });
-// Its Japanese partner, with the same round stroke ends, so it reads as tube
-// lettering when it glows. Used for the logo and for the app in Japanese.
-const jp = Zen_Maru_Gothic({
-  weight: ["500", "700", "900"],
+const ui = Geist({ subsets: ["latin"], variable: "--font-ui", display: "swap" });
+// Its partner for the app in Japanese.
+const jp = Noto_Sans_JP({
+  weight: ["500", "700"],
   subsets: ["latin"],
   variable: "--font-jp",
   display: "swap",
@@ -26,7 +25,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#07070d",
+  themeColor: "#040a22",
 };
 
 /**
