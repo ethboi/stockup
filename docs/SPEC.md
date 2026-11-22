@@ -111,6 +111,13 @@ involved. There a visitor can open a guest wallet: a key made in their own
 browser, which the site gives a little gas and $100 of test dollars. The
 guest wallet and the test dollars exist on the test network only.
 
+Before that build's contracts are up, the hosted site runs in trial mode: the
+same screens with no chain behind them. A visitor claims $100 of pretend
+dollars, buys and sells at the live prices, and can post a clip that only
+their own browser sees. It keeps the contract's rules (the creator's 1%, $10
+held to post, selling closes the clip) so the app can be tried end to end,
+and it says on every screen that the dollars are pretend.
+
 ## The look
 
 Deep Base blue, plain panels and white buttons, with a few 3D objects taken

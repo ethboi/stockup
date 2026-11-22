@@ -1,4 +1,4 @@
-import { EXAMPLE_CREATORS, PRETEND_ACCOUNTS } from "./chain";
+import { EXAMPLE_CREATORS, PRETEND_ACCOUNTS, TRIAL_WALLET } from "./chain";
 import { shortAddress } from "./format";
 
 /**
@@ -28,6 +28,8 @@ const NAMED: [keyof typeof PRETEND_ACCOUNTS, Person][] = [
 const cap = (key: string) => key[0].toUpperCase() + key.slice(1);
 
 const local = new Map<string, Person>([
+  // The visitor, in trial mode. Screens that know the language say "You" in it (see useNames).
+  [TRIAL_WALLET.toLowerCase(), { name: "You", ring: RINGS[1] }],
   ...NAMED.flatMap(([role, person]) => {
     const address = PRETEND_ACCOUNTS[role];
     return address ? [[address.toLowerCase(), person] as [string, Person]] : [];
@@ -50,6 +52,11 @@ export function faceOf(address: string): string | undefined {
 /** True for the example creators a test chain is set up with. Their clips are made with AI. */
 export function isExample(address: string): boolean {
   return !!local.get(address.toLowerCase())?.face;
+}
+
+/** True for the visitor's own stand-in wallet in trial mode. */
+export function isTrialWallet(address: string): boolean {
+  return address.toLowerCase() === TRIAL_WALLET.toLowerCase();
 }
 
 export function nameOf(address: string): string {

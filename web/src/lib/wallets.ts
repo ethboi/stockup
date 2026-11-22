@@ -1,10 +1,34 @@
 "use client";
 
-import { useMemo } from "react";
-import { useConnect, type Connector } from "wagmi";
-import { chain } from "./chain";
+import { useCallback, useMemo } from "react";
+import type { Address } from "viem";
+import { useAccount, useConnect, type Connector } from "wagmi";
+import { chain, TRIAL, TRIAL_WALLET } from "./chain";
+import { useMounted } from "./hooks";
 import { useLang } from "./i18n";
+import { isTrialWallet, nameOf } from "./names";
+import { useTrial } from "./trial";
 import { GUEST_ID } from "./wagmi";
+
+/**
+ * The wallet the visitor acts as. In trial mode that is the trial's stand-in,
+ * once they have claimed their dollars. Otherwise it is the connected wallet,
+ * which is only known in the browser: the server render and the first client
+ * render both show nobody.
+ */
+export function useMe(): Address | undefined {
+  const mounted = useMounted();
+  const account = useAccount();
+  const trial = useTrial();
+  if (TRIAL) return trial.started ? TRIAL_WALLET : undefined;
+  return mounted ? account.address : undefined;
+}
+
+/** What to call a wallet, in the visitor's language: their own trial wallet is "You". */
+export function useNames(): (address: string) => string {
+  const { t } = useLang();
+  return useCallback((address: string) => (isTrialWallet(address) ? t("you") : nameOf(address)), [t]);
+}
 
 /** A wallet a visitor can connect, under the name it is offered by. */
 export type WalletChoice = { connector: Connector; label: string; main: boolean };

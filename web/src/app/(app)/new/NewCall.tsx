@@ -4,15 +4,18 @@ import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useAccount, useConfig } from "wagmi";
+import { useConfig } from "wagmi";
 import { VideoIcon } from "@/components/icons";
 import { WalletSheet } from "@/components/Shell";
+import { TrialStart } from "@/components/TrialStart";
 import { byteLength, usd } from "@/lib/format";
 import { useHoldings } from "@/lib/holdings";
-import { useFeed, useMounted } from "@/lib/hooks";
-import { SOON } from "@/lib/chain";
+import { useFeed } from "@/lib/hooks";
+import { TRIAL } from "@/lib/chain";
 import { useLang } from "@/lib/i18n";
 import { postCall, TradeError, uploadVideo } from "@/lib/trade";
+import { trialPost } from "@/lib/trial";
+import { useMe } from "@/lib/wallets";
 
 const MAX_BYTES = 140;
 const MAX_VIDEO_BYTES = 40 * 1024 * 1024;
@@ -25,9 +28,7 @@ export function NewCall() {
   const { t } = useLang();
   const config = useConfig();
   const queryClient = useQueryClient();
-  const mounted = useMounted();
-  const account = useAccount();
-  const address = mounted ? account.address : undefined;
+  const address = useMe();
   const wanted = useSearchParams().get("stock")?.toUpperCase();
 
   const { data: feed } = useFeed();
@@ -85,6 +86,13 @@ export function NewCall() {
     if (!chosen || !picked || !ready) return;
     setError(null);
     try {
+      if (TRIAL) {
+        // A trial clip goes no further than this browser.
+        setBusy("post");
+        const id = await trialPost({ ticker: chosen.stock.ticker, line: line.trim(), file: picked.file });
+        setPosted({ id, ticker: chosen.stock.ticker });
+        return;
+      }
       setBusy("upload");
       const video = await uploadVideo(picked.file);
       setBusy("post");
@@ -100,11 +108,16 @@ export function NewCall() {
     }
   }
 
-  if (SOON) {
+  if (posted && TRIAL) {
     return (
       <div className="sheetpage">
-        <h1 className="h1">{t("newTitle")}</h1>
-        <p className="lede">{t("openingSoon")}</p>
+        <h1 className="h1">{t("trialPosted")}</h1>
+        <p className="lede">{t("trialPostedHint", { ticker: posted.ticker })}</p>
+        <div className="stack">
+          <Link className="btn btn-main" href={`/c/${posted.id}`}>
+            {t("viewClip")}
+          </Link>
+        </div>
       </div>
     );
   }
@@ -148,6 +161,8 @@ export function NewCall() {
 
       {feed && !feed.canBuy ? (
         <p className="alert">{t("notHere")}</p>
+      ) : !address && TRIAL ? (
+        <TrialStart />
       ) : !address ? (
         <>
           <p className="lede">{t("newConnect")}</p>
@@ -243,7 +258,7 @@ export function NewCall() {
           <button type="button" className="btn btn-main" disabled={!ready} onClick={submit}>
             {busy === "upload" ? t("uploading") : busy === "post" ? t("posting") : t("postCall")}
           </button>
-          <p className="fine">{t("cantEdit")}</p>
+          <p className="fine">{TRIAL ? t("trialPostNote") : t("cantEdit")}</p>
         </>
       )}
 

@@ -3,19 +3,21 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { formatUnits } from "viem";
-import { useAccount, useConfig } from "wagmi";
+import { useConfig } from "wagmi";
 import { Area, Spark } from "@/components/Chart";
 import { FallIcon, RiseIcon } from "@/components/icons";
 import { StockLogo } from "@/components/StockLogo";
 import { WalletSheet } from "@/components/Shell";
-import { IS_PRETEND, STOCK_DECIMALS, USDC_DECIMALS, SOON } from "@/lib/chain";
+import { TrialStart } from "@/components/TrialStart";
+import { IS_PRETEND, STOCK_DECIMALS, TRIAL, USDC_DECIMALS } from "@/lib/chain";
 import { pct, shares, usd } from "@/lib/format";
 import { useHoldings, type Holding } from "@/lib/holdings";
-import { priceAt, useCandles, useCandlesFor, useFeed, useMounted } from "@/lib/hooks";
+import { priceAt, useCandles, useCandlesFor, useFeed } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
 import { hueStyle } from "@/lib/stocks";
 import { sellStock, TradeError } from "@/lib/trade";
 import type { Candle } from "@/lib/types";
+import { useMe } from "@/lib/wallets";
 
 const FIVE_DAYS = 5 * 86400;
 
@@ -42,9 +44,7 @@ function worthOverTime(held: Holding[], candles: (Candle[] | undefined)[]): numb
 export function MyStocks() {
   const { t } = useLang();
   const config = useConfig();
-  const mounted = useMounted();
-  const account = useAccount();
-  const address = mounted ? account.address : undefined;
+  const address = useMe();
 
   const { data: feed } = useFeed();
   const { usdc, holdings, isLoading, refetch } = useHoldings(address, feed?.stocks);
@@ -86,18 +86,14 @@ export function MyStocks() {
     }
   }
 
-  if (SOON) {
-    return (
-      <div className="sheetpage">
-        <h1 className="h1">{t("mineTitle")}</h1>
-        <p className="lede">{t("openingSoon")}</p>
-      </div>
-    );
-  }
-
   return (
     <div className="sheetpage">
-      {!address ? (
+      {!address && TRIAL ? (
+        <>
+          <h1 className="h1">{t("mineTitle")}</h1>
+          <TrialStart />
+        </>
+      ) : !address ? (
         <>
           <h1 className="h1">{t("mineTitle")}</h1>
           <p className="lede">{t("mineConnect")}</p>
@@ -130,7 +126,7 @@ export function MyStocks() {
           </div>
 
           <p className="cash">
-            <span>{IS_PRETEND ? t("toSpendTest") : t("toSpend")}</span>
+            <span>{TRIAL ? t("toSpendTrial") : IS_PRETEND ? t("toSpendTest") : t("toSpend")}</span>
             <b>{usd(usdc)}</b>
           </p>
 

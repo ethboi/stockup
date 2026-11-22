@@ -6,12 +6,14 @@ import { Avatar } from "@/components/Avatar";
 import { day } from "@/lib/format";
 import { useFeed } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
-import { isExample, nameOf } from "@/lib/names";
+import { isExample, isTrialWallet } from "@/lib/names";
 import { hueStyle } from "@/lib/stocks";
+import { useNames } from "@/lib/wallets";
 
 /** Every clip a creator has posted, newest first, with whether they still hold. */
 export function Creator() {
   const { t, lang } = useLang();
+  const nameOf = useNames();
   const { address } = useParams<{ address: string }>();
   const { data: feed, isLoading } = useFeed();
 
@@ -26,6 +28,7 @@ export function Creator() {
         <div>
           <h1 className="h1">{nameOf(address)}</h1>
           {isExample(address) && <p className="example-tag">{t("exampleClip")}</p>}
+          {isTrialWallet(address) && <p className="example-tag">{t("trialClip")}</p>}
           <div className="creator-stats">
             <span>
               <b>{calls.length}</b>
@@ -56,8 +59,13 @@ export function Creator() {
               {!c.open && <span className="tile-sold">{t("sold")}</span>}
               <span className="tile-text">
                 <b>{c.ticker}</b>
-                <span>{day(c.postedAt, lang)}</span>
-                <span>{c.buyers === 0 ? t("boughtNone") : t("boughtCount", { n: c.buyers })}</span>
+                {/* An example clip is on no chain: it has no date and no buyers to show. */}
+                {c.postedAt > 0 && (
+                  <>
+                    <span>{day(c.postedAt, lang)}</span>
+                    <span>{c.buyers === 0 ? t("boughtNone") : t("boughtCount", { n: c.buyers })}</span>
+                  </>
+                )}
               </span>
             </Link>
           ))}

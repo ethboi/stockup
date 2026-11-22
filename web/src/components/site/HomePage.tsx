@@ -5,14 +5,15 @@ import { CheckIcon, HoldingsIcon, HomeIcon, PlusIcon } from "@/components/icons"
 import { LogoMark } from "@/components/Logo";
 import { Slide } from "@/components/Slide";
 import { APP_NAME } from "@/lib/brand";
-import { IS_PRETEND, READY } from "@/lib/chain";
+import { IS_PRETEND, READY, TRIAL } from "@/lib/chain";
 import { day } from "@/lib/format";
 import { appLink } from "@/lib/hosts";
 import { useFeed } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
+import { isTrialWallet } from "@/lib/names";
 import type { CallView, StockView } from "@/lib/types";
 
-type Showcase = { call: CallView; stock: StockView; canBuy: boolean; soon?: boolean };
+type Showcase = { call: CallView; stock: StockView; canBuy: boolean; at: number };
 
 /** The clip the page shows off: the open call most people have bought through. */
 function useShowcase(): Showcase | null {
@@ -20,10 +21,11 @@ function useShowcase(): Showcase | null {
   return useMemo(() => {
     if (!data) return null;
     const call = data.calls
-      .filter((c) => c.open && c.video)
+      // Never a visitor's own trial clip: this page shows what everyone sees.
+      .filter((c) => c.open && c.video && !isTrialWallet(c.creator))
       .sort((a, b) => b.buyers - a.buyers || b.id - a.id)[0];
     const stock = call && data.stocks.find((s) => s.ticker === call.ticker);
-    return call && stock ? { call, stock, canBuy: data.canBuy, soon: data.soon } : null;
+    return call && stock ? { call, stock, canBuy: data.canBuy, at: data.at } : null;
   }, [data]);
 }
 
@@ -91,7 +93,7 @@ export function HomePage() {
               <span className="hack-dot" aria-hidden="true" />
               {t("hackathon")}
               {". "}
-              {IS_PRETEND ? t("homeTest") : t("homeNotUs")}
+              {TRIAL ? t("homeTrial") : IS_PRETEND ? t("homeTest") : t("homeNotUs")}
             </p>
           </div>
 
@@ -150,7 +152,10 @@ export function HomePage() {
                 </div>
               </li>
               <li>
-                <span className="rules-date">{show ? t("calledOn", { date: day(show.call.postedAt, lang) }) : "…"}</span>
+                {/* An example clip has no date of its own, so the tag shows today's. */}
+                <span className="rules-date">
+                  {show ? t("calledOn", { date: day(show.call.postedAt || Math.floor(show.at / 1000), lang) }) : "…"}
+                </span>
                 <div>
                   <h3>{t("homeRule3")}</h3>
                   <p>{t("homeRule3Body")}</p>
@@ -174,7 +179,7 @@ export function HomePage() {
                 </div>
                 <div>
                   <dt>{t("homeNext")}</dt>
-                  <dd>{t("homeNextBody")}</dd>
+                  <dd>{READY ? t("homeNextBody") : t("homeNextSoon")}</dd>
                 </div>
               </dl>
             </div>
@@ -228,7 +233,9 @@ function Phone({ show, href }: { show: Showcase | null; href: string }) {
             <span className="logo">
               <LogoMark />
             </span>
-            <span className="wallet">{t("connect")}</span>
+            <span className="wallet" data-trial={TRIAL}>
+              {TRIAL ? t("trialName") : t("connect")}
+            </span>
           </div>
           <div className="feedtabs">
             <button type="button" aria-pressed="true">
@@ -246,7 +253,6 @@ function Phone({ show, href }: { show: Showcase | null; href: string }) {
                   call={show.call}
                   active
                   canBuy={show.canBuy}
-                  soon={show.soon}
                   onBuy={() => {}}
                   still={reduced}
                   preview

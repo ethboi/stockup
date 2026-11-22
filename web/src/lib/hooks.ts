@@ -1,7 +1,9 @@
 "use client";
 
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
+import { TRIAL } from "./chain";
+import { useTrial, withTrial } from "./trial";
 import type { Candle, Feed } from "./types";
 
 async function getJson<T>(url: string): Promise<T> {
@@ -11,13 +13,23 @@ async function getJson<T>(url: string): Promise<T> {
   return body as T;
 }
 
-/** Every listed stock and every call, refreshed every half minute. */
+/**
+ * Every listed stock and every call, refreshed every half minute. In trial
+ * mode the visitor's own clips, which only their browser knows about, are
+ * added in.
+ */
 export function useFeed() {
-  return useQuery({
+  const query = useQuery({
     queryKey: ["feed"],
     queryFn: () => getJson<Feed>("/api/feed"),
     refetchInterval: 30_000,
   });
+  const trial = useTrial();
+  const data = useMemo(
+    () => (TRIAL && query.data ? withTrial(query.data, trial) : query.data),
+    [query.data, trial],
+  );
+  return { data, error: query.error, isLoading: query.isLoading };
 }
 
 const candlesQuery = (ticker: string) => ({

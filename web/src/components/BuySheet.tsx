@@ -4,17 +4,18 @@ import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { formatUnits } from "viem";
-import { useAccount, useConfig } from "wagmi";
+import { useConfig } from "wagmi";
 import { APP_NAME } from "@/lib/brand";
-import { IS_PRETEND, IS_TESTNET, STOCK_DECIMALS, USDC_DECIMALS } from "@/lib/chain";
+import { IS_PRETEND, IS_TESTNET, STOCK_DECIMALS, TRIAL, USDC_DECIMALS } from "@/lib/chain";
 import { shares, usd } from "@/lib/format";
 import { getTestFunds, useFunding } from "@/lib/funds";
 import { useLang } from "@/lib/i18n";
 import { playKaChing, primeKaChing } from "@/lib/kaching";
-import { nameOf } from "@/lib/names";
+import { isTrialWallet } from "@/lib/names";
 import { buyStock, TradeError, type BuyResult } from "@/lib/trade";
+import { claimTrial } from "@/lib/trial";
 import type { CallView, StockView } from "@/lib/types";
-import { useWallets } from "@/lib/wallets";
+import { useMe, useNames, useWallets } from "@/lib/wallets";
 import { Avatar } from "./Avatar";
 import { Coins } from "./Coins";
 import { CloseIcon } from "./icons";
@@ -38,7 +39,8 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
   const { lang, t } = useLang();
   const config = useConfig();
   const queryClient = useQueryClient();
-  const { address } = useAccount();
+  const address = useMe();
+  const nameOf = useNames();
   const { choices, open, isPending: connecting } = useWallets();
   // A wallet that has just connected may still be waiting for its test funds.
   const fundsOnTheWay = useFunding().state === "asking";
@@ -52,9 +54,13 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
 
   const sharePrice = stock.price / stock.multiplier;
-  const fee = call ? amount * 0.01 : 0;
+  // The visitor's own trial clip: buying through it costs them no fee.
+  const own = !!call && isTrialWallet(call.creator);
+  const charged = !!call && !own;
+  const fee = charged ? amount * 0.01 : 0;
   const estShares = (amount - fee) / sharePrice;
   const creator = call ? nameOf(call.creator) : "";
+  const through = own ? t("viaOwn") : t("via", { name: creator });
   const working = phase.at === "funds" || phase.at === "approve" || phase.at === "buy";
 
   async function run() {
@@ -76,10 +82,11 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
         result = await buy();
       } catch (err) {
         // On the test network a wallet short of gas or test dollars is topped
-        // up, and the buy goes again.
+        // up, and the buy goes again. The trial does the same from its own faucet.
         if (!IS_TESTNET || (err as TradeError).kind !== "funds") throw err;
         setPhase({ at: "funds" });
-        if (!(await getTestFunds(config, address))) throw err;
+        const toppedUp = TRIAL ? claimTrial() > 0 : await getTestFunds(config, address);
+        if (!toppedUp) throw err;
         setPhase({ at: "buy" });
         result = await buy();
       }
@@ -119,7 +126,8 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
   }
 
   async function shareLink() {
-    const url = `${location.origin}${call ? `/c/${call.id}` : `/s/${stock.ticker}`}`;
+    // A trial clip exists in this browser only, so what is shared is the stock.
+    const url = `${location.origin}${call && !own ? `/c/${call.id}` : `/s/${stock.ticker}`}`;
     try {
       if (navigator.share) await navigator.share({ url, title: `${stock.ticker} on ${APP_NAME}` });
       else {
@@ -155,7 +163,7 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
             {call && <Avatar address={call.creator} />}
             <span className="receipt-id">
               <b>{stock.ticker}</b>
-              <small>{call ? t("via", { name: creator }) : t("direct")}</small>
+              <small>{call ? through : t("direct")}</small>
             </span>
             <span className="receipt-no">
               {t("receipt")} No. {String(call?.id ?? 0).padStart(4, "0")}
@@ -171,8 +179,8 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
               <dd>{usd(paid)}</dd>
             </div>
             <div>
-              <dt>{call ? t("creatorFee", { name: creator }) : t("noFee")}</dt>
-              <dd>{call ? usd(feePaid) : t("free")}</dd>
+              <dt>{charged ? t("creatorFee", { name: creator }) : t("noFee")}</dt>
+              <dd>{charged ? usd(feePaid) : t("free")}</dd>
             </div>
           </dl>
           <Link className="btn btn-main" href={`/new?stock=${stock.ticker}`} onClick={onClose}>
@@ -209,8 +217,15 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
           <p className="via">
             <Avatar address={call.creator} />
             <span>
-              {t("via", { name: creator })}
-              <small>{t("viaNote", { name: creator, band: bandOf(call.band), ticker: stock.ticker })}</small>
+              {through}
+              <small>
+                {own
+                  ? t("viaOwnNote")
+                  : call.postedAt > 0
+                    ? t("viaNote", { name: creator, band: bandOf(call.band), ticker: stock.ticker })
+                    : // An example clip is on no chain, so there is no holding to quote.
+                      t("viaNotePlain", { name: creator })}
+              </small>
             </span>
           </p>
         )}
@@ -223,7 +238,7 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
             <button key={a} type="button" aria-pressed={a === amount} onClick={() => setAmount(a)}>
               ${a}
               {/* What that much buys, after the creator's 1%. */}
-              <small>{`${shares((a * (call ? 0.99 : 1)) / sharePrice)} ${stock.ticker}`}</small>
+              <small>{`${shares((a * (charged ? 0.99 : 1)) / sharePrice)} ${stock.ticker}`}</small>
             </button>
           ))}
         </fieldset>
@@ -234,12 +249,12 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
             <dd>{t("sharesOf", { n: shares(estShares), ticker: stock.ticker })}</dd>
           </div>
           <div>
-            <dt>{call ? t("creatorFee", { name: creator }) : t("noFee")}</dt>
-            <dd>{call ? usd(fee) : t("free")}</dd>
+            <dt>{charged ? t("creatorFee", { name: creator }) : t("noFee")}</dt>
+            <dd>{charged ? usd(fee) : t("free")}</dd>
           </div>
           <div>
             <dt>{t("payWith")}</dt>
-            <dd>{IS_PRETEND ? t("testDollars") : t("usdcOnBase")}</dd>
+            <dd>{TRIAL ? t("trialDollars") : IS_PRETEND ? t("testDollars") : t("usdcOnBase")}</dd>
           </div>
         </dl>
 
@@ -274,7 +289,17 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
               </span>
             </button>
             <p className="fine hold-hint">{t("holdHint")}</p>
-            {IS_PRETEND && <p className="fine test-line">{t("testNote")}</p>}
+            {IS_PRETEND && <p className="fine test-line">{TRIAL ? t("trialNote") : t("testNote")}</p>}
+          </>
+        ) : TRIAL ? (
+          // No wallet to choose in trial mode: one claim from its faucet and the button is there to hold.
+          <>
+            <div className="stack">
+              <button type="button" className="btn btn-main" onClick={() => claimTrial()}>
+                {t("trialClaim")}
+              </button>
+            </div>
+            <p className="fine">{t("trialNote")}</p>
           </>
         ) : (
           <>

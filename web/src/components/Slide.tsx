@@ -6,11 +6,12 @@ import { APP_NAME } from "@/lib/brand";
 import { day, pct, usd, usdCompact } from "@/lib/format";
 import { priceAt, useCandles } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
-import { isExample, nameOf } from "@/lib/names";
+import { isExample, isTrialWallet } from "@/lib/names";
 import { setMuted, useMuted } from "@/lib/sound";
 import { hueStyle } from "@/lib/stocks";
 import { StockLogo } from "./StockLogo";
 import type { CallView, StockView } from "@/lib/types";
+import { useNames } from "@/lib/wallets";
 import { Avatar } from "./Avatar";
 import { Candles, Spark } from "./Chart";
 import { BuyersIcon, CheckIcon, FallIcon, PlayIcon, RiseIcon, ShareIcon, SoundOffIcon, SoundOnIcon } from "./icons";
@@ -35,8 +36,6 @@ export type SlideProps = {
   active: boolean;
   /** False where the visitor may not buy. */
   canBuy: boolean;
-  /** The test build before its contracts are up: the clip plays, buying is not open yet. */
-  soon?: boolean;
   onBuy: () => void;
   /** Hold everything still, for screenshots. */
   still?: boolean;
@@ -50,8 +49,9 @@ export type SlideProps = {
  * a market board drawn from its numbers instead. Either way the dock at the
  * bottom is where it is bought.
  */
-export function Slide({ stock, call, tape, active, canBuy, soon, onBuy, still, preview }: SlideProps) {
+export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview }: SlideProps) {
   const { lang, t } = useLang();
+  const nameOf = useNames();
   const sound = useMuted();
   const muted = sound || !!preview;
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -63,6 +63,8 @@ export function Slide({ stock, call, tape, active, canBuy, soon, onBuy, still, p
 
   const video = call?.video ?? null;
   const sold = !!call && !call.open;
+  // An example clip is on no chain, so it has no date, no holding and no buyers to show.
+  const stamped = !!call && call.postedAt > 0;
   const up = stock.change >= 0;
   const name = lang === "ja" ? stock.ja : stock.name;
   const sharePrice = stock.price / stock.multiplier;
@@ -113,7 +115,9 @@ export function Slide({ stock, call, tape, active, canBuy, soon, onBuy, still, p
   }, [active, still, video]);
 
   async function share() {
-    const url = `${location.origin}${call ? `/c/${call.id}` : `/s/${stock.ticker}`}`;
+    // A trial clip exists in this browser only, so what is shared is the stock.
+    const shared = call && !isTrialWallet(call.creator);
+    const url = `${location.origin}${shared ? `/c/${call.id}` : `/s/${stock.ticker}`}`;
     try {
       if (navigator.share) await navigator.share({ url, title: `${stock.ticker} on ${APP_NAME}` });
       else {
@@ -230,17 +234,17 @@ export function Slide({ stock, call, tape, active, canBuy, soon, onBuy, still, p
               <>
                 {/* The clips a test chain starts with are examples, and say so. */}
                 {isExample(call.creator) && <p className="example-tag">{t("exampleClip")}</p>}
+                {isTrialWallet(call.creator) && <p className="example-tag">{t("trialClip")}</p>}
                 <Link className="who" href={`/u/${call.creator}`}>
                   {nameOf(call.creator)}
-                  {/* What a creator holds and when they posted are read from the chain: nothing to show before it is up. */}
-                  {!soon && (
+                  {stamped && (
                     <span className="proof" data-sold={sold}>
                       {!sold && <CheckIcon />}
                       {sold ? t("sold") : t("holds", { band: bandLabel })}
                     </span>
                   )}
                 </Link>
-                {!soon && (
+                {stamped && (
                   <p className="stamp-line">
                     {postedShare !== null
                       ? t("calledAt", { date: day(call.postedAt, lang), price: usd(postedShare) })
@@ -262,7 +266,7 @@ export function Slide({ stock, call, tape, active, canBuy, soon, onBuy, still, p
               )
             )}
 
-            {!call && canBuy && !soon && (
+            {!call && canBuy && (
               <Link className="nudge" href={`/new?stock=${stock.ticker}`}>
                 {t("postFirst", { ticker: stock.ticker })}
               </Link>
@@ -275,7 +279,7 @@ export function Slide({ stock, call, tape, active, canBuy, soon, onBuy, still, p
                 <Avatar address={call.creator} />
               </Link>
             )}
-            {call && !soon && (
+            {call && stamped && (
               <span className="rail-item">
                 <span className="rail-ico">
                   <BuyersIcon />
@@ -300,7 +304,7 @@ export function Slide({ stock, call, tape, active, canBuy, soon, onBuy, still, p
 
         <div className="dock">
           {/* The lucky cat looks over the dock wherever there is something to buy. */}
-          {!sold && canBuy && !soon && <span className="peek" aria-hidden="true" />}
+          {!sold && canBuy && <span className="peek" aria-hidden="true" />}
           {video && (
             <div className="strip">
               <StockLogo ticker={stock.ticker} className="token" />
@@ -321,11 +325,9 @@ export function Slide({ stock, call, tape, active, canBuy, soon, onBuy, still, p
           )}
 
           {sold ? (
-            <p className="closed">{t("closedLink")}</p>
+            <p className="closed">{call && isTrialWallet(call.creator) ? t("closedOwn") : t("closedLink")}</p>
           ) : !canBuy ? (
             <p className="closed">{t("notHere")}</p>
-          ) : soon ? (
-            <p className="closed">{t("opensSoon")}</p>
           ) : (
             <button type="button" className="buy" onClick={onBuy}>
               {t("buyOf", { usd: "$5", ticker: stock.ticker })}

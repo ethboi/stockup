@@ -337,6 +337,26 @@ legend {
   --size: 32px;
 }
 
+/* In trial mode the button is what is left to spend, under a small label. */
+.wallet[data-trial="true"] {
+  color: var(--blue-lit);
+}
+
+.wallet[data-started="true"] {
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.wallet[data-started="true"] small {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--blue-lit);
+}
+
 /* Over the feed there is only room for the picture. */
 .bar[data-over="true"] .wallet-name {
   display: none;
@@ -714,6 +734,8 @@ legend {
   top: calc(var(--bar) + 10px);
   left: 50%;
   translate: -50% 0;
+  /* Its own width, not the half of the screen to the right of where it is pinned. */
+  width: max-content;
   max-width: calc(100% - 28px);
   padding: 9px 16px;
   border-radius: 999px;

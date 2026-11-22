@@ -1,5 +1,6 @@
 import type React from "react";
 import registry from "./stocks.json";
+import type { Band } from "./types";
 
 export type Stock = {
   ticker: string;
@@ -33,4 +34,13 @@ export function hueOf(ticker: string): string {
 /** The same, as a style that sets `--hue` on an element. */
 export function hueStyle(ticker: string): React.CSSProperties {
   return { "--hue": hueOf(ticker) } as React.CSSProperties;
+}
+
+/** The band a holding is shown as: what it is worth, rounded down to $10, $100 and so on. */
+export function bandOf(dollars: number): Band {
+  if (dollars >= 10_000) return 10000;
+  if (dollars >= 1_000) return 1000;
+  if (dollars >= 100) return 100;
+  if (dollars >= 10) return 10;
+  return 0;
 }

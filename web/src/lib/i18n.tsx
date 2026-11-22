@@ -43,6 +43,7 @@ const en = {
   failed: "The buy did not go through. Nothing was spent.",
   notHere: "Buying is not available where you are. You can still watch.",
   closedLink: "The creator sold, so this link is closed.",
+  closedOwn: "You sold, so this link is closed.",
 
   holds: "Holds {band}",
   calledAt: "Called {date} at {price}",
@@ -59,6 +60,9 @@ const en = {
   via: "Through {name}'s clip",
   direct: "Bought direct, no creator",
   viaNote: "{name} holds {band} of {ticker}. 1% of your buy goes to them.",
+  viaNotePlain: "1% of your buy goes to {name}.",
+  viaOwn: "Through your own clip",
+  viaOwnNote: "It is your clip, so there is no fee.",
   receipt: "Receipt",
   buyTitle: "Buy {name}",
   atPrice: "{ticker} at {price}",
@@ -103,8 +107,6 @@ const en = {
   loading: "Reading the market…",
   feedDown: "The market feed is not answering. Trying again.",
   emptyFeed: "No stocks are listed right now.",
-  openingSoon: "The test build opens here shortly.",
-  opensSoon: "Buying opens here shortly.",
 
   newTitle: "Post a call",
   newIntro: "Pick a stock you hold, add a video and a caption, and get a link that buys it.",
@@ -115,7 +117,7 @@ const en = {
   lineOver: "{n} over",
   needHold: "Hold {usd} or more to post",
   alreadyOpen: "You already have an open call",
-  noneHeld: "This wallet holds none of the listed stocks. Buy one from the feed, then come back.",
+  noneHeld: "You hold none of the listed stocks yet. Buy one from the feed, then come back.",
   postCall: "Post the call",
   posting: "Posting…",
   posted: "Your call is live",
@@ -140,7 +142,7 @@ const en = {
   clipsBought: "{n} people bought through them",
   clipsBoughtOne: "1 person bought through them",
   mineConnect: "Connect a wallet to see the stocks in it.",
-  mineEmpty: "No listed stocks in this wallet yet.",
+  mineEmpty: "You hold no listed stocks yet.",
   sellAll: "Sell all",
   selling: "Selling…",
   soldFor: "Sold for {usd}",
@@ -201,11 +203,37 @@ const en = {
   homeNowBody:
     "The test build is live on Base's test network. Open it as a guest and you get $100 of pretend dollars to buy pretend stock with. Prices are the real ones.",
   homeNowSoon:
-    "The test build is about to open on Base's test network. As a guest you will get $100 of pretend dollars to buy pretend stock with, at the real prices.",
+    "The app is open in trial mode. Claim $100 of pretend dollars, buy at the real prices and post a clip of your own. The trial runs in your browser, so nothing in it is on a chain yet.",
   homeNext: "Next",
   homeNextBody: "The same contract on Base, with real stock tokens and real buys from $5.",
+  homeNextSoon:
+    "The contract on Base's test network, then on Base itself, with real stock tokens and real buys from $5.",
   homeSmallTest:
     "This is a test build: nothing here is real stock or real money. The clips are examples made with AI, and the people in them are not real.",
+
+  you: "You",
+  trialName: "Trial",
+  trialTitle: "Trial mode",
+  trialNote: "Trial mode. Prices are real. The dollars are pretend, and nothing goes on a chain.",
+  trialStart: "Claim $100 of trial dollars and buy at the real prices. The dollars are pretend, and nothing goes on a chain.",
+  trialClaim: "Claim $100 of trial dollars",
+  trialClaimMore: "Claim $100 more",
+  trialClaimWhen: "You can claim $100 more once you have less than $50 left.",
+  trialClaimed: "{usd} of trial dollars added",
+  trialLeft: "{usd} of trial dollars left",
+  trialDollars: "Trial dollars",
+  toSpendTrial: "Trial dollars to spend",
+  trialKept: "Your trial is kept in this browser.",
+  trialReset: "Start the trial over",
+  trialResetSure: "Press again to clear your trial",
+  trialClip: "Trial clip, only in this browser",
+  trialPosted: "Your trial clip is in the feed",
+  trialPostedHint:
+    "Only this browser can see it. Its buy button works for as long as you hold {ticker}. Sell, and it closes.",
+  trialPostNote: "In trial mode your clip stays in this browser. It is not posted anywhere.",
+  pitchBodyTrial:
+    "A creator's link only works while their own wallet holds the stock. If they sell, the link closes. This is trial mode: the dollars are pretend and nothing goes on a chain.",
+  homeTrial: "Open in trial mode: pretend dollars at real prices. No real money moves.",
 } as const;
 
 type Key = keyof typeof en;
@@ -241,6 +269,7 @@ const ja: Record<Key, string> = {
   failed: "購入は成立しませんでした。お支払いはありません。",
   notHere: "お住まいの地域では購入できません。閲覧はできます。",
   closedLink: "投稿者が売却したため、このリンクは終了しました。",
+  closedOwn: "売却したため、このリンクは終了しました。",
 
   holds: "{band}を保有",
   calledAt: "{date}に{price}でコール",
@@ -257,6 +286,9 @@ const ja: Record<Key, string> = {
   via: "{name}のクリップ経由",
   direct: "直接購入(クリエイターなし)",
   viaNote: "{name}は{ticker}を{band}保有。購入額の1%が支払われます。",
+  viaNotePlain: "購入額の1%が{name}に支払われます。",
+  viaOwn: "自分のクリップ経由",
+  viaOwnNote: "自分のクリップなので、手数料はかかりません。",
   receipt: "購入明細",
   buyTitle: "{name}を買う",
   atPrice: "{ticker} {price}",
@@ -301,8 +333,6 @@ const ja: Record<Key, string> = {
   loading: "マーケットを読み込み中…",
   feedDown: "マーケット情報を取得できません。再試行しています。",
   emptyFeed: "現在、取扱銘柄はありません。",
-  openingSoon: "テスト版はまもなくここで公開されます。",
-  opensSoon: "まもなく購入できるようになります。",
 
   newTitle: "コールを投稿",
   newIntro: "保有している銘柄を選び、動画とひとことを添えるだけ。購入リンクができます。",
@@ -313,7 +343,7 @@ const ja: Record<Key, string> = {
   lineOver: "{n}オーバー",
   needHold: "{usd}以上の保有で投稿可",
   alreadyOpen: "投稿中のコールがあります",
-  noneHeld: "このウォレットには取扱銘柄がありません。フィードで購入してから戻ってきてください。",
+  noneHeld: "取扱銘柄をまだ保有していません。フィードで購入してから戻ってきてください。",
   postCall: "コールを投稿する",
   posting: "投稿中…",
   posted: "コールを公開しました",
@@ -338,7 +368,7 @@ const ja: Record<Key, string> = {
   clipsBought: "{n}人がここから購入",
   clipsBoughtOne: "1人がここから購入",
   mineConnect: "ウォレットを接続すると保有株が表示されます。",
-  mineEmpty: "このウォレットに取扱銘柄はまだありません。",
+  mineEmpty: "取扱銘柄はまだ保有していません。",
   sellAll: "すべて売却",
   selling: "売却中…",
   soldFor: "{usd}で売却しました",
@@ -395,11 +425,37 @@ const ja: Record<Key, string> = {
   homeNowBody:
     "テスト版がBaseのテストネットワークで動いています。ゲストで開くと、テスト用の100ドルで株を試し買いできます。価格は実際の値です。",
   homeNowSoon:
-    "テスト版はまもなくBaseのテストネットワークで公開されます。ゲストとして、テスト用の100ドルで実際の価格の株を試し買いできます。",
+    "アプリをお試しモードで公開しています。お試し用の100ドルを受け取り、実際の価格で購入して、自分のクリップも投稿できます。お試しはブラウザの中だけで動くので、チェーンにはまだ何も記録されません。",
   homeNext: "次に",
   homeNextBody: "同じコントラクトをBaseで動かし、本物の株式トークンを5ドルから買えるようにします。",
+  homeNextSoon:
+    "まずBaseのテストネットワークでコントラクトを動かし、その後Base本体で本物の株式トークンを5ドルから買えるようにします。",
   homeSmallTest:
     "これはテスト版で、本物の株もお金も扱っていません。動画はAIで作成したサンプルで、登場する人物は実在しません。",
+
+  you: "あなた",
+  trialName: "お試し",
+  trialTitle: "お試しモード",
+  trialNote: "お試しモードです。価格は実際の値ですが、ドルは架空で、チェーンには何も記録されません。",
+  trialStart: "お試し用の100ドルを受け取って、実際の価格で買ってみましょう。ドルは架空で、チェーンには何も記録されません。",
+  trialClaim: "お試し用の100ドルを受け取る",
+  trialClaimMore: "さらに100ドル受け取る",
+  trialClaimWhen: "残りが50ドル未満になると、さらに100ドル受け取れます。",
+  trialClaimed: "お試し用ドル{usd}を追加しました",
+  trialLeft: "お試し用ドルの残り {usd}",
+  trialDollars: "お試し用ドル",
+  toSpendTrial: "使えるお試し用ドル",
+  trialKept: "お試しの内容はこのブラウザに保存されます。",
+  trialReset: "お試しを最初からやり直す",
+  trialResetSure: "もう一度押すとお試しを消去します",
+  trialClip: "お試しクリップ(このブラウザだけに表示)",
+  trialPosted: "お試しクリップをフィードに追加しました",
+  trialPostedHint:
+    "このブラウザでだけ見られます。{ticker}を保有している間は購入ボタンが使え、売却すると閉じます。",
+  trialPostNote: "お試しモードでは、クリップはこのブラウザの中に保存され、どこにも投稿されません。",
+  pitchBodyTrial:
+    "クリエイターのリンクは、本人がその株を保有している間だけ使えます。売却すればリンクは終了。いまはお試しモードなので、ドルは架空で、チェーンには何も記録されません。",
+  homeTrial: "お試しモードで公開中です。架空のドルを使い、価格は実際の値。実際のお金は動きません。",
 };
 
 const dictionaries: Record<Lang, Record<Key, string>> = { en, ja };

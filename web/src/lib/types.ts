@@ -28,7 +28,7 @@ export type CallView = {
   id: number;
   creator: `0x${string}`;
   ticker: string;
-  /** Unix seconds when the call landed on chain: the stamp. */
+  /** Unix seconds when the call landed on chain: the stamp. 0 for an example clip that is on no chain. */
   postedAt: number;
   /** Unix seconds when the call was closed, or 0. */
   closedAt: number;
@@ -49,8 +49,6 @@ export type Feed = {
   calls: CallView[];
   /** False when the visitor's country may not buy. */
   canBuy: boolean;
-  /** True while the test build's contracts are not up yet: look, but nothing to buy. */
-  soon?: boolean;
   at: number;
 };
 

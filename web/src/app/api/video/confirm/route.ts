@@ -1,3 +1,4 @@
+import { TRIAL } from "@/lib/chain";
 import { acceptUpload, HOSTED } from "@/lib/videos";
 import { VIDEO_MESSAGES } from "@/lib/video-messages";
 
@@ -7,7 +8,8 @@ import { VIDEO_MESSAGES } from "@/lib/video-messages";
  * played, and only then is its hash worth posting on chain.
  */
 export async function POST(request: Request) {
-  if (!HOSTED) return new Response("Not found.", { status: 404 });
+  // In trial mode a clip stays in the visitor's browser: nothing is stored here.
+  if (!HOSTED || TRIAL) return new Response("Not found.", { status: 404 });
 
   const body = (await request.json().catch(() => null)) as { hash?: string } | null;
   try {

@@ -75,6 +75,17 @@ export const READY = !!STOCKUP;
  */
 export const SOON = IS_TESTNET && !READY;
 
+/**
+ * Trial mode: the app with nothing behind it but the visitor's own browser.
+ * A visitor claims pretend dollars, buys at the live prices, posts a clip and
+ * sells, and all of it is kept in that browser (see lib/trial). It is what
+ * the test build runs as until its contracts are up.
+ */
+export const TRIAL = SOON;
+
+/** Who the visitor is in trial mode. Not a real wallet: the bytes spell "trial". */
+export const TRIAL_WALLET: Address = "0x000000000000000000000000000000747269616c";
+
 export const USDC = (IS_PRETEND ? pretend.usdc : "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913") as Address;
 
 /** The swap router buys are routed through. On Base this is KyberSwap's. */

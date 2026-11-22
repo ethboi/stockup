@@ -3,7 +3,8 @@
 import { erc20Abi, formatUnits, type Address } from "viem";
 import { useReadContracts } from "wagmi";
 import { stockUpAbi } from "@/chain/abi";
-import { STOCKUP, STOCK_DECIMALS, USDC, USDC_DECIMALS } from "./chain";
+import { STOCKUP, STOCK_DECIMALS, TRIAL, USDC, USDC_DECIMALS } from "./chain";
+import { TRIAL_FLOOR_USD, useTrial } from "./trial";
 import type { StockView } from "./types";
 
 export type Holding = {
@@ -21,11 +22,13 @@ export type Holding = {
 
 /**
  * What a wallet holds of each listed stock, with the floor it needs to post
- * a call and any call it already has open.
+ * a call and any call it already has open. In trial mode it is what the
+ * visitor's browser holds instead, in the same shape.
  */
 export function useHoldings(address: Address | undefined, stocks: StockView[] | undefined) {
   const list = stocks ?? [];
-  const enabled = !!address && list.length > 0;
+  const enabled = !TRIAL && !!address && list.length > 0;
+  const trial = useTrial();
 
   const query = useReadContracts({
     allowFailure: false,
@@ -44,6 +47,22 @@ export function useHoldings(address: Address | undefined, stocks: StockView[] | 
       : [],
     query: { enabled, refetchInterval: 20_000 },
   });
+
+  if (TRIAL) {
+    const units = (tokens: number) => BigInt(Math.round(tokens * 10 ** STOCK_DECIMALS));
+    const holdings: Holding[] = list.map((stock) => {
+      const tokens = trial.tokens[stock.ticker] ?? 0;
+      return {
+        stock,
+        balance: units(tokens),
+        shares: tokens * stock.multiplier,
+        worth: tokens * stock.price,
+        floor: units(TRIAL_FLOOR_USD / stock.price),
+        openCall: trial.clips.find((c) => c.ticker === stock.ticker && !c.closedAt)?.id ?? 0,
+      };
+    });
+    return { usdc: trial.cash, holdings, isLoading: false, refetch: () => {} };
+  }
 
   const data = query.data as bigint[] | undefined;
   const usdc = data ? Number(formatUnits(data[0], USDC_DECIMALS)) : 0;

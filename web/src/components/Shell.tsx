@@ -7,15 +7,15 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useAccount, useConfig, useDisconnect } from "wagmi";
 import { homeLink } from "@/lib/hosts";
 import { APP_NAME } from "@/lib/brand";
-import { IS_PRETEND, IS_TESTNET, SOON } from "@/lib/chain";
+import { IS_PRETEND, IS_TESTNET, TRIAL } from "@/lib/chain";
 import { usd } from "@/lib/format";
 import { clearFunding, getTestFunds, useFunding } from "@/lib/funds";
-import { useMounted } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
 import { setKaChing, useKaChing } from "@/lib/kaching";
 import { nameOf } from "@/lib/names";
+import { canClaim, claimTrial, clearTrialNotice, resetTrial, useTrial, useTrialNotice } from "@/lib/trial";
 import { GUEST_ID } from "@/lib/wagmi";
-import { useWallets } from "@/lib/wallets";
+import { useMe, useWallets } from "@/lib/wallets";
 import { Avatar } from "./Avatar";
 import { STEP_EVENT } from "./FeedView";
 import { CloseIcon, DownIcon, HoldingsIcon, HomeIcon, PlusIcon, UpIcon } from "./icons";
@@ -26,11 +26,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const { t } = useLang();
   const pathname = usePathname();
   const account = useAccount();
-  // The wallet reconnects in the browser only, so the server render and the
-  // first client render both show it as not connected.
-  const mounted = useMounted();
-  const address = mounted ? account.address : undefined;
+  const address = useMe();
   const isGuest = account.connector?.id === GUEST_ID;
+  const trial = useTrial();
   const [walletOpen, setWalletOpen] = useState(false);
 
   const onFeed = pathname === "/" || pathname.startsWith("/c/") || pathname.startsWith("/s/");
@@ -48,10 +46,21 @@ export function Shell({ children }: { children: ReactNode }) {
               <LogoMark />
               <span className="logo-word">{APP_NAME}</span>
             </Link>
-            {/* A connected wallet shows as its picture, the way it will on a clip. */}
-{/* There is nothing a wallet can do until the contracts are up. */}
-            {!SOON && (
-                          <button type="button" className="wallet" data-on={!!address} onClick={() => setWalletOpen(true)}>
+            {TRIAL ? (
+              // In trial mode there is no wallet: the button shows what is left to spend.
+              <button
+                type="button"
+                className="wallet"
+                data-trial="true"
+                data-started={!!address}
+                onClick={() => setWalletOpen(true)}
+              >
+                <small>{t("trialName")}</small>
+                {address && usd(trial.cash)}
+              </button>
+            ) : (
+              // A connected wallet shows as its picture, the way it will on a clip.
+              <button type="button" className="wallet" data-on={!!address} onClick={() => setWalletOpen(true)}>
                 {address ? (
                   <>
                     <Avatar address={address} />
@@ -64,7 +73,7 @@ export function Shell({ children }: { children: ReactNode }) {
             )}
           </header>
 
-          {IS_TESTNET && !SOON && <TestFunds />}
+          {TRIAL ? <TrialFunds /> : IS_TESTNET && <TestFunds />}
           {children}
           {walletOpen && <WalletSheet onClose={() => setWalletOpen(false)} />}
         </main>
@@ -99,7 +108,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <aside className="stage-side stage-note">
         <h1>{t("pitchTitle")}</h1>
-        <p>{IS_PRETEND ? t("pitchBodyTest") : t("pitchBody")}</p>
+        <p>{TRIAL ? t("pitchBodyTrial") : IS_PRETEND ? t("pitchBodyTest") : t("pitchBody")}</p>
         <a className="stage-about" href={homeLink}>
           {t("about")}
         </a>
@@ -154,15 +163,87 @@ function TestFunds() {
   );
 }
 
+/** Says so, for a few seconds, when trial dollars have just been claimed. */
+function TrialFunds() {
+  const { t } = useLang();
+  const claimed = useTrialNotice();
+
+  useEffect(() => {
+    if (!claimed) return;
+    const timer = setTimeout(clearTrialNotice, 4500);
+    return () => clearTimeout(timer);
+  }, [claimed]);
+
+  if (!claimed) return null;
+  return (
+    <p className="toast" role="status">
+      {t("trialClaimed", { usd: usd(claimed) })}
+    </p>
+  );
+}
+
+/** The trial: what it is, its faucet, and a way to start it over. */
+function TrialSheet({ onClose }: { onClose: () => void }) {
+  const { t } = useLang();
+  const trial = useTrial();
+  const [sure, setSure] = useState(false);
+
+  return (
+    <div className="scrim" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-head">
+          <div>
+            <h2 className="sheet-title">{t("trialTitle")}</h2>
+            {trial.started && <p className="sheet-sub">{t("trialLeft", { usd: usd(trial.cash) })}</p>}
+          </div>
+          <button type="button" className="x" onClick={onClose} aria-label={t("done")}>
+            <CloseIcon />
+          </button>
+        </div>
+
+        <p className="note">{t("trialNote")}</p>
+
+        <div className="stack">
+          {canClaim(trial) && (
+            <button type="button" className="btn btn-main" onClick={() => claimTrial()}>
+              {trial.started ? t("trialClaimMore") : t("trialClaim")}
+            </button>
+          )}
+          {trial.started && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                // Starting over throws the holdings and clips away, so it takes a second press.
+                if (!sure) return setSure(true);
+                resetTrial();
+                onClose();
+              }}
+            >
+              {sure ? t("trialResetSure") : t("trialReset")}
+            </button>
+          )}
+        </div>
+        <p className="fine">{canClaim(trial) ? t("trialKept") : `${t("trialClaimWhen")} ${t("trialKept")}`}</p>
+
+        <Settings />
+      </div>
+    </div>
+  );
+}
+
 /** The wallet a visitor is using or can connect, and the language of the app. */
 export function WalletSheet({ onClose }: { onClose: () => void }) {
-  const { lang, setLang, t } = useLang();
+  return TRIAL ? <TrialSheet onClose={onClose} /> : <ConnectSheet onClose={onClose} />;
+}
+
+function ConnectSheet({ onClose }: { onClose: () => void }) {
+  const { t } = useLang();
   const config = useConfig();
   const queryClient = useQueryClient();
   const { address, connector } = useAccount();
   const { choices, open, isPending, error } = useWallets();
   const { disconnect } = useDisconnect();
-  const kaChing = useKaChing();
   const funding = useFunding();
   const isGuest = connector?.id === GUEST_ID;
 
@@ -222,35 +303,47 @@ export function WalletSheet({ onClose }: { onClose: () => void }) {
         </div>
         {isGuest && <p className="fine">{t("guestNote")}</p>}
 
-        <div className="setting">
-          <span>{t("language")}</span>
-          <div className="lang" role="group" aria-label={t("language")}>
-            <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>
-              English
-            </button>
-            <button type="button" lang="ja" aria-pressed={lang === "ja"} onClick={() => setLang("ja")}>
-              日本語
-            </button>
-          </div>
-        </div>
-
-        <div className="setting">
-          <span>{t("buySound")}</span>
-          <div className="lang" role="group" aria-label={t("buySound")}>
-            <button type="button" aria-pressed={kaChing} onClick={() => setKaChing(true)}>
-              {t("on")}
-            </button>
-            <button type="button" aria-pressed={!kaChing} onClick={() => setKaChing(false)}>
-              {t("off")}
-            </button>
-          </div>
-        </div>
-
-        <a className="sheet-about" href={homeLink}>
-          {t("about")}
-        </a>
-        <p className="fine">{t("hackathon")}</p>
+        <Settings />
       </div>
     </div>
+  );
+}
+
+/** What every sheet off the top bar ends with: language, the buy sound, and the way to the home page. */
+function Settings() {
+  const { lang, setLang, t } = useLang();
+  const kaChing = useKaChing();
+
+  return (
+    <>
+    <div className="setting">
+      <span>{t("language")}</span>
+      <div className="lang" role="group" aria-label={t("language")}>
+        <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>
+          English
+        </button>
+        <button type="button" lang="ja" aria-pressed={lang === "ja"} onClick={() => setLang("ja")}>
+          日本語
+        </button>
+      </div>
+    </div>
+
+    <div className="setting">
+      <span>{t("buySound")}</span>
+      <div className="lang" role="group" aria-label={t("buySound")}>
+        <button type="button" aria-pressed={kaChing} onClick={() => setKaChing(true)}>
+          {t("on")}
+        </button>
+        <button type="button" aria-pressed={!kaChing} onClick={() => setKaChing(false)}>
+          {t("off")}
+        </button>
+      </div>
+    </div>
+
+    <a className="sheet-about" href={homeLink}>
+      {t("about")}
+    </a>
+    <p className="fine">{t("hackathon")}</p>
+    </>
   );
 }

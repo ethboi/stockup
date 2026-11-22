@@ -1,4 +1,5 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
+import { TRIAL } from "@/lib/chain";
 import { mayBuy } from "@/lib/feed";
 import { HOSTED, INCOMING, MAX_VIDEO_BYTES } from "@/lib/videos";
 
@@ -8,7 +9,8 @@ import { HOSTED, INCOMING, MAX_VIDEO_BYTES } from "@/lib/videos";
  * checks it first (see /api/video/confirm).
  */
 export async function POST(request: Request) {
-  if (!HOSTED) return new Response("Not found.", { status: 404 });
+  // In trial mode a clip stays in the visitor's browser: nothing is stored here.
+  if (!HOSTED || TRIAL) return new Response("Not found.", { status: 404 });
   if (!mayBuy(request.headers)) return Response.json({ error: "Posting is not available where you are." }, { status: 451 });
 
   try {

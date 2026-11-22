@@ -41,7 +41,9 @@ changed.
 **No real money moves anywhere yet. Nothing is deployed to Base mainnet.**
 
 It runs on a local test chain, and it is set up to run as a public test build
-on Base Sepolia (see "The public test build" below).
+on Base Sepolia (see "The public test build" below). Until that build's
+contracts are up, the hosted site runs in trial mode (see "Trial mode"), with
+no chain behind it at all.
 
 Working today, with stand-in tokens and live market prices:
 
@@ -59,6 +61,8 @@ Working today, with stand-in tokens and live market prices:
   with no wallet app
 - Hosted video storage, where the browser uploads straight to the store and
   the site checks the file against its hash before it can be played
+- Trial mode: the whole loop with pretend dollars kept in the visitor's own
+  browser, for a hosted site whose contracts are not up yet
 
 Checked against Base mainnet without sending anything
 (`contracts/scripts/simulate-mainnet.ts`): a real stock token, a real
@@ -158,6 +162,29 @@ wallet a balance with `hardhat_setBalance`, and run step 2 with
 `BASE_SEPOLIA_RPC=http://127.0.0.1:8546`. The site reads batches through
 Multicall3, which that node lacks: copy its code there from Base Sepolia with
 `hardhat_setCode`. Point the site at it with `NEXT_PUBLIC_TESTNET_RPC`.
+
+## Trial mode
+
+A site set to the test network (`NEXT_PUBLIC_CHAIN=testnet`) with no contract
+address yet in `web/src/chain/testnet.json` runs in trial mode. Nothing in it
+touches a chain, and it needs no wallet:
+
+- The feed is the six example clips, with live prices.
+- A visitor claims $100 of trial dollars, and can claim $100 more whenever
+  they have less than $50 left.
+- They buy and sell at the live price. A buy through a clip takes the same 1%
+  for its creator that the contract takes.
+- Holding $10 of a stock lets them post a clip of their own, and selling
+  closes it: the same two rules the contract enforces.
+
+All of it is kept in the visitor's browser (`web/src/lib/trial.ts`): what
+they hold in localStorage, a clip's video in IndexedDB. Their clip is shown
+to nobody else and is not uploaded, and the routes that store videos are
+closed while the site is in this mode. Every screen that spends or shows
+trial dollars says they are pretend.
+
+Trial mode ends by itself: once step 2 of "The public test build" has written
+the contract addresses, the same site offers the guest wallet instead.
 
 ## Check it against Base mainnet
 

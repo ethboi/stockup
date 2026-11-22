@@ -5,8 +5,9 @@ import { erc20Abi, parseEventLogs, type Address, type Hex } from "viem";
 import type { Config } from "wagmi";
 import { readContract, waitForTransactionReceipt, writeContract } from "wagmi/actions";
 import { stockUpAbi } from "@/chain/abi";
-import { STOCKUP, USDC, tokenOf } from "./chain";
-import type { BuyQuote, SellQuote } from "./types";
+import { STOCKUP, STOCK_DECIMALS, TRIAL, USDC, USDC_DECIMALS, tokenOf } from "./chain";
+import { getTrial, trialBuy, trialSell } from "./trial";
+import type { BuyQuote, Feed, SellQuote } from "./types";
 
 /**
  * Every transaction the site sends carries PopChing's Builder Code, so Base
@@ -48,6 +49,21 @@ function asTradeError(err: unknown): TradeError {
 
 export type BuyResult = { hash: Hex; stockOut: bigint; fee: bigint; usdcIn: bigint };
 
+// Trial mode: the same trades, priced off the live market and kept in the
+// visitor's browser. Nothing is signed and nothing is sent to a chain.
+
+const NO_HASH: Hex = `0x${"0".repeat(64)}`;
+const units = (n: number, decimals: number) => BigInt(Math.round(n * 10 ** decimals));
+
+/** What a token of the stock costs right now, read fresh so a trade is not priced off an old screen. */
+async function trialPrice(ticker: string): Promise<number> {
+  const res = await fetch("/api/feed");
+  const feed = (await res.json().catch(() => null)) as Feed | null;
+  const price = res.ok ? feed?.stocks?.find((s) => s.ticker === ticker)?.price : undefined;
+  if (!price) throw new TradeError("failed", "Could not price this trade.");
+  return price;
+}
+
 /**
  * Buys a stock with USDC, either through a creator's call or directly.
  * `onStep` reports "approve" when the wallet is asked to allow the spend,
@@ -58,6 +74,25 @@ export async function buyStock(
   args: { buyer: Address; usd: number; callId?: number; ticker: string; onStep: (step: "approve" | "buy") => void },
 ): Promise<BuyResult> {
   try {
+    if (TRIAL) {
+      const cash = getTrial().cash;
+      if (cash < args.usd) {
+        throw new TradeError("funds", "Not enough trial dollars", {
+          have: units(cash, USDC_DECIMALS),
+          need: units(args.usd, USDC_DECIMALS),
+        });
+      }
+      args.onStep("buy");
+      const price = await trialPrice(args.ticker);
+      const { tokens, fee } = trialBuy({ ticker: args.ticker, price, usd: args.usd, callId: args.callId });
+      return {
+        hash: NO_HASH,
+        usdcIn: units(args.usd, USDC_DECIMALS),
+        stockOut: units(tokens, STOCK_DECIMALS),
+        fee: units(fee, USDC_DECIMALS),
+      };
+    }
+
     const params: Record<string, string> = { side: "buy", usd: String(args.usd), buyer: args.buyer };
     if (args.callId) params.call = String(args.callId);
     else params.ticker = args.ticker;
@@ -121,6 +156,11 @@ export async function sellStock(
   args: { seller: Address; ticker: string; amount: bigint; shares: string },
 ): Promise<{ hash: Hex; usdcOut: bigint }> {
   try {
+    if (TRIAL) {
+      const price = await trialPrice(args.ticker);
+      return { hash: NO_HASH, usdcOut: units(trialSell({ ticker: args.ticker, price }), USDC_DECIMALS) };
+    }
+
     const token = tokenOf(args.ticker)!;
     const q = await quote<SellQuote>({ side: "sell", ticker: args.ticker, shares: args.shares, seller: args.seller });
 

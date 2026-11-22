@@ -6,8 +6,8 @@ import samples from "@/chain/samples.json";
 import people from "../../samples/people/people.json";
 import { chain, EXAMPLE_CREATORS, IS_PRETEND, RPC_URLS, SOON, STOCKUP, STOCK_DECIMALS, tickerOf, tokenOf } from "./chain";
 import { getQuotes } from "./market";
-import { MIN_POOL_USD, STOCKS } from "./stocks";
-import type { Band, CallView, Feed, StockView } from "./types";
+import { bandOf, MIN_POOL_USD, STOCKS } from "./stocks";
+import type { CallView, Feed, StockView } from "./types";
 
 export const publicClient = createPublicClient({ chain, transport: fallback(RPC_URLS.map((url) => http(url))) });
 
@@ -47,14 +47,6 @@ async function getMultipliers(): Promise<Map<string, number>> {
   } catch {
     return hit?.value ?? new Map();
   }
-}
-
-function bandOf(dollars: number): Band {
-  if (dollars >= 10_000) return 10000;
-  if (dollars >= 1_000) return 1000;
-  if (dollars >= 100) return 100;
-  if (dollars >= 10) return 10;
-  return 0;
 }
 
 /** Every listed stock with its live price and chart. */
@@ -127,9 +119,9 @@ export async function getCalls(stocks: StockView[]): Promise<CallView[]> {
 }
 
 /**
- * The example clips, shown before the test build's contracts are up. Nothing
- * here is on a chain yet, so they carry no buyer counts, no holding and no
- * date: only who made them, the clip and its caption.
+ * The example clips, shown in trial mode, before the test build's contracts
+ * are up. Nothing here is on a chain yet, so they carry no buyer counts, no
+ * holding and no date: only who made them, the clip and its caption.
  */
 function exampleCalls(stocks: StockView[]): CallView[] {
   const listed = new Set(stocks.map((s) => s.ticker));
@@ -177,5 +169,5 @@ export function mayBuy(headers: Headers): boolean {
 export async function getFeed(headers: Headers): Promise<Feed> {
   const stocks = await getStocks();
   const calls = await getCalls(stocks);
-  return { stocks, calls, canBuy: mayBuy(headers), soon: SOON, at: Date.now() };
+  return { stocks, calls, canBuy: mayBuy(headers), at: Date.now() };
 }

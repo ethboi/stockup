@@ -2,7 +2,6 @@
 
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { READY } from "@/lib/chain";
 import { useFeed } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
 import type { CallView, StockView } from "@/lib/types";
@@ -132,7 +131,7 @@ export function FeedView({ startCall, startTicker }: { startCall?: number; start
   }
 
   if (!data) return <div className="notice">{error ? t("feedDown") : t("emptyFeed")}</div>;
-  if (items.length === 0) return <div className="notice">{READY ? t("emptyFeed") : t("openingSoon")}</div>;
+  if (items.length === 0) return <div className="notice">{t("emptyFeed")}</div>;
 
   // Keep the sheet's numbers live while it is open.
   const buyingNow = buying && (items.find((i) => i.key === buying.key) ?? buying);
@@ -159,7 +158,6 @@ export function FeedView({ startCall, startTicker }: { startCall?: number; start
                 active={index === active && !buying}
                 still={frozen}
                 canBuy={data.canBuy}
-                soon={data.soon}
                 onBuy={() => setBuying(item)}
               />
             </div>
