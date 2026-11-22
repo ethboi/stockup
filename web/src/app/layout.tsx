@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Noto_Sans_JP } from "next/font/google";
 import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
+import { APP, DESCRIPTION } from "@/lib/seo";
 import "./globals.css";
 import "./feed.css";
 
@@ -20,10 +22,15 @@ const jp = Noto_Sans_JP({
 // set for the hosted site in Vercel. Local builds leave it out. It counts page visits only.
 const GA_ID = /^G-[A-Z0-9]+$/.test(process.env.NEXT_PUBLIC_GA_ID ?? "") ? process.env.NEXT_PUBLIC_GA_ID : undefined;
 
+// Vercel's own visit counter is served by Vercel, so it is left out anywhere else.
+const ON_VERCEL = Boolean(process.env.VERCEL);
+
 export const metadata: Metadata = {
+  metadataBase: new URL(APP),
   title: "PopChing",
-  description:
-    "Short videos about stocks, from people who hold what they talk about. Buy $5 of the stock on Base through their link.",
+  description: DESCRIPTION,
+  openGraph: { type: "website", siteName: "PopChing", title: "PopChing", description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: "PopChing", description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {
@@ -43,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${ui.variable} ${jp.variable}`}>
       <body>
         {children}
+        {ON_VERCEL && <Analytics />}
         {GA_ID && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
