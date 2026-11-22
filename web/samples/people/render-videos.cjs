@@ -105,6 +105,7 @@ async function main() {
   console.log(`${stamp()} started: ${wanted.map((s) => s.shot).join(", ")}`);
 
   let last = "";
+  let stopping = false;
   for (;;) {
     await new Promise((r) => setTimeout(r, 15000));
     const s = render.status();
@@ -112,6 +113,14 @@ async function main() {
     const line = `${s.session?.phase ?? ""} | ${jobs}`;
     if (line !== last) console.log(stamp(), line);
     last = line;
+    // The engine keeps the machine on for a while in case more clips are added.
+    // Nothing more is coming from here, so it is switched off as soon as the list is done.
+    const open = (s.jobs || []).some((j) => ["queued", "uploading", "running", "downloading"].includes(j.state));
+    if (!open && s.session && s.session.state !== "ended" && !stopping) {
+      stopping = true;
+      console.log(stamp(), "all clips done: switching the machine off");
+      await fake("POST", "/api/render/stop-pod").catch((err) => console.log(stamp(), "stop failed:", err.message));
+    }
     if (!s.session || s.session.state === "ended") {
       console.log(stamp(), "ended:", s.session?.reason, s.session?.message ?? "", "machine off:", s.session?.podOff);
       break;
