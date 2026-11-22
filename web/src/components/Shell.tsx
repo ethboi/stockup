@@ -36,9 +36,6 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="stage">
-      {/* On a wide screen the lucky cat stands beside the phone. */}
-      <div className="stage-side stage-cat" aria-hidden="true" />
-
       <div className="app">
         <main className="main" data-feed={onFeed}>
           <header className="bar" data-over={onFeed}>

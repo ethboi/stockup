@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Noto_Sans_JP } from "next/font/google";
+import { Noto_Sans_JP, Onest } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { APP, DESCRIPTION } from "@/lib/seo";
 import "./globals.css";
 import "./feed.css";
 
-// The app's lettering: a plain, tight sans that holds up at every size, from a
-// price set large to a label under an icon.
-const ui = Geist({ subsets: ["latin"], variable: "--font-ui", display: "swap" });
+// The app's lettering: a friendly, rounded grotesque that stays clear small,
+// under an icon, and has some character set large, on a price.
+const ui = Onest({ subsets: ["latin"], variable: "--font-ui", display: "swap" });
 // Its partner for the app in Japanese.
 const jp = Noto_Sans_JP({
   weight: ["500", "700"],
@@ -37,7 +37,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#040a22",
+  themeColor: "#000000",
 };
 
 /**

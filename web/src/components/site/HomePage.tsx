@@ -98,12 +98,9 @@ export function HomePage() {
           </div>
 
           <div className="hero-art">
+            {/* A soft light in the foil's colours behind the phone. */}
+            <span className="hero-glow" aria-hidden="true" />
             <Phone show={top} canBuy={show?.canBuy ?? true} href={top ? appLink(`/c/${top.call.id}`) : open} />
-            {/* The lucky cat stands by the phone, with a few coins in the air. */}
-            <span className="hero-cat" aria-hidden="true" />
-            <span className="hero-coin" data-n="1" aria-hidden="true" />
-            <span className="hero-coin" data-n="2" aria-hidden="true" />
-            <span className="hero-coin" data-n="3" aria-hidden="true" />
           </div>
         </section>
 

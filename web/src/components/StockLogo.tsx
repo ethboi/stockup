@@ -3,8 +3,8 @@
 import { useState } from "react";
 
 /**
- * A stock's own logo, in a round frame. Until it loads, and if it cannot be
- * had, the frame shows what is behind it: a gold coin, or the ticker.
+ * A stock's own logo, on a small tile. If it cannot be had, the tile shows
+ * the ticker instead.
  */
 export function StockLogo({ ticker, className }: { ticker: string; className: string }) {
   const [failed, setFailed] = useState(false);

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Spark } from "@/components/Chart";
-import { Coins } from "@/components/Coins";
 import { Move } from "@/components/Slide";
 import { StockLogo } from "@/components/StockLogo";
 import { usd } from "@/lib/format";
@@ -18,7 +17,7 @@ const WIN_MS = 3600;
 
 /**
  * The app's buy button, to try on the page. Holding it does what a buy ends
- * on in the app, the cat, the coins and the sound, and buys nothing.
+ * on in the app, the burst of foil and the sound, and buys nothing.
  */
 export function HoldDemo({ stock }: { stock: StockView | null }) {
   const { lang, t } = useLang();
@@ -58,55 +57,51 @@ export function HoldDemo({ stock }: { stock: StockView | null }) {
       </div>
 
       <div className="pop">
+        {/* What a buy ends on in the app: you, in a burst of foil. */}
         {state === "won" && (
           <div className="pop-win" aria-hidden="true">
-            <p className="win-title">{t("bought")}</p>
-            <div className="win-stage">
-              <span className="win-glow" />
-              <Coins />
-              <span className="win-cat" />
+            <div className="win-pair">
+              <span className="win-you">{t("you")}</span>
             </div>
+            <p className="win-title">{t("bought")}</p>
           </div>
         )}
 
-        <div className="dock">
-          {state !== "won" && <span className="peek" aria-hidden="true" />}
-          {stock && (
-            <div className="strip">
-              <StockLogo ticker={stock.ticker} className="token" />
-              <span className="strip-id">
-                <b>{stock.ticker}</b>
-                <small>{lang === "ja" ? stock.ja : stock.name}</small>
-              </span>
-              <span className={up ? "lit-up" : "lit-down"}>
-                <Spark candles={candles} />
-              </span>
-              <span className="strip-px">
-                <b>{usd(stock.price / stock.multiplier)}</b>
-                <small className={up ? "lit-up" : "lit-down"}>
-                  <Move value={stock.change} /> {t("today")}
-                </small>
-              </span>
-            </div>
-          )}
-          <button
-            type="button"
-            className="hold"
-            data-holding={state === "holding"}
-            style={{ "--hold-ms": `${HOLD_MS}ms` } as CSSProperties}
-            onPointerDown={start}
-            onPointerUp={end}
-            onPointerLeave={end}
-            onPointerCancel={end}
-            onContextMenu={(e) => e.preventDefault()}
-            // A click with no pointer behind it came from the keyboard.
-            onClick={(e) => e.detail === 0 && state === "idle" && win()}
-          >
-            <span>
-              {state === "won" ? t("bought") : state === "holding" ? t("keepHolding") : t("holdToBuyUsd", { usd: "$5" })}
+        {stock && (
+          <div className="tag pop-tag">
+            <StockLogo ticker={stock.ticker} className="token" />
+            <span className="tag-id">
+              <b>{stock.ticker}</b>
+              <small>{lang === "ja" ? stock.ja : stock.name}</small>
             </span>
-          </button>
-        </div>
+            <span className={up ? "lit-up" : "lit-down"}>
+              <Spark candles={candles} />
+            </span>
+            <span className="tag-px">
+              <b>{usd(stock.price / stock.multiplier)}</b>
+              <small className={up ? "lit-up" : "lit-down"}>
+                <Move value={stock.change} />
+              </small>
+            </span>
+          </div>
+        )}
+        <button
+          type="button"
+          className="hold"
+          data-holding={state === "holding"}
+          style={{ "--hold-ms": `${HOLD_MS}ms` } as CSSProperties}
+          onPointerDown={start}
+          onPointerUp={end}
+          onPointerLeave={end}
+          onPointerCancel={end}
+          onContextMenu={(e) => e.preventDefault()}
+          // A click with no pointer behind it came from the keyboard.
+          onClick={(e) => e.detail === 0 && state === "idle" && win()}
+        >
+          <span>
+            {state === "won" ? t("bought") : state === "holding" ? t("keepHolding") : t("holdToBuyUsd", { usd: "$5" })}
+          </span>
+        </button>
         <p className="demo-fine">{t("homeTryHoldNote")}</p>
       </div>
     </article>

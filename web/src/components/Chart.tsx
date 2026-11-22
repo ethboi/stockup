@@ -49,7 +49,7 @@ export function Spark({ candles }: { candles: Candle[] | undefined }) {
       {points && last && (
         <>
           <path d={smooth(points)} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx={last[0]} cy={last[1]} r="3.6" fill="#fff" />
+          <circle cx={last[0]} cy={last[1]} r="3.4" fill="currentColor" />
         </>
       )}
     </svg>
@@ -57,7 +57,7 @@ export function Spark({ candles }: { candles: Candle[] | undefined }) {
 }
 
 /**
- * A line with light under it, drawn in the app's own glow. For the one big
+ * A line in the foil's colours with a soft wash under it. For the one big
  * chart on a page.
  */
 export function Area({ values }: { values: number[] }) {
@@ -75,17 +75,18 @@ export function Area({ values }: { values: number[] }) {
     <svg className="area" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
       <defs>
         <linearGradient id={`${id}-line`} x1="0" x2="1">
-          <stop offset="0" stopColor="#3d8bff" />
-          <stop offset="1" stopColor="#b9d8ff" />
+          <stop offset="0" stopColor="#ff7ac4" />
+          <stop offset="0.5" stopColor="#5fd3ff" />
+          <stop offset="1" stopColor="#8f6bff" />
         </linearGradient>
         <linearGradient id={`${id}-fill`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#3d8bff" stopOpacity="0.5" />
-          <stop offset="1" stopColor="#3d8bff" stopOpacity="0" />
+          <stop offset="0" stopColor="#b39aff" stopOpacity="0.28" />
+          <stop offset="1" stopColor="#9ae8ff" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={`${d}L${last[0]},${H}L0,${H}Z`} fill={`url(#${id}-fill)`} />
       <path className="area-line" d={d} fill="none" stroke={`url(#${id}-line)`} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <circle className="area-dot" cx={last[0]} cy={last[1]} r="5" fill="#fff" />
+      <circle className="area-dot" cx={last[0]} cy={last[1]} r="5" fill="#fff" stroke="#8f6bff" strokeWidth="3" />
     </svg>
   );
 }

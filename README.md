@@ -238,28 +238,30 @@ ffmpeg and a copy of playwright-core.
 
 ## The look
 
-Deep Base blue with light moving through it. What sits on top is plain:
-see-through panels in one tone, with no outlines and no shine.
+Quiet, the way short-video apps are: the feed is black and the clip does the
+talking. Everything off the feed (sheets, pages, the home page) is white.
 
-- The things you can hold are 3D. A lucky cat, the Japanese shop charm that
-  waves money in, is the mark and looks over the buy panel. Gold coins have a
-  hole through them, like a five-yen piece.
-- One thing on each screen is solid: the button that buys, in white. Blue
-  stays in the light behind it. The hold-to-buy button fills with light blue
-  from the left while it is held.
-- The tabs float: a dark see-through capsule over whatever is on screen.
-- The icons beside a clip are bare, the way short-video apps draw them.
-- A buy ends on "PopChing!": the screen turns blue, the cat comes up with
-  coins around it, a till sounds, and the receipt sits underneath.
-  The sound can be turned off in the wallet sheet.
+- The icons beside a clip are bare and white, straight on the video.
+- The stock rides along as one small dark tag above the creator's name: its
+  logo, price, the day's move and a "Buy $5" chip.
+- Whatever buys or makes something is hologram foil, the shine on a
+  collector's card, in pink, sky, lemon and lilac. Nothing else has colour.
+  The mark is a play sign cut into a tile of foil.
+- The hold-to-buy button is pale foil that comes to full colour, left to
+  right, while it is held.
+- The tabs are a plain bar along the bottom: black under the feed, white
+  elsewhere.
+- A buy ends on a white sheet: the creator and you side by side in a burst
+  of foil ("You and Aoi both hold NVDA"), a till sounds, and the receipt
+  sits underneath. The sound can be turned off in the wallet sheet.
 - A creator is shown as their initial inside a ring of colour.
 - A market board draws the price as candles, with every listed stock running
   past on a tape.
 - Up is green and down is red, always with an arrow.
+- The lettering is Onest.
 
 There is no Japanese lettering in the look; Japanese is one of the app's two
-languages. The cat and coins are rendered from a small 3D scene and kept as
-pictures in `web/public/brand/`.
+languages.
 
 PopChing was called Stock Up while it was being built. The contract, the
 repository and some names in the code still carry the old name.

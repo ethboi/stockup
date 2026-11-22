@@ -17,7 +17,6 @@ import { claimTrial } from "@/lib/trial";
 import type { CallView, StockView } from "@/lib/types";
 import { useMe, useNames, useWallets } from "@/lib/wallets";
 import { Avatar } from "./Avatar";
-import { Coins } from "./Coins";
 import { CloseIcon } from "./icons";
 
 const AMOUNTS = [5, 20, 50];
@@ -144,33 +143,23 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
     const paid = Number(formatUnits(phase.result.usdcIn, USDC_DECIMALS));
     const feePaid = Number(formatUnits(phase.result.fee, USDC_DECIMALS));
     return (
-      // PopChing: the screen turns blue, the cat comes up with coins around it,
-      // and the receipt sits on glass underneath.
-      <div className="win" role="dialog" aria-modal="true" aria-label={t("bought")}>
-        <div className="win-top">
-          <h2 className="win-title">{t("bought")}</h2>
+      // PopChing: the clip dims, and a white sheet comes up with the creator and
+      // you side by side in a burst of foil, then the receipt.
+      <div className="win" role="dialog" aria-modal="true" aria-label={t("bought")} onClick={onClose}>
+        <div className="sheet win-sheet receipt" onClick={(e) => e.stopPropagation()}>
+          <div className="win-pair" aria-hidden="true">
+            {call && !own && <Avatar address={call.creator} />}
+            <span className="win-you">{t("you")}</span>
+          </div>
+          <h2 className="win-title">
+            {call && !own ? t("bothHold", { name: creator, ticker: stock.ticker }) : t("bought")}
+          </h2>
           <p className="win-sub">
             {t(TRIAL ? "boughtLineTrial" : "boughtLine", { n: shares(got), ticker: stock.ticker })}
           </p>
-        </div>
+          {/* With no creator beside you, the sheet says where the buy came from. */}
+          {(own || !call) && <p className="win-sub">{call ? through : t("direct")}</p>}
 
-        <div className="win-stage" aria-hidden="true">
-          <span className="win-glow" />
-          <Coins />
-          <span className="win-cat" />
-        </div>
-
-        <div className="receipt">
-          <p className="receipt-head">
-            {call && <Avatar address={call.creator} />}
-            <span className="receipt-id">
-              <b>{stock.ticker}</b>
-              <small>{call ? through : t("direct")}</small>
-            </span>
-            <span className="receipt-no">
-              {t("receipt")} No. {String(call?.id ?? 0).padStart(4, "0")}
-            </span>
-          </p>
           <dl className="receipt-lines">
             <div>
               <dt>{t("got")}</dt>

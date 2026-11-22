@@ -13,7 +13,7 @@ import { StockLogo } from "./StockLogo";
 import type { CallView, StockView } from "@/lib/types";
 import { useNames } from "@/lib/wallets";
 import { Avatar } from "./Avatar";
-import { Candles, Spark } from "./Chart";
+import { Candles } from "./Chart";
 import { BuyersIcon, CheckIcon, FallIcon, PlayIcon, RiseIcon, ShareIcon, SoundOffIcon, SoundOnIcon } from "./icons";
 
 /** An arrow and a figure, so a move never rests on colour alone. */
@@ -46,8 +46,8 @@ export type SlideProps = {
 /**
  * One clip in the feed. A creator's call plays their video, with their name,
  * their words and the stock laid over it. A stock nobody has called yet gets
- * a market board drawn from its numbers instead. Either way the dock at the
- * bottom is where it is bought.
+ * a market board drawn from its numbers instead. On a clip the stock rides
+ * along as a small tag with a buy chip; a board gets a full-width button.
  */
 export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview }: SlideProps) {
   const { lang, t } = useLang();
@@ -230,6 +230,38 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
       <div className="bottom">
         <div className="over">
           <div className="meta">
+            {/* On a clip, the stock rides along as a small tag above the creator's name. */}
+            {video && (
+              <div className="tag" data-sold={sold}>
+                <StockLogo ticker={stock.ticker} className="token" />
+                <span className="tag-id">
+                  <b>{stock.ticker}</b>
+                  <small>{name}</small>
+                </span>
+                <span className="tag-px">
+                  <b>{usd(sharePrice)}</b>
+                  <small className={up ? "lit-up" : "lit-down"}>
+                    <Move value={stock.change} />
+                  </small>
+                </span>
+                {!sold && canBuy && (
+                  <button
+                    type="button"
+                    className="tag-buy"
+                    onClick={onBuy}
+                    aria-label={t("buyOf", { usd: "$5", ticker: stock.ticker })}
+                  >
+                    {t("buyShort", { usd: "$5" })}
+                  </button>
+                )}
+              </div>
+            )}
+            {video && (sold || !canBuy) && (
+              <p className="closed">
+                {!canBuy ? t("notHere") : call && isTrialWallet(call.creator) ? t("closedOwn") : t("closedLink")}
+              </p>
+            )}
+
             {call ? (
               <>
                 {/* The clips a test chain starts with are examples, and say so. */}
@@ -302,38 +334,20 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
           </aside>
         </div>
 
-        <div className="dock">
-          {/* The lucky cat looks over the dock wherever there is something to buy. */}
-          {!sold && canBuy && <span className="peek" aria-hidden="true" />}
-          {video && (
-            <div className="strip">
-              <StockLogo ticker={stock.ticker} className="token" />
-              <span className="strip-id">
-                <b>{stock.ticker}</b>
-                <small>{name}</small>
-              </span>
-              <span className={up ? "lit-up" : "lit-down"}>
-                <Spark candles={candles} />
-              </span>
-              <span className="strip-px">
-                <b>{usd(sharePrice)}</b>
-                <small className={up ? "lit-up" : "lit-down"}>
-                  <Move value={stock.change} /> {t("today")}
-                </small>
-              </span>
-            </div>
-          )}
-
-          {sold ? (
-            <p className="closed">{call && isTrialWallet(call.creator) ? t("closedOwn") : t("closedLink")}</p>
-          ) : !canBuy ? (
-            <p className="closed">{t("notHere")}</p>
-          ) : (
-            <button type="button" className="buy" onClick={onBuy}>
-              {t("buyOf", { usd: "$5", ticker: stock.ticker })}
-            </button>
-          )}
-        </div>
+        {/* A market board has no clip to ride on, so it gets a full-width button. */}
+        {!video && (
+          <div className="dock">
+            {sold ? (
+              <p className="closed">{call && isTrialWallet(call.creator) ? t("closedOwn") : t("closedLink")}</p>
+            ) : !canBuy ? (
+              <p className="closed">{t("notHere")}</p>
+            ) : (
+              <button type="button" className="buy" onClick={onBuy}>
+                {t("buyOf", { usd: "$5", ticker: stock.ticker })}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {video && (
