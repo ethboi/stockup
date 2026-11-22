@@ -7,7 +7,8 @@ const KEY = "55399a613961164eff8c9af60ca31e7e";
 const EXTRA = ["/llms.txt"]; // add /llms-full.txt, /facts.md, /facts.json when the site has them
 
 const xml = await (await fetch(`https://${HOST}/sitemap.xml`)).text();
-const urls = [...new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]))];
+// One sitemap lists both names; each name is told about its own pages only.
+const urls = [...new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]))].filter((u) => new URL(u).host === HOST);
 urls.push(...EXTRA.map((p) => `https://${HOST}${p}`));
 const keyCheck = await fetch(`https://${HOST}/${KEY}.txt`);
 if (!keyCheck.ok || (await keyCheck.text()).trim() !== KEY) {
