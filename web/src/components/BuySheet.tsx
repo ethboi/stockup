@@ -149,7 +149,9 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
       <div className="win" role="dialog" aria-modal="true" aria-label={t("bought")}>
         <div className="win-top">
           <h2 className="win-title">{t("bought")}</h2>
-          <p className="win-sub">{t("boughtLine", { n: shares(got), ticker: stock.ticker })}</p>
+          <p className="win-sub">
+            {t(TRIAL ? "boughtLineTrial" : "boughtLine", { n: shares(got), ticker: stock.ticker })}
+          </p>
         </div>
 
         <div className="win-stage" aria-hidden="true">
