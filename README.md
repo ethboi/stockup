@@ -70,11 +70,12 @@ Not done yet:
 - The contract is not deployed to Base mainnet
 - On the public test network only the guest wallet has been tried. A browser
   wallet and Base Account are offered there too, untested
-- The example clips are picture clips for now: each example creator's selfie
-  with a slow push-in and their words as captions. The six creators are
-  invented and their pictures are made with AI, and the app marks every one
-  of their clips "Example clip, made with AI". Talking videos of the same six
-  are to be made from the prompts in `web/samples/people/people.json`
+- The example clips are made with AI. The six creators are invented, their
+  pictures come from an image model, and their talking videos from a video
+  model given those pictures and a script (prompts in
+  `web/samples/people/people.json`). The app marks every one of their clips
+  "Example clip, made with AI". The clips were checked by eye from their
+  frames; nobody has yet listened to what each one says
 - Builder Code credit, paid network fees and buying with no wallet pop-up are
   untested
 - Names for wallets (Base names, Farcaster)
@@ -196,9 +197,13 @@ then reads it back, checks that the bytes match the hash and that it is a
 video, and only then copies it to `videos/<hash>`, the one place clips play
 from. An upload nobody confirms deletes itself after a day.
 
-`web/samples/people/render.cjs` renders the six example clips from the
-pictures in `web/samples/people/pictures/` (`build.cjs` beside it holds the
-creators, their lines and the prompts). `web/samples/make/` is the older
+The six example clips in `web/samples/` are talking videos made by
+`web/samples/people/render-videos.cjs`, which hands each creator's two
+pictures and prompt to a video model on a rented machine (it costs money and
+needs another project on this machine, see the file). `render.cjs` beside it
+is the fallback with no such cost: a picture clip of each creator, their
+selfie with a slow push-in and their words as captions. `build.cjs` holds the
+creators, their lines and the prompts, and `web/samples/make/` is the older
 renderer for clips with no person in them. It needs
 ffmpeg and a copy of playwright-core.
 
