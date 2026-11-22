@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Noto_Sans_JP } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import "./feed.css";
 
@@ -14,6 +15,10 @@ const jp = Noto_Sans_JP({
   display: "swap",
   preload: false,
 });
+
+// Google Analytics loads only when NEXT_PUBLIC_GA_ID holds a measurement ID (G-...), which is
+// set for the hosted site in Vercel. Local builds leave it out. It counts page visits only.
+const GA_ID = /^G-[A-Z0-9]+$/.test(process.env.NEXT_PUBLIC_GA_ID ?? "") ? process.env.NEXT_PUBLIC_GA_ID : undefined;
 
 export const metadata: Metadata = {
   title: "PopChing",
@@ -36,7 +41,17 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${ui.variable} ${jp.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {GA_ID && (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');`}
+            </Script>
+          </>
+        )}
+      </body>
     </html>
   );
 }
