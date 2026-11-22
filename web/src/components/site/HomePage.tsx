@@ -1,56 +1,56 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
-import { CheckIcon, HoldingsIcon, HomeIcon, PlusIcon } from "@/components/icons";
+import { useMemo } from "react";
+import { HoldingsIcon, HomeIcon, PlusIcon } from "@/components/icons";
 import { LogoMark } from "@/components/Logo";
-import { Slide } from "@/components/Slide";
+import { Move, Slide } from "@/components/Slide";
+import { StockLogo } from "@/components/StockLogo";
 import { APP_NAME } from "@/lib/brand";
-import { IS_PRETEND, READY, TRIAL } from "@/lib/chain";
-import { day } from "@/lib/format";
+import { IS_PRETEND, MODE, TRIAL } from "@/lib/chain";
+import { usd } from "@/lib/format";
 import { appLink } from "@/lib/hosts";
-import { useFeed } from "@/lib/hooks";
+import { useFeed, useReducedMotion } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
-import { isTrialWallet } from "@/lib/names";
-import type { CallView, StockView } from "@/lib/types";
+import { isExample, isTrialWallet } from "@/lib/names";
+import type { StockView } from "@/lib/types";
+import { ClipCard, type Clip } from "./ClipCard";
+import { HoldDemo, SoldDemo } from "./Demos";
 
-type Showcase = { call: CallView; stock: StockView; canBuy: boolean; at: number };
+type Showcase = { clips: Clip[]; stocks: StockView[]; canBuy: boolean };
 
-/** The clip the page shows off: the open call most people have bought through. */
+/** How many clips the wall holds. */
+const WALL = 6;
+
+/** What the page shows off: the open clips most people have bought through, and every listed stock. */
 function useShowcase(): Showcase | null {
   const { data } = useFeed();
   return useMemo(() => {
     if (!data) return null;
-    const call = data.calls
+    const stocks = new Map(data.stocks.map((s) => [s.ticker, s]));
+    const clips = data.calls
       // Never a visitor's own trial clip: this page shows what everyone sees.
-      .filter((c) => c.open && c.video && !isTrialWallet(c.creator))
-      .sort((a, b) => b.buyers - a.buyers || b.id - a.id)[0];
-    const stock = call && data.stocks.find((s) => s.ticker === call.ticker);
-    return call && stock ? { call, stock, canBuy: data.canBuy, at: data.at } : null;
+      .filter((c) => c.open && c.video && !isTrialWallet(c.creator) && stocks.has(c.ticker))
+      .sort((a, b) => b.buyers - a.buyers || b.id - a.id)
+      .slice(0, WALL)
+      .map((call) => ({ call, stock: stocks.get(call.ticker)! }));
+    return { clips, stocks: data.stocks, canBuy: data.canBuy };
   }, [data]);
 }
 
-const REDUCE = "(prefers-reduced-motion: reduce)";
-
-function useReducedMotion(): boolean {
-  return useSyncExternalStore(
-    (changed) => {
-      const media = window.matchMedia(REDUCE);
-      media.addEventListener("change", changed);
-      return () => media.removeEventListener("change", changed);
-    },
-    () => window.matchMedia(REDUCE).matches,
-    () => false,
-  );
-}
+/** Where the build is: trial mode, then Base's test network, then Base. */
+const STAGES = ["homeStageTrial", "homeStageTest", "homeStageBase"] as const;
+const STAGE_NOW = TRIAL ? 0 : MODE === "base" ? 2 : 1;
 
 /**
- * The home page: what PopChing is, in one screen and three short sections,
- * with the app itself playing in a phone beside the headline.
+ * The home page. One screen of words, and under it the app itself: prices
+ * running past, the clips on the feed playing, and its two rules to try by
+ * hand. The app also plays in a phone beside the headline.
  */
 export function HomePage() {
   const { lang, setLang, t } = useLang();
   const show = useShowcase();
   const open = appLink("/");
+  const top = show?.clips[0] ?? null;
 
   return (
     <div className="site">
@@ -98,7 +98,7 @@ export function HomePage() {
           </div>
 
           <div className="hero-art">
-            <Phone show={show} href={show ? appLink(`/c/${show.call.id}`) : open} />
+            <Phone show={top} canBuy={show?.canBuy ?? true} href={top ? appLink(`/c/${top.call.id}`) : open} />
             {/* The lucky cat stands by the phone, with a few coins in the air. */}
             <span className="hero-cat" aria-hidden="true" />
             <span className="hero-coin" data-n="1" aria-hidden="true" />
@@ -107,96 +107,50 @@ export function HomePage() {
           </div>
         </section>
 
-        <section className="band" id="how">
-          <div className="site-in">
-            <h2>{t("homeHow")}</h2>
-            <ol className="how-list">
-              <li>
-                <h3>{t("homeStep1")}</h3>
-                <p>{t("homeStep1Body")}</p>
-              </li>
-              <li>
-                <h3>{t("homeStep2")}</h3>
-                <p>{t("homeStep2Body")}</p>
-              </li>
-              <li>
-                <h3>{t("homeStep3")}</h3>
-                <p>{t("homeStep3Body")}</p>
-              </li>
+        <Tape stocks={show?.stocks ?? []} />
+
+        <section className="site-in wall">
+          <div className="wall-head">
+            <h2>{t("homeFeed")}</h2>
+            {/* The clips a test build starts with are examples, and the page says so beside them. */}
+            {show?.clips.some((clip) => isExample(clip.call.creator)) && <p>{t("homeFeedExamples")}</p>}
+          </div>
+          <div className="wall-row">
+            {show
+              ? show.clips.map((clip) => (
+                  <ClipCard key={clip.call.id} clip={clip} href={appLink(`/c/${clip.call.id}`)} />
+                ))
+              : // The cards' places, until the feed has answered.
+                Array.from({ length: WALL }, (_, i) => <div key={i} className="clip" />)}
+          </div>
+        </section>
+
+        <section className="site-in try" id="how">
+          <h2 className="visually-hidden">{t("homeHow")}</h2>
+          <HoldDemo stock={top?.stock ?? null} />
+          <SoldDemo clip={show?.clips[1] ?? top} />
+        </section>
+
+        <section className="site-in outro">
+          <div className="outro-words">
+            <h2>{t("homeCreators")}</h2>
+            <p>{t("homeCreatorsBody")}</p>
+            <a className="site-pill site-pill-big" href={appLink("/new")}>
+              {t("postClip")}
+            </a>
+          </div>
+
+          <div className="stages">
+            <h3>{t("homeStatus")}</h3>
+            <ol>
+              {STAGES.map((key, i) => (
+                <li key={key} data-state={i < STAGE_NOW ? "done" : i === STAGE_NOW ? "now" : "next"}>
+                  {t(key)}
+                  {i === STAGE_NOW && <small>{t("homeStageNow")}</small>}
+                </li>
+              ))}
             </ol>
-          </div>
-        </section>
-
-        <section className="band">
-          <div className="site-in rules">
-            <h2>{t("homeRulesTitle")}</h2>
-            <ul className="rules-list">
-              <li>
-                {/* The same tags the app puts on a clip. */}
-                <span className="proof">
-                  <CheckIcon />
-                  {t("holds", { band: `$${(show?.call.band || 100).toLocaleString("en-US")}+` })}
-                </span>
-                <div>
-                  <h3>{t("homeRule1")}</h3>
-                  <p>{t("homeRule1Body")}</p>
-                </div>
-              </li>
-              <li>
-                <span className="proof" data-sold="true">
-                  {t("sold")}
-                </span>
-                <div>
-                  <h3>{t("homeRule2")}</h3>
-                  <p>{t("homeRule2Body")}</p>
-                </div>
-              </li>
-              <li>
-                {/* An example clip has no date of its own, so the tag shows today's. */}
-                <span className="rules-date">
-                  {show ? t("calledOn", { date: day(show.call.postedAt || Math.floor(show.at / 1000), lang) }) : "…"}
-                </span>
-                <div>
-                  <h3>{t("homeRule3")}</h3>
-                  <p>{t("homeRule3Body")}</p>
-                </div>
-              </li>
-            </ul>
-          </div>
-        </section>
-
-        {IS_PRETEND && (
-          <section className="band" id="status">
-            <div className="site-in status">
-              <div className="status-words">
-                <h2>{t("homeStatus")}</h2>
-                <p>{t("homeStatusBody")}</p>
-              </div>
-              <dl className="status-list">
-                <div data-now="true">
-                  <dt>{t("homeNow")}</dt>
-                  <dd>{READY ? t("homeNowBody") : t("homeNowSoon")}</dd>
-                </div>
-                <div>
-                  <dt>{t("homeNext")}</dt>
-                  <dd>{READY ? t("homeNextBody") : t("homeNextSoon")}</dd>
-                </div>
-              </dl>
-            </div>
-          </section>
-        )}
-
-        <section className="band">
-          <div className="site-in">
-            <div className="creators">
-              <div>
-                <h2>{t("homeCreators")}</h2>
-                <p>{t("homeCreatorsBody")}</p>
-              </div>
-              <a className="site-pill site-pill-big" href={appLink("/new")}>
-                {t("postClip")}
-              </a>
-            </div>
+            <p>{t("homeStatusBody")}</p>
           </div>
         </section>
       </main>
@@ -212,6 +166,32 @@ export function HomePage() {
           {IS_PRETEND ? t("homeSmallTest") : t("homeSmall")}
         </p>
       </footer>
+
+      {/* On a phone the way into the app stays in reach, under the thumb. */}
+      <a className="cta site-stick" href={open}>
+        {t("homeOpen")}
+      </a>
+    </div>
+  );
+}
+
+/** Every listed stock running past with its price today, like the board over a trading floor. */
+function Tape({ stocks }: { stocks: StockView[] }) {
+  return (
+    <div className="site-tape" aria-hidden="true">
+      {/* Written out twice, so the run can loop without a seam. */}
+      <div className="site-tape-run">
+        {[...stocks, ...stocks].map((s, i) => (
+          <span key={i}>
+            <StockLogo ticker={s.ticker} className="tape-logo" />
+            <b>{s.ticker}</b>
+            <span>{usd(s.price / s.multiplier)}</span>
+            <span className={s.change >= 0 ? "lit-up" : "lit-down"}>
+              <Move value={s.change} />
+            </span>
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -221,7 +201,7 @@ export function HomePage() {
  * feed behind it, shrunk to fit and made untouchable: a tap anywhere on it
  * opens the clip in the app.
  */
-function Phone({ show, href }: { show: Showcase | null; href: string }) {
+function Phone({ show, canBuy, href }: { show: Clip | null; canBuy: boolean; href: string }) {
   const { t } = useLang();
   const reduced = useReducedMotion();
 
@@ -252,7 +232,7 @@ function Phone({ show, href }: { show: Showcase | null; href: string }) {
                   stock={show.stock}
                   call={show.call}
                   active
-                  canBuy={show.canBuy}
+                  canBuy={canBuy}
                   onBuy={() => {}}
                   still={reduced}
                   preview

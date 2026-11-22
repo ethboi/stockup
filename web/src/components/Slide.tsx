@@ -17,7 +17,7 @@ import { Candles, Spark } from "./Chart";
 import { BuyersIcon, CheckIcon, FallIcon, PlayIcon, RiseIcon, ShareIcon, SoundOffIcon, SoundOnIcon } from "./icons";
 
 /** An arrow and a figure, so a move never rests on colour alone. */
-function Move({ value, digits = 2 }: { value: number; digits?: number }) {
+export function Move({ value, digits = 2 }: { value: number; digits?: number }) {
   return (
     <>
       {value >= 0 ? <RiseIcon className="tri" /> : <FallIcon className="tri" />}

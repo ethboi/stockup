@@ -153,28 +153,11 @@ const en = {
   homeTitle1: "Watch the clip.",
   homeTitle2: "Buy the stock.",
   homeLede:
-    "Short videos from people who hold the stock they talk about. Every clip has a button that buys $5 of it on Base. If the creator sells, the button stops working.",
+    "Short videos from people who hold the stock they talk about. One button on every clip buys $5 of it on Base.",
   homeTest: "Test build on Base's test network. The stocks and dollars are pretend, so no real money moves.",
   homeNotUs: "Anyone can watch. Buying is not available in the US.",
-  homeStep1: "Watch",
-  homeStep1Body:
-    "A creator talks about a stock they hold. The clip shows how much they hold and the price when they posted.",
-  homeStep2: "Buy from $5",
-  homeStep2Body: "Press and hold to buy $5, $20 or $50 with USDC on Base. The stock goes to your own wallet.",
-  homeStep3: "Post your own",
-  homeStep3Body: "Once you hold a stock, you can post a clip about it with your own buy button.",
-  homeRulesTitle: "What keeps a clip honest",
-  homeRule1: "The creator has to hold it",
-  homeRule1Body:
-    "A buy button works only while the creator's wallet holds the stock. It is checked on Base at every buy.",
-  homeRule2: "Selling shows",
-  homeRule2Body: "If the creator sells, the clip is marked Sold and its button closes.",
-  homeRule3: "Every clip is dated",
-  homeRule3Body:
-    "Posting records the time on Base. The price then and the move since are on the clip, and it can't be edited or deleted.",
   homeCreators: "Hold a stock? Post a clip.",
-  homeCreatorsBody:
-    "You earn 1% of every buy made through your clip, paid to your wallet at once. You need about $10 of the stock to post.",
+  homeCreatorsBody: "You earn 1% of every buy made through it. $10 of the stock is enough to post.",
   homeSmall:
     "Clips are their creators' own views, not investment advice. Stock tokens can lose value. Buying is not available in the US.",
   about: "About PopChing",
@@ -198,17 +181,7 @@ const en = {
   pitchBodyTest:
     "A creator's link only works while their own wallet holds the stock. If they sell, the link closes. This is the test build, so the stocks and dollars are pretend.",
   homeStatus: "Where it stands",
-  homeStatusBody:
-    "PopChing is being built in the open for Stocks Maxxing, Base's season for apps on tokenized stocks. It runs until 5 December 2026.",
-  homeNow: "Today",
-  homeNowBody:
-    "The test build is live on Base's test network. Open it as a guest and you get $100 of pretend dollars to buy pretend stock with. Prices are the real ones.",
-  homeNowSoon:
-    "The app is open in trial mode. Claim $100 of pretend dollars, buy at the real prices and post a clip of your own. The trial runs in your browser, so nothing in it is on a chain yet.",
-  homeNext: "Next",
-  homeNextBody: "The same contract on Base, with real stock tokens and real buys from $5.",
-  homeNextSoon:
-    "The contract on Base's test network, then on Base itself, with real stock tokens and real buys from $5.",
+  homeStatusBody: "Built in the open for Stocks Maxxing, Base's season for apps on tokenized stocks, which runs until 5 December 2026.",
   homeSmallTest:
     "This is a test build: nothing here is real stock or real money. The clips are examples made with AI, and the people in them are not real.",
 
@@ -235,6 +208,19 @@ const en = {
   pitchBodyTrial:
     "A creator's link only works while their own wallet holds the stock. If they sell, the link closes. This is trial mode: the dollars are pretend and nothing goes on a chain.",
   homeTrial: "Open in trial mode: pretend dollars at real prices. No real money moves.",
+
+  homeFeed: "On the feed now",
+  homeFeedExamples: "Example clips, made with AI. The people in them are not real.",
+  homeTryHold: "Hold to buy",
+  homeTryHoldBody: "Press and hold. $5 of the stock goes to your own wallet.",
+  homeTryHoldNote: "A demo. Nothing is bought on this page.",
+  homeTrySell: "Sell, and the button closes",
+  homeTrySellBody: "A clip's button only works while its creator holds the stock. Base checks at every buy.",
+  homeTrySwitch: "{name} sells",
+  homeStageTrial: "Trial mode",
+  homeStageTest: "Base test network",
+  homeStageBase: "Base",
+  homeStageNow: "Now",
 } as const;
 
 type Key = keyof typeof en;
@@ -380,25 +366,11 @@ const ja: Record<Key, string> = {
   homeTitle1: "動画を見る。",
   homeTitle2: "株を買う。",
   homeLede:
-    "自分が持っている株について語る人たちのショート動画。どの動画にも、その株をBaseで5ドル分買えるボタンが付いています。投稿者が売ると、ボタンは使えなくなります。",
+    "自分が持っている株について語る人たちのショート動画。どの動画にも、その株をBaseで5ドル分買えるボタンが付いています。",
   homeTest: "Baseのテストネットワークで動くテスト版です。株もドルも本物ではなく、実際のお金は動きません。",
   homeNotUs: "視聴はどなたでもできます。米国からは購入できません。",
-  homeStep1: "見る",
-  homeStep1Body: "投稿者が自分の保有株について話します。動画には保有額の目安と、投稿時の価格が表示されます。",
-  homeStep2: "5ドルから買う",
-  homeStep2Body: "ボタンを長押しして、Base上のUSDCで5ドル、20ドル、50ドル分を購入。株は自分のウォレットに届きます。",
-  homeStep3: "自分も投稿する",
-  homeStep3Body: "株を持てば、自分の購入ボタンが付いた動画を投稿できます。",
-  homeRulesTitle: "動画の信頼を支える仕組み",
-  homeRule1: "投稿者は保有が必須",
-  homeRule1Body: "購入ボタンは、投稿者のウォレットがその株を持っている間だけ使えます。購入のたびにBase上で確認されます。",
-  homeRule2: "売れば分かる",
-  homeRule2Body: "投稿者が売ると、動画に「売却済」と表示され、ボタンは閉じます。",
-  homeRule3: "すべての動画に日付",
-  homeRule3Body: "投稿時刻はBaseに記録されます。そのときの価格とその後の値動きが動画に表示され、編集も削除もできません。",
   homeCreators: "株を持っていますか？動画を投稿しましょう。",
-  homeCreatorsBody:
-    "あなたの動画を通じた購入ごとに、1%がすぐにあなたのウォレットへ支払われます。投稿には、その株を約10ドル分保有している必要があります。",
+  homeCreatorsBody: "あなたの動画を通じた購入ごとに1%を受け取れます。その株を10ドル分持っていれば投稿できます。",
   homeSmall: "動画は投稿者個人の見解であり、投資助言ではありません。株式トークンは値下がりすることがあります。米国からは購入できません。",
   about: "PopChingについて",
   hackathon: "BaseのStocks Maxxingハッカソンのために作りました",
@@ -421,17 +393,7 @@ const ja: Record<Key, string> = {
   pitchBodyTest:
     "クリエイターのリンクは、本人がその株を保有している間だけ使えます。売却すればリンクは終了。これはテスト版なので、株もドルも本物ではありません。",
   homeStatus: "現在の状況",
-  homeStatusBody:
-    "PopChingは、Baseのトークン化株式アプリの企画「Stocks Maxxing」に向けて公開しながら開発しています。期間は2026年12月5日までです。",
-  homeNow: "いま",
-  homeNowBody:
-    "テスト版がBaseのテストネットワークで動いています。ゲストで開くと、テスト用の100ドルで株を試し買いできます。価格は実際の値です。",
-  homeNowSoon:
-    "アプリをお試しモードで公開しています。お試し用の100ドルを受け取り、実際の価格で購入して、自分のクリップも投稿できます。お試しはブラウザの中だけで動くので、チェーンにはまだ何も記録されません。",
-  homeNext: "次に",
-  homeNextBody: "同じコントラクトをBaseで動かし、本物の株式トークンを5ドルから買えるようにします。",
-  homeNextSoon:
-    "まずBaseのテストネットワークでコントラクトを動かし、その後Base本体で本物の株式トークンを5ドルから買えるようにします。",
+  homeStatusBody: "Baseのトークン化株式アプリの企画「Stocks Maxxing」(2026年12月5日まで)に向けて、公開しながら開発しています。",
   homeSmallTest:
     "これはテスト版で、本物の株もお金も扱っていません。動画はAIで作成したサンプルで、登場する人物は実在しません。",
 
@@ -458,6 +420,19 @@ const ja: Record<Key, string> = {
   pitchBodyTrial:
     "クリエイターのリンクは、本人がその株を保有している間だけ使えます。売却すればリンクは終了。いまはお試しモードなので、ドルは架空で、チェーンには何も記録されません。",
   homeTrial: "お試しモードで公開中です。架空のドルを使い、価格は実際の値。実際のお金は動きません。",
+
+  homeFeed: "いまフィードで",
+  homeFeedExamples: "AIで作成したサンプル動画です。登場する人物は実在しません。",
+  homeTryHold: "長押しで購入",
+  homeTryHoldBody: "ボタンを長押しすると、5ドル分の株が自分のウォレットに届きます。",
+  homeTryHoldNote: "デモです。このページでは何も購入されません。",
+  homeTrySell: "売れば、ボタンは閉じる",
+  homeTrySellBody: "購入ボタンが使えるのは、投稿者がその株を保有している間だけ。購入のたびにBaseで確認されます。",
+  homeTrySwitch: "{name}が売却",
+  homeStageTrial: "お試し",
+  homeStageTest: "テストネット",
+  homeStageBase: "Base",
+  homeStageNow: "いま",
 };
 
 const dictionaries: Record<Lang, Record<Key, string>> = { en, ja };

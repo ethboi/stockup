@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "samples": "node scripts/upload-samples.mjs"
+    "samples": "node scripts/upload-samples.mjs",
+    "previews": "node scripts/make-previews.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.1",

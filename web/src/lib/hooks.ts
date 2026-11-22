@@ -73,3 +73,18 @@ export function useMounted(): boolean {
 }
 
 const never = () => () => {};
+
+const REDUCE = "(prefers-reduced-motion: reduce)";
+
+/** True when the visitor has asked their device for less motion. */
+export function useReducedMotion(): boolean {
+  return useSyncExternalStore(
+    (changed) => {
+      const media = window.matchMedia(REDUCE);
+      media.addEventListener("change", changed);
+      return () => media.removeEventListener("change", changed);
+    },
+    () => window.matchMedia(REDUCE).matches,
+    () => false,
+  );
+}

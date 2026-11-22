@@ -49,6 +49,17 @@ export function faceOf(address: string): string | undefined {
   return local.get(address.toLowerCase())?.face;
 }
 
+/**
+ * A small silent copy of an example creator's clip, and its first clear
+ * frame, for places that show several clips at once (see public/people/clips).
+ */
+export function previewOf(address: string): { video: string; still: string } | undefined {
+  const face = faceOf(address);
+  if (!face) return undefined;
+  const at = face.replace("/people/", "/people/clips/").replace(/\.webp$/, "");
+  return { video: `${at}.mp4`, still: `${at}.webp` };
+}
+
 /** True for the example creators a test chain is set up with. Their clips are made with AI. */
 export function isExample(address: string): boolean {
   return !!local.get(address.toLowerCase())?.face;

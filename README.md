@@ -113,8 +113,10 @@ Open http://localhost:3000. The site offers three test wallets: a buyer and
 two creators who already hold stock and have clips posted. No browser wallet
 is needed.
 
-The home page is at http://localhost:3000/home. It shows the feed's top clip
-playing in a phone, so it needs the chain running too.
+The home page is at http://localhost:3000/home. It plays the clips on the
+feed, so it needs the chain running too. For the example creators it plays
+small silent copies kept in `web/public/people/clips/`; after rendering an
+example clip again, remake them with `pnpm previews` (needs ffmpeg).
 
 To open it on a phone on the same network, put the computer's address in
 `web/.env.local` as `DEV_ORIGINS=192.168.1.20` and open
