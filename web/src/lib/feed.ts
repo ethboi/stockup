@@ -12,6 +12,14 @@ import type { Band, CallView, Feed, StockView } from "./types";
 export const publicClient = createPublicClient({ chain, transport: fallback(RPC_URLS.map((url) => http(url))) });
 
 const PAGE = 200n;
+
+/**
+ * The line the browser check (e2e/flow_testnet.cjs) posts its clip with. That
+ * clip is the project's own test, posted on the live test build and sold at
+ * the end of the check; once sold it is left out of the feed, so visitors do
+ * not see it. Keep the two in step.
+ */
+export const TEST_LINE = "Bought it as a guest. Now I hold it too.";
 const NO_VIDEO = `0x${"0".repeat(64)}`;
 
 // Share multipliers always come from the real tokens on Base, because the
@@ -88,6 +96,7 @@ export async function getCalls(stocks: StockView[]): Promise<CallView[]> {
       const ticker = tickerOf(c.stock);
       const stock = ticker ? byTicker.get(ticker) : undefined;
       if (!ticker || !stock) return; // delisted, or its pool is too small today
+      if (!open[i] && c.line === TEST_LINE) return; // the browser check's own clip, done with
       const held = Number(formatUnits(holds[i], STOCK_DECIMALS));
       views.push({
         id: Number(from) + i,
@@ -168,10 +177,10 @@ function exampleCalls(stocks: StockView[]): CallView[] {
  * from the hourly charts. A chart that is slow to come is not waited for: the
  * call goes out without those prices and has them on the next refresh.
  */
-async function withPrices(calls: CallView[]): Promise<CallView[]> {
+export async function withPrices(calls: CallView[], wait = 2500): Promise<CallView[]> {
   const quotes = await getQuotes();
   const tickers = [...new Set(calls.map((c) => c.ticker))];
-  const late = new Promise<null>((r) => setTimeout(() => r(null), 2500));
+  const late = new Promise<null>((r) => setTimeout(() => r(null), wait));
   const charts = new Map(
     await Promise.all(
       tickers.map(async (ticker) => {

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "samples": "node scripts/upload-samples.mjs",
+    "samples": "node scripts/upload-samples.mjs && node scripts/sample-stills.mjs",
     "previews": "node scripts/make-previews.mjs",
     "test": "vitest run",
     "e2e": "node e2e/run.mjs local",

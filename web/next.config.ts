@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   // network: DEV_ORIGINS=192.168.1.20 in .env.local.
   allowedDevOrigins: (process.env.DEV_ORIGINS ?? "").split(",").map((h) => h.trim()).filter(Boolean),
   cacheComponents: true,
+  // The example clips' stills, which the share pictures of clips and creators read from disk (src/og/cards.ts).
+  outputFileTracingIncludes: { "/**": ["./public/og/*.jpg"] },
   partialPrefetching: true,
   turbopack: {
     resolveAlias: {
