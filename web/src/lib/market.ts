@@ -1,4 +1,5 @@
 import "server-only";
+import shipped from "./logos.json";
 import { STOCKS, type Stock } from "./stocks";
 import type { Candle } from "./types";
 
@@ -205,6 +206,13 @@ async function fetchLogos(): Promise<Map<string, string>> {
  * the pictures the token issuer registered, the same ones wallets show.
  */
 export async function getLogos(): Promise<Map<string, string>> {
+  const live = await getLiveLogos();
+  // The addresses as they were when the site was built stand in for any the
+  // live lookup did not return, so a slow GeckoTerminal never costs a logo.
+  return new Map([...Object.entries(shipped as Record<string, string>), ...live]);
+}
+
+async function getLiveLogos(): Promise<Map<string, string>> {
   const slot = cache.logos;
   if (slot && slot.value.size > 0 && Date.now() - slot.at < LOGO_TTL) return slot.value;
   if (slot?.pending) return slot.pending;

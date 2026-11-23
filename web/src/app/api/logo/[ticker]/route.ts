@@ -15,7 +15,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/logo/[ticke
   if (!stock) return new Response("No such stock.", { status: 404 });
 
   const url = (await getLogos()).get(stock.ticker);
-  if (!url) return new Response("No logo.", { status: 404, headers: { "cache-control": "public, max-age=600" } });
+  if (!url) return new Response("No logo.", { status: 404, headers: { "cache-control": "public, max-age=120" } });
 
   try {
     const res = await fetch(url, { cache: "no-store" });
