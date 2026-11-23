@@ -77,40 +77,58 @@ export async function acceptUpload(hash: string): Promise<SaveResult> {
   const hex = hexOf(hash);
   if (!hex) return { ok: false, error: "not-found" };
 
+  // The same bytes stored already (the hash says so): nothing more to check.
   for (const ext of EXTS) {
+    const stored = await blobAt(`videos/${hex}.${ext}`);
+    if (!stored) continue;
     const incoming = await blobAt(`incoming/${hex}.${ext}`);
-    if (!incoming) continue;
-
-    const reject = async (error: Problem): Promise<SaveResult> => {
-      await del(incoming.url).catch(() => {});
-      return { ok: false, error };
-    };
-    if (incoming.size === 0) return reject("empty");
-    if (incoming.size > MAX_VIDEO_BYTES) return reject("too-big");
-
-    const res = await fetch(incoming.url, { cache: "no-store" });
-    if (!res.ok || !res.body) return { ok: false, error: "not-found" };
-    const digest = createHash("sha256");
-    let first: Uint8Array | null = null;
-    for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
-      first ??= chunk;
-      digest.update(chunk);
-    }
-    if (!first || sniff(first) !== ext) return reject("not-video");
-    if (digest.digest("hex") !== hex) return reject("wrong-hash");
-
-    const stored = await copy(incoming.url, `videos/${hex}.${ext}`, {
-      access: "public",
-      addRandomSuffix: false,
-      allowOverwrite: true, // the same bytes, if it was there already
-      contentType: TYPES[ext],
-      cacheControlMaxAge: 365 * 24 * 3600,
-    });
-    await del(incoming.url).catch(() => {});
+    if (incoming) await del(incoming.url).catch(() => {});
     found.set(hex, stored.url);
     return { ok: true, hash: `0x${hex}` };
   }
+
+  // A file the browser has only just put in the store can take a moment to show.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 750));
+    for (const ext of EXTS) {
+      const incoming = await blobAt(`incoming/${hex}.${ext}`);
+      if (incoming) return checkIncoming(hex, ext, incoming);
+    }
+  }
   return { ok: false, error: "not-found" };
+}
+
+/** Reads an uploaded file back, checks it, and moves it to where clips play from. */
+async function checkIncoming(hex: string, ext: Ext, incoming: { url: string; size: number }): Promise<SaveResult> {
+  const reject = async (error: Problem): Promise<SaveResult> => {
+    await del(incoming.url).catch(() => {});
+    return { ok: false, error };
+  };
+  if (incoming.size === 0) return reject("empty");
+  if (incoming.size > MAX_VIDEO_BYTES) return reject("too-big");
+
+  // A query of its own, so no copy cached from an earlier upload of the same name is read.
+  const res = await fetch(`${incoming.url}?check=${Date.now()}`, { cache: "no-store" });
+  if (!res.ok || !res.body) return { ok: false, error: "not-found" };
+  const digest = createHash("sha256");
+  let first: Uint8Array | null = null;
+  for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
+    first ??= chunk;
+    digest.update(chunk);
+  }
+  if (!first || sniff(first) !== ext) return reject("not-video");
+  if (digest.digest("hex") !== hex) return reject("wrong-hash");
+
+  const stored = await copy(incoming.url, `videos/${hex}.${ext}`, {
+    access: "public",
+    addRandomSuffix: false,
+    allowOverwrite: true, // the same bytes, if it was there already
+    contentType: TYPES[ext],
+    cacheControlMaxAge: 365 * 24 * 3600,
+  });
+  await del(incoming.url).catch(() => {});
+  found.set(hex, stored.url);
+  return { ok: true, hash: `0x${hex}` };
 }
 
 export type StoredVideo = { file: string; type: string; size: number } | { url: string };
