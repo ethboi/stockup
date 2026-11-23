@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     // The script that renders the sample videos is run by hand with Node.
     "samples/**",
   ]),
+  // The browser checks are plain Node scripts, run by hand or by e2e/run.mjs.
+  { files: ["e2e/**/*.cjs"], rules: { "@typescript-eslint/no-require-imports": "off" } },
 ]);
 
 export default eslintConfig;

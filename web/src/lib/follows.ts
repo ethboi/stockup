@@ -41,6 +41,9 @@ function subscribe(listener: () => void) {
   return () => void listeners.delete(listener);
 }
 
+/** Everyone this browser follows, lower-cased, read once. */
+export const followsNow = get;
+
 /** Everyone this browser follows, lower-cased. */
 export function useFollows(): string[] {
   return useSyncExternalStore(subscribe, get, () => NONE);

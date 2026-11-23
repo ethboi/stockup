@@ -8,7 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "samples": "node scripts/upload-samples.mjs",
-    "previews": "node scripts/make-previews.mjs"
+    "previews": "node scripts/make-previews.mjs",
+    "test": "vitest run",
+    "e2e": "node e2e/run.mjs local",
+    "e2e:live": "node e2e/run.mjs live",
+    "check": "tsc --noEmit && eslint && vitest run"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.1",
@@ -28,7 +32,9 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "typescript": "^5"
+    "playwright-core": "1.63.0",
+    "typescript": "^5",
+    "vitest": "^3.2.7"
   },
   "packageManager": "pnpm@10.29.1"
 }
