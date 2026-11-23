@@ -1,7 +1,7 @@
 import { loadFixture, time } from "@nomicfoundation/hardhat-toolbox-viem/network-helpers";
 import { expect } from "chai";
 import hre from "hardhat";
-import { encodeFunctionData, getAddress, parseUnits, zeroAddress } from "viem";
+import { encodeFunctionData, getAddress, maxUint256, parseUnits, zeroAddress } from "viem";
 
 const usd = (n: string) => parseUnits(n, 6);
 const shares = (n: string) => parseUnits(n, 8);
@@ -354,6 +354,521 @@ describe("StockUp", () => {
       const { stockUp } = await loadFixture(deploy);
       expect(await stockUp.read.FEE_BPS()).to.equal(100n);
     });
+
+    it("emits StockSet and RouterSet, starting with the router at deployment", async () => {
+      const { stockUp, nvda, router, owner } = await loadFixture(deploy);
+
+      const [deployed] = await stockUp.getEvents.RouterSet({}, { fromBlock: 0n });
+      expect(getAddress(deployed.args.router!)).to.equal(getAddress(router.address));
+
+      await stockUp.write.setStock([nvda.address, 5n]);
+      const [set] = await stockUp.getEvents.StockSet();
+      expect(getAddress(set.args.stock!)).to.equal(getAddress(nvda.address));
+      expect(set.args.floor).to.equal(5n);
+      expect(await stockUp.read.floor([nvda.address])).to.equal(5n);
+
+      await stockUp.write.setRouter([owner.account.address]);
+      const [moved] = await stockUp.getEvents.RouterSet();
+      expect(getAddress(moved.args.router!)).to.equal(getAddress(owner.account.address));
+      expect(getAddress(await stockUp.read.router())).to.equal(getAddress(owner.account.address));
+    });
+
+    it("rejects the zero address for a stock, the router, or at deployment", async () => {
+      const { stockUp, usdc, router, owner } = await loadFixture(deploy);
+      await expect(stockUp.write.setStock([zeroAddress, FLOOR])).to.be.rejectedWith("ZeroAddress");
+      await expect(stockUp.write.setRouter([zeroAddress])).to.be.rejectedWith("ZeroAddress");
+      await expect(
+        hre.viem.deployContract("StockUp", [zeroAddress, router.address, owner.account.address]),
+      ).to.be.rejectedWith("ZeroAddress");
+      await expect(
+        hre.viem.deployContract("StockUp", [usdc.address, zeroAddress, owner.account.address]),
+      ).to.be.rejectedWith("ZeroAddress");
+      await expect(hre.viem.deployContract("StockUp", [usdc.address, router.address, zeroAddress])).to.be.rejectedWith(
+        "OwnableInvalidOwner",
+      );
+    });
+
+    it("hands ownership over in two steps", async () => {
+      const { stockUp, nvda, owner, buyer, other } = await loadFixture(deploy);
+      await stockUp.write.transferOwnership([other.account.address]);
+
+      // Until the new owner accepts, the old one is still in charge.
+      expect(getAddress(await stockUp.read.owner())).to.equal(getAddress(owner.account.address));
+      expect(getAddress(await stockUp.read.pendingOwner())).to.equal(getAddress(other.account.address));
+      await expect(stockUp.write.acceptOwnership({ account: buyer.account })).to.be.rejectedWith(
+        "OwnableUnauthorizedAccount",
+      );
+
+      await stockUp.write.acceptOwnership({ account: other.account });
+      expect(getAddress(await stockUp.read.owner())).to.equal(getAddress(other.account.address));
+      await expect(stockUp.write.setStock([nvda.address, 1n])).to.be.rejectedWith("OwnableUnauthorizedAccount");
+      await stockUp.write.setStock([nvda.address, 1n], { account: other.account });
+    });
+
+    it("keeps unpause to the owner and rejects pausing twice or unpausing when running", async () => {
+      const { stockUp, other } = await loadFixture(deploy);
+      await expect(stockUp.write.unpause()).to.be.rejectedWith("ExpectedPause");
+      await stockUp.write.pause();
+      await expect(stockUp.write.pause()).to.be.rejectedWith("EnforcedPause");
+      await expect(stockUp.write.unpause({ account: other.account })).to.be.rejectedWith(
+        "OwnableUnauthorizedAccount",
+      );
+      await stockUp.write.unpause();
+    });
+
+    it("sends buys to the new router after setRouter", async () => {
+      const { stockUp, usdc, nvda, router, buyer, asBuyer } = await loadFixture(deployWithCall);
+      const router2 = await hre.viem.deployContract("MockRouter");
+      await stockUp.write.setRouter([router2.address]);
+
+      const out = shares("0.034");
+      const r = encodeFunctionData({
+        abi: router2.abi,
+        functionName: "swap",
+        args: [usdc.address, nvda.address, usd("4.95"), out, buyer.account.address],
+      });
+      await stockUp.write.buy([1n, usd("5"), out, r], asBuyer);
+
+      expect(await usdc.read.balanceOf([router2.address])).to.equal(usd("4.95"));
+      expect(await usdc.read.balanceOf([router.address])).to.equal(0n);
+      expect(await usdc.read.allowance([stockUp.address, router2.address])).to.equal(0n);
+    });
+  });
+
+  describe("postCall, more", () => {
+    it("counts the line in bytes, not characters", async () => {
+      const { stockUp, nvda, asCreator } = await loadFixture(deploy);
+      // "é" is two bytes in UTF-8: 71 of them is 71 characters but 142 bytes.
+      await expect(stockUp.write.postCall([nvda.address, VIDEO, "é".repeat(71)], asCreator)).to.be.rejectedWith(
+        "LineTooLong",
+      );
+      await stockUp.write.postCall([nvda.address, VIDEO, "é".repeat(70)], asCreator);
+      expect((await stockUp.read.getCall([1n])).line).to.equal("é".repeat(70));
+    });
+
+    it("accepts an empty line and no video", async () => {
+      const { stockUp, nvda, asCreator } = await loadFixture(deploy);
+      const zero = `0x${"00".repeat(32)}` as const;
+      await stockUp.write.postCall([nvda.address, zero, ""], asCreator);
+      const call = await stockUp.read.getCall([1n]);
+      expect(call.video).to.equal(zero);
+      expect(call.line).to.equal("");
+    });
+
+    it("emits CallPosted with the creator and the stock", async () => {
+      const { stockUp, nvda, creator, asCreator } = await loadFixture(deploy);
+      await stockUp.write.postCall([nvda.address, VIDEO, LINE], asCreator);
+      const [posted] = await stockUp.getEvents.CallPosted();
+      expect(posted.args.callId).to.equal(1n);
+      expect(getAddress(posted.args.creator!)).to.equal(getAddress(creator.account.address));
+      expect(getAddress(posted.args.stock!)).to.equal(getAddress(nvda.address));
+      expect(posted.args.video).to.equal(VIDEO);
+      expect(posted.args.line).to.equal(LINE);
+    });
+
+    it("rejects getCall for id 0 and for an id past the last call", async () => {
+      const { stockUp } = await loadFixture(deployWithCall);
+      await expect(stockUp.read.getCall([0n])).to.be.rejectedWith("NoSuchCall");
+      await expect(stockUp.read.getCall([2n])).to.be.rejectedWith("NoSuchCall");
+      expect(await stockUp.read.isOpen([0n])).to.equal(false);
+      expect(await stockUp.read.isOpen([2n])).to.equal(false);
+    });
+  });
+
+  describe("fee rounding", () => {
+    it("rounds the fee down and sends every other unit to the swap, for tiny, odd and large amounts", async () => {
+      const { stockUp, usdc, router, creator, buyer, route, asBuyer } = await loadFixture(deployWithCall);
+      await usdc.write.mint([buyer.account.address, usd("3000000000")]);
+      await usdc.write.approve([stockUp.address, maxUint256], asBuyer);
+
+      const amounts = [1n, 2n, 99n, 100n, 101n, 199n, 200n, 12_345n, usd("5") + 1n, usd("1000000000") + 99n];
+      for (const usdcIn of amounts) {
+        const fee = (usdcIn * 100n) / 10_000n;
+        const buyerBefore = await usdc.read.balanceOf([buyer.account.address]);
+        const creatorBefore = await usdc.read.balanceOf([creator.account.address]);
+        const routerBefore = await usdc.read.balanceOf([router.address]);
+
+        await stockUp.write.buy([1n, usdcIn, 1n, route(usdcIn - fee, 1n, buyer.account.address)], asBuyer);
+
+        const toCreator = (await usdc.read.balanceOf([creator.account.address])) - creatorBefore;
+        const toRouter = (await usdc.read.balanceOf([router.address])) - routerBefore;
+        const fromBuyer = buyerBefore - (await usdc.read.balanceOf([buyer.account.address]));
+        expect(toCreator, `fee on ${usdcIn}`).to.equal(fee);
+        if (usdcIn < 100n) expect(toCreator, `fee on ${usdcIn}`).to.equal(0n);
+        expect(toRouter, `swap on ${usdcIn}`).to.equal(usdcIn - fee);
+        expect(fromBuyer, `paid on ${usdcIn}`).to.equal(usdcIn);
+        expect(await usdc.read.balanceOf([stockUp.address])).to.equal(0n);
+
+        const [bought] = await stockUp.getEvents.Bought();
+        expect(bought.args.usdcIn).to.equal(usdcIn);
+        expect(bought.args.fee).to.equal(fee);
+      }
+    });
+
+    it("adds up fee, swap and refund to exactly what the buyer put in", async () => {
+      const { stockUp, usdc, router, creator, buyer, route, asBuyer } = await loadFixture(deployWithCall);
+      await usdc.write.mint([buyer.account.address, usd("1000")]);
+      await usdc.write.approve([stockUp.address, maxUint256], asBuyer);
+
+      for (const usdcIn of [1n, 99n, 101n, 12_345n, usd("777.77")]) {
+        const fee = usdcIn / 100n;
+        const spent = (usdcIn - fee) / 3n; // the router spends a third of what it may
+        const buyerBefore = await usdc.read.balanceOf([buyer.account.address]);
+        const creatorBefore = await usdc.read.balanceOf([creator.account.address]);
+        const routerBefore = await usdc.read.balanceOf([router.address]);
+
+        await stockUp.write.buy([1n, usdcIn, 1n, route(spent, 1n, buyer.account.address)], asBuyer);
+
+        const toCreator = (await usdc.read.balanceOf([creator.account.address])) - creatorBefore;
+        const toRouter = (await usdc.read.balanceOf([router.address])) - routerBefore;
+        const fromBuyer = buyerBefore - (await usdc.read.balanceOf([buyer.account.address]));
+        const refund = usdcIn - fromBuyer;
+        expect(toCreator).to.equal(fee);
+        expect(toRouter).to.equal(spent);
+        expect(toCreator + toRouter + refund).to.equal(usdcIn);
+        expect(await usdc.read.balanceOf([stockUp.address])).to.equal(0n);
+      }
+    });
+
+    it("lets the router pull no more than the amount after the fee", async () => {
+      const { stockUp, buyer, route, asBuyer } = await loadFixture(deployWithCall);
+      await expect(
+        stockUp.write.buy([1n, usd("5"), 1n, route(usd("4.95") + 1n, 1n, buyer.account.address)], asBuyer),
+      ).to.be.rejectedWith("SwapFailed");
+    });
+
+    it("leaves USDC already sitting in the contract alone, and does not hand it to the buyer", async () => {
+      const { stockUp, usdc, buyer, other, route, asBuyer } = await loadFixture(deployWithCall);
+      await usdc.write.mint([other.account.address, usd("10")]);
+      await usdc.write.transfer([stockUp.address, usd("10")], { account: other.account });
+
+      // The router cannot reach the stray USDC through the approval.
+      await expect(
+        stockUp.write.buy([1n, usd("5"), 1n, route(usd("4.95") + 1n, 1n, buyer.account.address)], asBuyer),
+      ).to.be.rejectedWith("SwapFailed");
+
+      // A partial spend refunds only the buyer's own unspent USDC.
+      await stockUp.write.buy([1n, usd("5"), 1n, route(usd("4"), 1n, buyer.account.address)], asBuyer);
+      expect(await usdc.read.balanceOf([buyer.account.address])).to.equal(usd("95.95"));
+      expect(await usdc.read.balanceOf([stockUp.address])).to.equal(usd("10"));
+    });
+
+    it("gives a creator buying through their own call the fee back, without counting them", async () => {
+      const { stockUp, usdc, nvda, creator, route, asCreator } = await loadFixture(deployWithCall);
+      await usdc.write.mint([creator.account.address, usd("10")]);
+      await usdc.write.approve([stockUp.address, usd("10")], asCreator);
+      const out = shares("0.034");
+
+      await stockUp.write.buy([1n, usd("5"), out, route(usd("4.95"), out, creator.account.address)], asCreator);
+
+      // 10 in, 5 spent, 0.05 of it came straight back as the fee.
+      expect(await usdc.read.balanceOf([creator.account.address])).to.equal(usd("5.05"));
+      expect(await nvda.read.balanceOf([creator.account.address])).to.equal(shares("1") + out);
+      const call = await stockUp.read.getCall([1n]);
+      expect(call.buyers).to.equal(0);
+      expect(call.usdcIn).to.equal(usd("5"));
+    });
+  });
+
+  describe("re-entry", () => {
+    // MockRouter cannot call back, so these point the router at StockUp
+    // itself: the route then runs as a call from StockUp into StockUp while
+    // the outer buy is still under way.
+    it("stops a route that calls back into buy", async () => {
+      const { stockUp, buyer, route, asBuyer } = await loadFixture(deployWithCall);
+      const inner = encodeFunctionData({
+        abi: stockUp.abi,
+        functionName: "buy",
+        args: [1n, usd("1"), 1n, route(usd("0.99"), 1n, buyer.account.address)],
+      });
+      await stockUp.write.setRouter([stockUp.address]);
+      await expect(stockUp.write.buy([1n, usd("5"), 1n, inner], asBuyer)).to.be.rejectedWith("SwapFailed");
+    });
+
+    it("stops a route that calls back into buyDirect", async () => {
+      const { stockUp, nvda, buyer, route, asBuyer } = await loadFixture(deployWithCall);
+      const inner = encodeFunctionData({
+        abi: stockUp.abi,
+        functionName: "buyDirect",
+        args: [nvda.address, usd("1"), 1n, route(usd("1"), 1n, buyer.account.address)],
+      });
+      await stockUp.write.setRouter([stockUp.address]);
+      await expect(stockUp.write.buyDirect([nvda.address, usd("5"), 1n, inner], asBuyer)).to.be.rejectedWith(
+        "SwapFailed",
+      );
+      await expect(stockUp.write.buy([1n, usd("5"), 1n, inner], asBuyer)).to.be.rejectedWith("SwapFailed");
+    });
+
+    it("lets a route call close, which is unguarded, but the buy still fails with no stock and nothing sticks", async () => {
+      const { stockUp, usdc, nvda, buyer, other, asCreator, asBuyer } = await loadFixture(deployWithCall);
+      await nvda.write.transfer([other.account.address, shares("1")], asCreator);
+      const inner = encodeFunctionData({ abi: stockUp.abi, functionName: "close", args: [1n] });
+      await stockUp.write.setRouter([stockUp.address]);
+
+      // The inner close goes through (no SwapFailed), then the missing stock
+      // reverts the whole buy, close included.
+      await expect(stockUp.write.buyDirect([nvda.address, usd("5"), 1n, inner], asBuyer)).to.be.rejectedWith(
+        "TooLittleStock",
+      );
+      expect((await stockUp.read.getCall([1n])).closedAt).to.equal(0n);
+      expect(await usdc.read.balanceOf([buyer.account.address])).to.equal(usd("100"));
+    });
+  });
+
+  describe("floor changes", () => {
+    it("raising the floor above the creator's holding stops buys and lets anyone close the call for good", async () => {
+      const { stockUp, nvda, buyer, route, asBuyer } = await loadFixture(deployWithCall);
+      await stockUp.write.setStock([nvda.address, shares("2")]);
+
+      expect(await stockUp.read.isOpen([1n])).to.equal(false);
+      await expect(
+        stockUp.write.buy([1n, usd("5"), 1n, route(usd("4.95"), 1n, buyer.account.address)], asBuyer),
+      ).to.be.rejectedWith("BelowFloor");
+      await stockUp.write.close([1n], asBuyer);
+
+      // Putting the floor back does not reopen a closed call.
+      await stockUp.write.setStock([nvda.address, FLOOR]);
+      expect(await stockUp.read.isOpen([1n])).to.equal(false);
+      await expect(
+        stockUp.write.buy([1n, usd("5"), 1n, route(usd("4.95"), 1n, buyer.account.address)], asBuyer),
+      ).to.be.rejectedWith("CallIsClosed");
+    });
+
+    it("lets buys through again if the floor comes back down before anyone closes the call", async () => {
+      const { stockUp, nvda, buyer, route, asBuyer } = await loadFixture(deployWithCall);
+      await stockUp.write.setStock([nvda.address, shares("2")]);
+      expect(await stockUp.read.isOpen([1n])).to.equal(false);
+
+      await stockUp.write.setStock([nvda.address, FLOOR]);
+      expect(await stockUp.read.isOpen([1n])).to.equal(true);
+      await stockUp.write.buy([1n, usd("5"), 1n, route(usd("4.95"), 1n, buyer.account.address)], asBuyer);
+    });
+
+    it("lowering the floor lets a creator who dipped under the old one take buys again", async () => {
+      const { stockUp, nvda, buyer, other, route, asCreator, asBuyer } = await loadFixture(deployWithCall);
+      await nvda.write.transfer([other.account.address, shares("1") - FLOOR + 1n], asCreator);
+      expect(await stockUp.read.isOpen([1n])).to.equal(false);
+
+      await stockUp.write.setStock([nvda.address, FLOOR - 1n]);
+      expect(await stockUp.read.isOpen([1n])).to.equal(true);
+      await expect(stockUp.write.close([1n], asBuyer)).to.be.rejectedWith("CreatorStillHolds");
+      await stockUp.write.buy([1n, usd("5"), 1n, route(usd("4.95"), 1n, buyer.account.address)], asBuyer);
+    });
+
+    it("applies a new floor to new calls", async () => {
+      const { stockUp, nvda, buyer, asBuyer } = await loadFixture(deploy);
+      await nvda.write.mint([buyer.account.address, FLOOR]);
+      await stockUp.write.setStock([nvda.address, FLOOR + 1n]);
+      await expect(stockUp.write.postCall([nvda.address, VIDEO, LINE], asBuyer)).to.be.rejectedWith("BelowFloor");
+      await stockUp.write.setStock([nvda.address, FLOOR]);
+      await stockUp.write.postCall([nvda.address, VIDEO, LINE], asBuyer);
+    });
+
+    it("delisting lets anyone close every open call on the stock, and relisting does not reopen them", async () => {
+      const { stockUp, nvda, buyer, other, asBuyer } = await loadFixture(deployWithCall);
+      await nvda.write.mint([buyer.account.address, shares("1")]);
+      await stockUp.write.postCall([nvda.address, VIDEO, LINE], asBuyer);
+
+      await stockUp.write.setStock([nvda.address, 0n]);
+      await stockUp.write.close([1n], { account: other.account });
+      await stockUp.write.close([2n], { account: other.account });
+
+      await stockUp.write.setStock([nvda.address, FLOOR]);
+      expect(await stockUp.read.isOpen([1n])).to.equal(false);
+      expect(await stockUp.read.isOpen([2n])).to.equal(false);
+    });
+  });
+
+  describe("close, more", () => {
+    it("emits CallClosed with the creator and the stock", async () => {
+      const { stockUp, nvda, creator, other, asCreator } = await loadFixture(deployWithCall);
+      await nvda.write.transfer([other.account.address, shares("1")], asCreator);
+      await stockUp.write.close([1n], { account: other.account });
+      const [closed] = await stockUp.getEvents.CallClosed();
+      expect(closed.args.callId).to.equal(1n);
+      expect(getAddress(closed.args.creator!)).to.equal(getAddress(creator.account.address));
+      expect(getAddress(closed.args.stock!)).to.equal(getAddress(nvda.address));
+    });
+
+    it("lets the creator close their own call after selling", async () => {
+      const { stockUp, nvda, other, asCreator } = await loadFixture(deployWithCall);
+      await nvda.write.transfer([other.account.address, shares("1")], asCreator);
+      await stockUp.write.close([1n], asCreator);
+      expect(await stockUp.read.isOpen([1n])).to.equal(false);
+    });
+
+    it("takes buys on a new call after the old one closed, while the old one stays shut", async () => {
+      const { stockUp, nvda, creator, buyer, other, route, asCreator, asBuyer } = await loadFixture(deployWithCall);
+      const out = shares("0.034");
+      await stockUp.write.buy([1n, usd("5"), out, route(usd("4.95"), out, buyer.account.address)], asBuyer);
+
+      await nvda.write.transfer([other.account.address, shares("1")], asCreator);
+      await stockUp.write.close([1n], asBuyer);
+      await nvda.write.mint([creator.account.address, FLOOR]);
+
+      const newVideo = `0x${"cd".repeat(32)}` as const;
+      await stockUp.write.postCall([nvda.address, newVideo, "Back in."], asCreator);
+      const [posted] = await stockUp.getEvents.CallPosted();
+      expect(posted.args.callId).to.equal(2n);
+
+      await stockUp.write.buy([2n, usd("5"), out, route(usd("4.95"), out, buyer.account.address)], asBuyer);
+      const fresh = await stockUp.read.getCall([2n]);
+      expect(fresh.video).to.equal(newVideo);
+      expect(fresh.buyers).to.equal(1);
+      expect(fresh.usdcIn).to.equal(usd("5"));
+      // The same buyer already counted for this creator through the old call.
+      expect(await stockUp.read.buyersOf([creator.account.address])).to.equal(1);
+      expect((await stockUp.read.getCall([1n])).usdcIn).to.equal(usd("5"));
+      await expect(
+        stockUp.write.buy([1n, usd("5"), out, route(usd("4.95"), out, buyer.account.address)], asBuyer),
+      ).to.be.rejectedWith("CallIsClosed");
+    });
+  });
+
+  describe("buyDirect, more", () => {
+    it("refunds USDC the router did not spend", async () => {
+      const { stockUp, usdc, nvda, buyer, route, asBuyer } = await loadFixture(deploy);
+      const out = shares("0.03");
+      await stockUp.write.buyDirect([nvda.address, usd("5"), out, route(usd("4"), out, buyer.account.address)], asBuyer);
+      expect(await usdc.read.balanceOf([buyer.account.address])).to.equal(usd("96"));
+      expect(await usdc.read.balanceOf([stockUp.address])).to.equal(0n);
+    });
+
+    it("fails below the buyer's minimum, to the wrong recipient, or for zero", async () => {
+      const { stockUp, nvda, buyer, other, route, asBuyer } = await loadFixture(deploy);
+      const out = shares("0.034");
+      await expect(
+        stockUp.write.buyDirect([nvda.address, usd("5"), out + 1n, route(usd("5"), out, buyer.account.address)], asBuyer),
+      ).to.be.rejectedWith("TooLittleStock");
+      await expect(
+        stockUp.write.buyDirect([nvda.address, usd("5"), 1n, route(usd("5"), out, other.account.address)], asBuyer),
+      ).to.be.rejectedWith("TooLittleStock");
+      await expect(
+        stockUp.write.buyDirect([nvda.address, 0n, 1n, route(0n, out, buyer.account.address)], asBuyer),
+      ).to.be.rejectedWith("ZeroAmount");
+    });
+
+    it("fails with a minimum of zero if no stock arrives", async () => {
+      const { stockUp, nvda, buyer, route, asBuyer } = await loadFixture(deploy);
+      await expect(
+        stockUp.write.buyDirect([nvda.address, usd("5"), 0n, route(usd("5"), 0n, buyer.account.address)], asBuyer),
+      ).to.be.rejectedWith("TooLittleStock");
+    });
+
+    it("fails if the router call fails, or while paused", async () => {
+      const { stockUp, nvda, router, buyer, route, asBuyer } = await loadFixture(deploy);
+      const bad = encodeFunctionData({ abi: router.abi, functionName: "fail" });
+      await expect(stockUp.write.buyDirect([nvda.address, usd("5"), 1n, bad], asBuyer)).to.be.rejectedWith(
+        "SwapFailed",
+      );
+      await stockUp.write.pause();
+      await expect(
+        stockUp.write.buyDirect([nvda.address, usd("5"), 1n, route(usd("5"), 1n, buyer.account.address)], asBuyer),
+      ).to.be.rejectedWith("EnforcedPause");
+    });
+
+    it("emits Bought with the stock, the buyer and the amounts", async () => {
+      const { stockUp, nvda, buyer, route, asBuyer } = await loadFixture(deploy);
+      const out = shares("0.034");
+      await stockUp.write.buyDirect([nvda.address, usd("5"), out, route(usd("5"), out, buyer.account.address)], asBuyer);
+      const [bought] = await stockUp.getEvents.Bought();
+      expect(getAddress(bought.args.stock!)).to.equal(getAddress(nvda.address));
+      expect(getAddress(bought.args.buyer!)).to.equal(getAddress(buyer.account.address));
+      expect(bought.args.usdcIn).to.equal(usd("5"));
+      expect(bought.args.stockOut).to.equal(out);
+    });
+
+    it("leaves calls and buyer counts untouched", async () => {
+      const { stockUp, nvda, creator, buyer, route, asBuyer } = await loadFixture(deployWithCall);
+      await stockUp.write.buyDirect([nvda.address, usd("5"), 1n, route(usd("5"), 1n, buyer.account.address)], asBuyer);
+      const call = await stockUp.read.getCall([1n]);
+      expect(call.buyers).to.equal(0);
+      expect(call.usdcIn).to.equal(0n);
+      expect(await stockUp.read.buyersOf([creator.account.address])).to.equal(0);
+    });
+  });
+
+  describe("buy, more", () => {
+    it("emits Bought with the stock", async () => {
+      const { stockUp, nvda, buyer, route, asBuyer } = await loadFixture(deployWithCall);
+      await stockUp.write.buy([1n, usd("5"), 1n, route(usd("4.95"), 1n, buyer.account.address)], asBuyer);
+      const [bought] = await stockUp.getEvents.Bought();
+      expect(getAddress(bought.args.stock!)).to.equal(getAddress(nvda.address));
+    });
+
+    it("fails with a minimum of zero if no stock arrives", async () => {
+      const { stockUp, buyer, route, asBuyer } = await loadFixture(deployWithCall);
+      await expect(
+        stockUp.write.buy([1n, usd("5"), 0n, route(usd("4.95"), 0n, buyer.account.address)], asBuyer),
+      ).to.be.rejectedWith("TooLittleStock");
+    });
+
+    it("fails if the buyer has not approved enough USDC, and pays no fee", async () => {
+      const { stockUp, usdc, creator, buyer, route, asBuyer } = await loadFixture(deployWithCall);
+      await expect(
+        stockUp.write.buy([1n, usd("101"), 1n, route(usd("99.99"), 1n, buyer.account.address)], asBuyer),
+      ).to.be.rejectedWith("ERC20InsufficientAllowance");
+      expect(await usdc.read.balanceOf([creator.account.address])).to.equal(0n);
+    });
+  });
+
+  describe("page, more", () => {
+    async function deployWithThreeCalls() {
+      const f = await deployWithCall();
+      for (const who of [f.buyer, f.other]) {
+        await f.nvda.write.mint([who.account.address, FLOOR]);
+        await f.stockUp.write.postCall([f.nvda.address, VIDEO, `call by ${who.account.address}`], {
+          account: who.account,
+        });
+      }
+      return f;
+    }
+
+    it("returns nothing for a count of zero", async () => {
+      const { stockUp } = await loadFixture(deployWithThreeCalls);
+      const [calls, open, holds] = await stockUp.read.page([1n, 0n]);
+      expect(calls).to.have.lengthOf(0);
+      expect(open).to.have.lengthOf(0);
+      expect(holds).to.have.lengthOf(0);
+    });
+
+    it("returns nothing from beyond the end, even from the largest id", async () => {
+      const { stockUp } = await loadFixture(deployWithThreeCalls);
+      expect((await stockUp.read.page([4n, 10n]))[0]).to.have.lengthOf(0);
+      expect((await stockUp.read.page([maxUint256, maxUint256]))[0]).to.have.lengthOf(0);
+    });
+
+    it("returns nothing when there are no calls yet", async () => {
+      const { stockUp } = await loadFixture(deploy);
+      expect((await stockUp.read.page([0n, 10n]))[0]).to.have.lengthOf(0);
+      expect((await stockUp.read.page([1n, maxUint256]))[0]).to.have.lengthOf(0);
+    });
+
+    it("cuts a count that runs past the end, and starts mid-way", async () => {
+      const { stockUp, buyer, other } = await loadFixture(deployWithThreeCalls);
+      let [calls] = await stockUp.read.page([1n, maxUint256]);
+      expect(calls).to.have.lengthOf(3);
+
+      [calls] = await stockUp.read.page([2n, 1n]);
+      expect(calls).to.have.lengthOf(1);
+      expect(getAddress(calls[0].creator)).to.equal(getAddress(buyer.account.address));
+
+      [calls] = await stockUp.read.page([3n, 5n]);
+      expect(calls).to.have.lengthOf(1);
+      expect(getAddress(calls[0].creator)).to.equal(getAddress(other.account.address));
+    });
+
+    it("shows a closed call as not open, even after its creator buys back", async () => {
+      const { stockUp, nvda, buyer, other } = await loadFixture(deployWithThreeCalls);
+      await nvda.write.transfer([other.account.address, FLOOR], { account: buyer.account });
+      await stockUp.write.close([2n]);
+      await nvda.write.transfer([buyer.account.address, FLOOR], { account: other.account });
+
+      const [calls, open, holds] = await stockUp.read.page([1n, 3n]);
+      expect(open).to.deep.equal([true, false, true]);
+      expect(holds[1]).to.equal(FLOOR);
+      expect(calls[1].closedAt > 0n).to.equal(true);
+    });
   });
 });
 
@@ -384,5 +899,65 @@ describe("GuestDesk", () => {
     await desk.write.welcome([guest.account.address, 0n], { account: sponsor.account, value: 99n });
     expect(await usdc.read.balanceOf([guest.account.address])).to.equal(usd("20"));
     expect((await publicClient.getBalance({ address: guest.account.address })) - before).to.equal(99n);
+  });
+
+  async function deployDesk() {
+    const [sponsor, , stranger, guest] = await hre.viem.getWalletClients();
+    const usdc = await hre.viem.deployContract("MockToken", ["USD Coin", "USDC", 6]);
+    const desk = await hre.viem.deployContract("GuestDesk", [usdc.address]);
+    const router = await hre.viem.deployContract("MockRouter");
+    return { sponsor, stranger, guest, usdc, desk, router };
+  }
+
+  it("lets any wallet call it, not only the sponsor", async () => {
+    const { stranger, guest, usdc, desk } = await loadFixture(deployDesk);
+    await desk.write.welcome([guest.account.address, usd("5")], { account: stranger.account });
+    expect(await usdc.read.balanceOf([guest.account.address])).to.equal(usd("5"));
+  });
+
+  it("has no cap on the amount and adds up repeat calls for the same guest", async () => {
+    const { sponsor, guest, usdc, desk } = await loadFixture(deployDesk);
+    const publicClient = await hre.viem.getPublicClient();
+    const before = await publicClient.getBalance({ address: guest.account.address });
+
+    await desk.write.welcome([guest.account.address, usd("1000000000")], { account: sponsor.account, value: 5n });
+    await desk.write.welcome([guest.account.address, usd("1")], { account: sponsor.account, value: 7n });
+
+    expect(await usdc.read.balanceOf([guest.account.address])).to.equal(usd("1000000001"));
+    expect((await publicClient.getBalance({ address: guest.account.address })) - before).to.equal(12n);
+  });
+
+  it("does nothing when given no dollars and no gas", async () => {
+    const { sponsor, guest, usdc, desk } = await loadFixture(deployDesk);
+    await desk.write.welcome([guest.account.address, 0n], { account: sponsor.account });
+    expect(await usdc.read.balanceOf([guest.account.address])).to.equal(0n);
+  });
+
+  it("keeps no ETH and no dollars itself", async () => {
+    const { sponsor, guest, usdc, desk } = await loadFixture(deployDesk);
+    const publicClient = await hre.viem.getPublicClient();
+    await desk.write.welcome([guest.account.address, usd("100")], { account: sponsor.account, value: 1234n });
+    expect(await publicClient.getBalance({ address: desk.address })).to.equal(0n);
+    expect(await usdc.read.balanceOf([desk.address])).to.equal(0n);
+  });
+
+  it("fails as a whole, dollars included, when the guest cannot take ETH", async () => {
+    const { sponsor, usdc, desk, router } = await loadFixture(deployDesk);
+    // MockRouter has no receive function, so sending it ETH fails.
+    await expect(
+      desk.write.welcome([router.address, usd("100")], { account: sponsor.account, value: 1n }),
+    ).to.be.rejectedWith("gas not delivered");
+    expect(await usdc.read.balanceOf([router.address])).to.equal(0n);
+
+    // With no ETH sent, the same address gets its dollars.
+    await desk.write.welcome([router.address, usd("100")], { account: sponsor.account });
+    expect(await usdc.read.balanceOf([router.address])).to.equal(usd("100"));
+  });
+
+  it("rejects dollars for the zero address", async () => {
+    const { sponsor, desk } = await loadFixture(deployDesk);
+    await expect(desk.write.welcome([zeroAddress, usd("1")], { account: sponsor.account })).to.be.rejectedWith(
+      "ERC20InvalidReceiver",
+    );
   });
 });
