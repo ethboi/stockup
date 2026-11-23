@@ -69,9 +69,12 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
   const name = lang === "ja" ? stock.ja : stock.name;
   const sharePrice = stock.price / stock.multiplier;
 
-  const posted = call ? priceAt(candles, call.postedAt) : null;
+  // The price at posting comes with the call; this browser's own chart is the fallback.
+  const posted = call ? (call.calledPrice ?? priceAt(candles, call.postedAt)) : null;
   const postedShare = posted !== null ? posted / stock.multiplier : null;
-  const since = posted ? ((stock.price - posted) / posted) * 100 : null;
+  // Once the creator sold, the call is measured to the price they sold at.
+  const end = call && !call.open && call.closedPrice ? call.closedPrice : stock.price;
+  const since = posted ? ((end - posted) / posted) * 100 : null;
 
   // Play while this clip fills the screen. Rest at the start while it does not.
   useEffect(() => {

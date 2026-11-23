@@ -93,6 +93,12 @@
       "ticker": "NVDA",
       "seconds": 9,
       "soldAfterwards": false,
+      "history": {
+        "postedHoursAgo": 70,
+        "band": 1000,
+        "buyers": 37,
+        "soldHoursAgo": null
+      },
       "caption": "Holding through every dip. The chips are still sold out.",
       "spoken": "Everyone keeps asking when I'm selling Nvidia. I'm not. The chips are sold out for a year. I'm holding through every dip.",
       "words": 22,
@@ -108,6 +114,12 @@
       "ticker": "SNDK",
       "seconds": 9,
       "soldAfterwards": false,
+      "history": {
+        "postedHoursAgo": 30,
+        "band": 100,
+        "buyers": 12,
+        "soldHoursAgo": null
+      },
       "caption": "Eight for one split lands tomorrow. I am not selling a share.",
       "spoken": "Sandisk splits eight for one tomorrow. Same company, just more shares. And no, I'm not selling a single one.",
       "words": 19,
@@ -123,6 +135,12 @@
       "ticker": "HOOD",
       "seconds": 9,
       "soldAfterwards": false,
+      "history": {
+        "postedHoursAgo": 125,
+        "band": 100,
+        "buyers": 23,
+        "soldHoursAgo": null
+      },
       "caption": "Every new trader I know opens this app first.",
       "spoken": "Every friend of mine who started trading this year opened Robinhood first. So I bought the stock, not just the app.",
       "words": 21,
@@ -138,6 +156,12 @@
       "ticker": "TTWO",
       "seconds": 8,
       "soldAfterwards": true,
+      "history": {
+        "postedHoursAgo": 200,
+        "band": 0,
+        "buyers": 9,
+        "soldHoursAgo": 52
+      },
       "caption": "GTA 6 is the biggest launch in games. I am holding into it.",
       "spoken": "GTA six is going to be the biggest launch in games, ever. I'm holding Take-Two right into it.",
       "words": 18,
@@ -153,6 +177,12 @@
       "ticker": "GOOGL",
       "seconds": 9,
       "soldAfterwards": false,
+      "history": {
+        "postedHoursAgo": 46,
+        "band": 1000,
+        "buyers": 14,
+        "soldHoursAgo": null
+      },
       "caption": "I use four of their products before breakfast. So I own it.",
       "spoken": "I use four Google products before I've had breakfast. At some point I stopped complaining and just bought the stock.",
       "words": 20,
@@ -168,6 +198,12 @@
       "ticker": "AAPL",
       "seconds": 10,
       "soldAfterwards": false,
+      "history": {
+        "postedHoursAgo": 220,
+        "band": 10000,
+        "buyers": 41,
+        "soldHoursAgo": null
+      },
       "caption": "Bought my first share in 2009. Still holding, still adding.",
       "spoken": "I bought my first Apple share in two thousand and nine. People told me I was late. I'm still holding, and I'm still adding.",
       "words": 24,
@@ -176,6 +212,258 @@
         "kenji-face"
       ],
       "prompt": "Use pictures: kenji-selfie, kenji-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a distinguished, handsome man of 58 with cropped grey hair, deep laugh lines and reading glasses pushed up on his forehead, in a worn canvas work apron over a checked flannel shirt.\n\nsummary:\n[reference generation] The target video is a single continuous 10-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock he owns, in 3 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while his expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a distinguished, handsome man of 58 with cropped grey hair, deep laugh lines and reading glasses pushed up on his forehead, in a worn canvas work apron over a checked flannel shirt, is in a small woodworking shop under warm overhead lights, hand tools hanging on a pegboard and wood shavings on the bench out of focus behind him. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in a gravelly older male voice, a slow, kindly bass, with dry humour, <d>[English] I bought my first Apple share in two thousand and nine. People told me I was late. I'm still holding, and I'm still adding.</d> He sets down a chisel out of frame before he starts, chuckles at the second sentence, and wags one finger gently on the last words. Then his mouth closes and he holds the look into the lens for a moment.\n\noverall_soundscape:\nA radio plays very quietly from a shelf, wood creaks and a clamp is set down on the bench with a soft knock.\n\nnon_diegetic_music:\nN/A"
+    },
+    {
+      "id": "aoi-mrvl",
+      "by": "aoi",
+      "ticker": "MRVL",
+      "seconds": 9,
+      "soldAfterwards": false,
+      "history": {
+        "postedHoursAgo": 150,
+        "band": 100,
+        "buyers": 18,
+        "soldHoursAgo": null
+      },
+      "caption": "Everyone buys the AI chips. I bought what connects them.",
+      "spoken": "Everyone's buying the AI chips. I bought Marvell, the company that connects them. Less noise, same boom.",
+      "words": 17,
+      "refs": [
+        "aoi-selfie",
+        "aoi-face"
+      ],
+      "prompt": "Use pictures: aoi-selfie, aoi-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a strikingly pretty Japanese woman of 26 with a sleek black bob, round thin-rimmed glasses, clear skin and a calm, dry half-smile, in an oversized grey hoodie.\n\nsummary:\n[reference generation] The target video is a single continuous 9-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock she owns, in 3 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while her expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a strikingly pretty Japanese woman of 26 with a sleek black bob, round thin-rimmed glasses, clear skin and a calm, dry half-smile, in an oversized grey hoodie, is at her desk at night, two monitors glowing soft blue out of focus behind her and a small desk lamp to one side. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in a calm, dry young female voice, a clear mezzo, matter-of-fact and unhurried, <d>[English] Everyone's buying the AI chips. I bought Marvell, the company that connects them. Less noise, same boom.</d> She tilts her head slightly on the words connects them, and taps the desk once beside the keyboard at the end. Then her mouth closes and she holds the look into the lens for a moment.\n\noverall_soundscape:\nA computer fan hums quietly and a mechanical keyboard clicks once somewhere off-screen.\n\nnon_diegetic_music:\nN/A"
+    },
+    {
+      "id": "aoi-msft",
+      "by": "aoi",
+      "ticker": "MSFT",
+      "seconds": 9,
+      "soldAfterwards": false,
+      "history": {
+        "postedHoursAgo": 20,
+        "band": 1000,
+        "buyers": 6,
+        "soldHoursAgo": null
+      },
+      "caption": "Most boring stock I own. That is the point.",
+      "spoken": "Microsoft is the most boring thing I own. That's the point. It's the one I never check, and I sleep fine.",
+      "words": 21,
+      "refs": [
+        "aoi-selfie",
+        "aoi-face"
+      ],
+      "prompt": "Use pictures: aoi-selfie, aoi-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a strikingly pretty Japanese woman of 26 with a sleek black bob, round thin-rimmed glasses, clear skin and a calm, dry half-smile, in an oversized grey hoodie.\n\nsummary:\n[reference generation] The target video is a single continuous 9-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock she owns, in 3 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while her expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a strikingly pretty Japanese woman of 26 with a sleek black bob, round thin-rimmed glasses, clear skin and a calm, dry half-smile, in an oversized grey hoodie, is at her desk at night, two monitors glowing soft blue out of focus behind her and a small desk lamp to one side. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in a calm, dry young female voice, a clear mezzo, matter-of-fact and unhurried, <d>[English] Microsoft is the most boring thing I own. That's the point. It's the one I never check, and I sleep fine.</d> She gives a small deadpan eye-roll on the word boring, then a slow, satisfied nod. Then her mouth closes and she holds the look into the lens for a moment.\n\noverall_soundscape:\nA computer fan hums quietly and a mechanical keyboard clicks once somewhere off-screen.\n\nnon_diegetic_music:\nN/A"
+    },
+    {
+      "id": "ren-meta",
+      "by": "ren",
+      "ticker": "META",
+      "seconds": 9,
+      "soldAfterwards": false,
+      "history": {
+        "postedHoursAgo": 100,
+        "band": 1000,
+        "buyers": 19,
+        "soldHoursAgo": null
+      },
+      "caption": "Three of their apps on my phone. So I own a slice.",
+      "spoken": "I've got three of their apps on my phone, and I open them before breakfast. So I figured I should own a slice of Meta.",
+      "words": 25,
+      "refs": [
+        "ren-selfie",
+        "ren-face"
+      ],
+      "prompt": "Use pictures: ren-selfie, ren-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a handsome man of 34 with short dark hair, light stubble, a strong jaw and warm, friendly eyes, in a navy overshirt over a white T-shirt.\n\nsummary:\n[reference generation] The target video is a single continuous 9-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock he owns, in 2 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while his expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a handsome man of 34 with short dark hair, light stubble, a strong jaw and warm, friendly eyes, in a navy overshirt over a white T-shirt, is in a small kitchen in soft morning window light, a kettle and a shelf of mugs out of focus behind him, a coffee mug in his free hand. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in a warm, low male voice, a relaxed baritone, friendly and a little amused, <d>[English] I've got three of their apps on my phone, and I open them before breakfast. So I figured I should own a slice of Meta.</d> He glances down at the mug, smiles, and lifts it slightly as if in a toast on the last words. Then his mouth closes and he holds the look into the lens for a moment.\n\noverall_soundscape:\nA fridge hums low, a spoon clinks against a mug and a bird sings faintly outside the window.\n\nnon_diegetic_music:\nN/A"
+    },
+    {
+      "id": "ren-be",
+      "by": "ren",
+      "ticker": "BE",
+      "seconds": 9,
+      "soldAfterwards": false,
+      "history": {
+        "postedHoursAgo": 180,
+        "band": 100,
+        "buyers": 11,
+        "soldHoursAgo": null
+      },
+      "caption": "AI needs power. Bloom makes power. Simple as that.",
+      "spoken": "Everyone talks about AI chips. Nobody talks about the power to run them. Bloom Energy makes that power. I'm in.",
+      "words": 20,
+      "refs": [
+        "ren-selfie",
+        "ren-face"
+      ],
+      "prompt": "Use pictures: ren-selfie, ren-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a handsome man of 34 with short dark hair, light stubble, a strong jaw and warm, friendly eyes, in a navy overshirt over a white T-shirt.\n\nsummary:\n[reference generation] The target video is a single continuous 9-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock he owns, in 4 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while his expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a handsome man of 34 with short dark hair, light stubble, a strong jaw and warm, friendly eyes, in a navy overshirt over a white T-shirt, is in a small kitchen in soft morning window light, a kettle and a shelf of mugs out of focus behind him, a coffee mug in his free hand. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in a warm, low male voice, a relaxed baritone, friendly and a little amused, <d>[English] Everyone talks about AI chips. Nobody talks about the power to run them. Bloom Energy makes that power. I'm in.</d> He raises his eyebrows on the word nobody, takes a quick sip from the mug, and nods once at the end. Then his mouth closes and he holds the look into the lens for a moment.\n\noverall_soundscape:\nA fridge hums low, a spoon clinks against a mug and a bird sings faintly outside the window.\n\nnon_diegetic_music:\nN/A"
+    },
+    {
+      "id": "maya-hims",
+      "by": "maya",
+      "ticker": "HIMS",
+      "seconds": 9,
+      "soldAfterwards": false,
+      "history": {
+        "postedHoursAgo": 60,
+        "band": 10,
+        "buyers": 27,
+        "soldHoursAgo": null
+      },
+      "caption": "Half my friends order their skincare here. I bought the stock.",
+      "spoken": "Half my friends get their skincare delivered from Hims and Hers. So instead of just ordering, I bought some of the stock.",
+      "words": 22,
+      "refs": [
+        "maya-selfie",
+        "maya-face"
+      ],
+      "prompt": "Use pictures: maya-selfie, maya-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a beautiful woman of 22 with loose dark curls, glowing brown skin, a small gold nose stud and a quick, bright smile, in a faded denim jacket over a striped top with white earbuds in.\n\nsummary:\n[reference generation] The target video is a single continuous 9-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock she owns, in 2 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while her expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a beautiful woman of 22 with loose dark curls, glowing brown skin, a small gold nose stud and a quick, bright smile, in a faded denim jacket over a striped top with white earbuds in, is in a window seat on a moving tram in the late afternoon, the city sliding past out of focus behind her and low sun on her face. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in a quick, bright young female voice, a light soprano, lively and confident, <d>[English] Half my friends get their skincare delivered from Hims and Hers. So instead of just ordering, I bought some of the stock.</d> She laughs once at the start, glances out of the window, then looks back with a bright grin. Then her mouth closes and she holds the look into the lens for a moment.\n\noverall_soundscape:\nThe tram rumbles steadily over its rails, a door chime sounds once and a few passengers murmur far off.\n\nnon_diegetic_music:\nN/A"
+    },
+    {
+      "id": "maya-meta",
+      "by": "maya",
+      "ticker": "META",
+      "seconds": 8,
+      "soldAfterwards": true,
+      "history": {
+        "postedHoursAgo": 210,
+        "band": 0,
+        "buyers": 15,
+        "soldHoursAgo": 90
+      },
+      "caption": "Everyone on my feed wears those glasses now. I bought in.",
+      "spoken": "Everyone on my feed is wearing those Meta glasses now. I didn't buy the glasses. I bought the stock.",
+      "words": 19,
+      "refs": [
+        "maya-selfie",
+        "maya-face"
+      ],
+      "prompt": "Use pictures: maya-selfie, maya-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a beautiful woman of 22 with loose dark curls, glowing brown skin, a small gold nose stud and a quick, bright smile, in a faded denim jacket over a striped top with white earbuds in.\n\nsummary:\n[reference generation] The target video is a single continuous 8-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock she owns, in 3 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while her expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a beautiful woman of 22 with loose dark curls, glowing brown skin, a small gold nose stud and a quick, bright smile, in a faded denim jacket over a striped top with white earbuds in, is in a window seat on a moving tram in the late afternoon, the city sliding past out of focus behind her and low sun on her face. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in a quick, bright young female voice, a light soprano, lively and confident, <d>[English] Everyone on my feed is wearing those Meta glasses now. I didn't buy the glasses. I bought the stock.</d> She touches her temple as if adjusting a pair of glasses, then shrugs with a grin. Then her mouth closes and she holds the look into the lens for a moment.\n\noverall_soundscape:\nThe tram rumbles steadily over its rails, a door chime sounds once and a few passengers murmur far off.\n\nnon_diegetic_music:\nN/A"
+    },
+    {
+      "id": "leo-nvda",
+      "by": "leo",
+      "ticker": "NVDA",
+      "seconds": 9,
+      "soldAfterwards": false,
+      "history": {
+        "postedHoursAgo": 40,
+        "band": 100,
+        "buyers": 22,
+        "soldHoursAgo": null
+      },
+      "caption": "Every graphics card I have owned was Nvidia.",
+      "spoken": "Every graphics card I've owned since I was twelve has been Nvidia. At some point you just buy the company.",
+      "words": 20,
+      "refs": [
+        "leo-selfie",
+        "leo-face"
+      ],
+      "prompt": "Use pictures: leo-selfie, leo-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a good-looking man of 29 with a short fade haircut, a neat beard, bright eyes and an easy grin, in a black T-shirt with a large gaming headset resting round his neck.\n\nsummary:\n[reference generation] The target video is a single continuous 9-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock he owns, in 2 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while his expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a good-looking man of 29 with a short fade haircut, a neat beard, bright eyes and an easy grin, in a black T-shirt with a large gaming headset resting round his neck, is in a dim room lit by purple and teal LED strips, a gaming chair behind him and a wide monitor glowing out of focus. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in an energetic male voice, a bright tenor, fast and enthusiastic, <d>[English] Every graphics card I've owned since I was twelve has been Nvidia. At some point you just buy the company.</d> He pats the headset round his neck, grins, and points at the lens on the last words. Then his mouth closes and he holds the look into the lens for a moment.\n\noverall_soundscape:\nA desktop computer's fans whirr softly and a game menu plays a faint looping tone in the background.\n\nnon_diegetic_music:\nN/A"
+    },
+    {
+      "id": "leo-msft",
+      "by": "leo",
+      "ticker": "MSFT",
+      "seconds": 9,
+      "soldAfterwards": false,
+      "history": {
+        "postedHoursAgo": 130,
+        "band": 100,
+        "buyers": 8,
+        "soldHoursAgo": null
+      },
+      "caption": "They own Xbox and Call of Duty. I own a bit of them.",
+      "spoken": "Microsoft owns Xbox, Call of Duty and half the games I play. So yeah, I own a bit of Microsoft now.",
+      "words": 21,
+      "refs": [
+        "leo-selfie",
+        "leo-face"
+      ],
+      "prompt": "Use pictures: leo-selfie, leo-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a good-looking man of 29 with a short fade haircut, a neat beard, bright eyes and an easy grin, in a black T-shirt with a large gaming headset resting round his neck.\n\nsummary:\n[reference generation] The target video is a single continuous 9-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock he owns, in 2 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while his expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a good-looking man of 29 with a short fade haircut, a neat beard, bright eyes and an easy grin, in a black T-shirt with a large gaming headset resting round his neck, is in a dim room lit by purple and teal LED strips, a gaming chair behind him and a wide monitor glowing out of focus. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in an energetic male voice, a bright tenor, fast and enthusiastic, <d>[English] Microsoft owns Xbox, Call of Duty and half the games I play. So yeah, I own a bit of Microsoft now.</d> He counts quickly on his fingers, laughs, and nods twice at the end. Then his mouth closes and he holds the look into the lens for a moment.\n\noverall_soundscape:\nA desktop computer's fans whirr softly and a game menu plays a faint looping tone in the background.\n\nnon_diegetic_music:\nN/A"
+    },
+    {
+      "id": "sofia-orcl",
+      "by": "sofia",
+      "ticker": "ORCL",
+      "seconds": 10,
+      "soldAfterwards": false,
+      "history": {
+        "postedHoursAgo": 160,
+        "band": 1000,
+        "buyers": 10,
+        "soldHoursAgo": null
+      },
+      "caption": "Every company I have worked at ran on Oracle.",
+      "spoken": "Every company I've worked at in twenty years ran on Oracle. Nobody loves it. Nobody leaves it. That's why I own it.",
+      "words": 22,
+      "refs": [
+        "sofia-selfie",
+        "sofia-face"
+      ],
+      "prompt": "Use pictures: sofia-selfie, sofia-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: an elegant, beautiful woman of 41 with shoulder-length chestnut hair, light freckles, green eyes and a steady, level gaze, in a camel wool coat and a cream scarf.\n\nsummary:\n[reference generation] The target video is a single continuous 10-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock she owns, in 4 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while her expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, an elegant, beautiful woman of 41 with shoulder-length chestnut hair, light freckles, green eyes and a steady, level gaze, in a camel wool coat and a cream scarf, is walking along a tree-lined city street on a bright cold morning, shopfronts and parked bicycles out of focus behind her, her breath just visible. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in a steady, assured female voice, a warm alto, measured and plain-spoken, <d>[English] Every company I've worked at in twenty years ran on Oracle. Nobody loves it. Nobody leaves it. That's why I own it.</d> She keeps walking at an easy pace, gives a small wry smile on the words nobody loves it, and one firm nod at the end. Then her mouth closes and she holds the look into the lens for a moment.\n\noverall_soundscape:\nHer footsteps tap on the pavement, a bicycle bell rings once and traffic passes softly in the distance.\n\nnon_diegetic_music:\nN/A"
+    },
+    {
+      "id": "sofia-aapl",
+      "by": "sofia",
+      "ticker": "AAPL",
+      "seconds": 9,
+      "soldAfterwards": false,
+      "history": {
+        "postedHoursAgo": 90,
+        "band": 1000,
+        "buyers": 13,
+        "soldHoursAgo": null
+      },
+      "caption": "My phone, my laptop, my watch. I own the maker too.",
+      "spoken": "My phone, my laptop and my watch are all Apple. I'm paying them anyway, so I own a little of the company too.",
+      "words": 23,
+      "refs": [
+        "sofia-selfie",
+        "sofia-face"
+      ],
+      "prompt": "Use pictures: sofia-selfie, sofia-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: an elegant, beautiful woman of 41 with shoulder-length chestnut hair, light freckles, green eyes and a steady, level gaze, in a camel wool coat and a cream scarf.\n\nsummary:\n[reference generation] The target video is a single continuous 9-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock she owns, in 2 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while her expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, an elegant, beautiful woman of 41 with shoulder-length chestnut hair, light freckles, green eyes and a steady, level gaze, in a camel wool coat and a cream scarf, is walking along a tree-lined city street on a bright cold morning, shopfronts and parked bicycles out of focus behind her, her breath just visible. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in a steady, assured female voice, a warm alto, measured and plain-spoken, <d>[English] My phone, my laptop and my watch are all Apple. I'm paying them anyway, so I own a little of the company too.</d> She lifts her wrist briefly as if to show a watch, then looks back to the lens with a level smile. Then her mouth closes and she holds the look into the lens for a moment.\n\noverall_soundscape:\nHer footsteps tap on the pavement, a bicycle bell rings once and traffic passes softly in the distance.\n\nnon_diegetic_music:\nN/A"
+    },
+    {
+      "id": "kenji-nvda",
+      "by": "kenji",
+      "ticker": "NVDA",
+      "seconds": 10,
+      "soldAfterwards": false,
+      "history": {
+        "postedHoursAgo": 110,
+        "band": 1000,
+        "buyers": 31,
+        "soldHoursAgo": null
+      },
+      "caption": "My grandson told me to buy it years ago. I finally listened.",
+      "spoken": "My grandson told me to buy Nvidia years ago. I said I don't play video games. Well, I finally listened to him.",
+      "words": 22,
+      "refs": [
+        "kenji-selfie",
+        "kenji-face"
+      ],
+      "prompt": "Use pictures: kenji-selfie, kenji-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a distinguished, handsome man of 58 with cropped grey hair, deep laugh lines and reading glasses pushed up on his forehead, in a worn canvas work apron over a checked flannel shirt.\n\nsummary:\n[reference generation] The target video is a single continuous 10-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock he owns, in 3 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while his expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a distinguished, handsome man of 58 with cropped grey hair, deep laugh lines and reading glasses pushed up on his forehead, in a worn canvas work apron over a checked flannel shirt, is in a small woodworking shop under warm overhead lights, hand tools hanging on a pegboard and wood shavings on the bench out of focus behind him. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in a gravelly older male voice, a slow, kindly bass, with dry humour, <d>[English] My grandson told me to buy Nvidia years ago. I said I don't play video games. Well, I finally listened to him.</d> He chuckles at the second sentence, shakes his head at himself, and raises one hand in mock surrender at the end. Then his mouth closes and he holds the look into the lens for a moment.\n\noverall_soundscape:\nA radio plays very quietly from a shelf, wood creaks and a clamp is set down on the bench with a soft knock.\n\nnon_diegetic_music:\nN/A"
+    },
+    {
+      "id": "kenji-googl",
+      "by": "kenji",
+      "ticker": "GOOGL",
+      "seconds": 9,
+      "soldAfterwards": false,
+      "history": {
+        "postedHoursAgo": 12,
+        "band": 1000,
+        "buyers": 4,
+        "soldHoursAgo": null
+      },
+      "caption": "Learned half my woodwork from their videos. Bought some shares.",
+      "spoken": "Half of what I know about woodwork, I learned from videos on YouTube. So I bought some Google. Fair trade.",
+      "words": 20,
+      "refs": [
+        "kenji-selfie",
+        "kenji-face"
+      ],
+      "prompt": "Use pictures: kenji-selfie, kenji-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a distinguished, handsome man of 58 with cropped grey hair, deep laugh lines and reading glasses pushed up on his forehead, in a worn canvas work apron over a checked flannel shirt.\n\nsummary:\n[reference generation] The target video is a single continuous 9-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock he owns, in 3 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while his expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a distinguished, handsome man of 58 with cropped grey hair, deep laugh lines and reading glasses pushed up on his forehead, in a worn canvas work apron over a checked flannel shirt, is in a small woodworking shop under warm overhead lights, hand tools hanging on a pegboard and wood shavings on the bench out of focus behind him. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in a gravelly older male voice, a slow, kindly bass, with dry humour, <d>[English] Half of what I know about woodwork, I learned from videos on YouTube. So I bought some Google. Fair trade.</d> He gestures over his shoulder at the pegboard behind him, then gives a slow, satisfied nod. Then his mouth closes and he holds the look into the lens for a moment.\n\noverall_soundscape:\nA radio plays very quietly from a shelf, wood creaks and a clamp is set down on the bench with a soft knock.\n\nnon_diegetic_music:\nN/A"
     }
   ]
 }

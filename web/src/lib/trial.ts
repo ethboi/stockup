@@ -33,6 +33,9 @@ export type TrialClip = {
   postedAt: number;
   /** Unix seconds when the visitor sold and the clip closed, or 0. */
   closedAt: number;
+  /** Token price when posted and when sold. Missing on clips from before these were kept. */
+  calledPrice?: number;
+  closedPrice?: number;
 };
 
 export type Trial = {
@@ -43,9 +46,11 @@ export type Trial = {
   /** Tokens held, by ticker. */
   tokens: Record<string, number>;
   clips: TrialClip[];
+  /** The clips the visitor has bought through, so each counts them as a buyer. */
+  boughtThrough: number[];
 };
 
-const EMPTY: Trial = { started: false, cash: 0, tokens: {}, clips: [] };
+const EMPTY: Trial = { started: false, cash: 0, tokens: {}, clips: [], boughtThrough: [] };
 const KEY = "popching.trial";
 
 let state: Trial = EMPTY;
@@ -66,6 +71,7 @@ function fromStorage(): Trial {
         Object.entries(saved.tokens ?? {}).filter(([, n]) => typeof n === "number" && Number.isFinite(n) && n > 0),
       ),
       clips: (saved.clips ?? []).filter((c) => c && typeof c.id === "number" && typeof c.ticker === "string"),
+      boughtThrough: (saved.boughtThrough ?? []).filter((id) => typeof id === "number"),
     };
   } catch {
     return EMPTY;
@@ -147,6 +153,10 @@ export function trialBuy(args: { ticker: string; price: number; usd: number; cal
     ...trial,
     cash: trial.cash - args.usd,
     tokens: { ...trial.tokens, [args.ticker]: (trial.tokens[args.ticker] ?? 0) + tokens },
+    boughtThrough:
+      args.callId && !isOwn(args.callId) && !trial.boughtThrough.includes(args.callId)
+        ? [...trial.boughtThrough, args.callId]
+        : trial.boughtThrough,
   });
   return { tokens, fee };
 }
@@ -161,13 +171,15 @@ export function trialSell(args: { ticker: string; price: number }): number {
     ...trial,
     cash: trial.cash + got,
     tokens: rest,
-    clips: trial.clips.map((c) => (c.ticker === args.ticker && !c.closedAt ? { ...c, closedAt: now } : c)),
+    clips: trial.clips.map((c) =>
+      c.ticker === args.ticker && !c.closedAt ? { ...c, closedAt: now, closedPrice: args.price } : c,
+    ),
   });
   return got;
 }
 
 /** Adds the visitor's clip to their own feed. Returns its number. */
-export async function trialPost(args: { ticker: string; line: string; file: Blob }): Promise<number> {
+export async function trialPost(args: { ticker: string; line: string; file: Blob; price: number }): Promise<number> {
   const id = FIRST_CLIP + getTrial().clips.length;
   videos.set(id, URL.createObjectURL(args.file));
   // Without IndexedDB the video lasts until the page is closed, and the clip is words only after that.
@@ -175,7 +187,14 @@ export async function trialPost(args: { ticker: string; line: string; file: Blob
   const trial = getTrial();
   save({
     ...trial,
-    clips: [...trial.clips, { id, ticker: args.ticker, line: args.line, postedAt: Math.floor(Date.now() / 1000), closedAt: 0 }],
+    clips: [...trial.clips, {
+        id,
+        ticker: args.ticker,
+        line: args.line,
+        postedAt: Math.floor(Date.now() / 1000),
+        closedAt: 0,
+        calledPrice: args.price,
+      },],
   });
   return id;
 }
@@ -237,7 +256,7 @@ async function loadVideos() {
  * chain would: when it was posted, what they hold, and whether they sold.
  */
 export function withTrial(feed: Feed, trial: Trial): Feed {
-  if (trial.clips.length === 0) return feed;
+  if (trial.clips.length === 0 && trial.boughtThrough.length === 0) return feed;
   const prices = new Map(feed.stocks.map((s) => [s.ticker, s.price]));
   const mine = trial.clips
     .filter((clip) => prices.has(clip.ticker))
@@ -252,9 +271,20 @@ export function withTrial(feed: Feed, trial: Trial): Feed {
         line: clip.line,
         buyers: 0,
         creatorBuyers: 0,
+        calledPrice: clip.calledPrice ?? null,
+        closedPrice: clip.closedPrice ?? null,
         open: !clip.closedAt,
         band: bandOf((trial.tokens[clip.ticker] ?? 0) * prices.get(clip.ticker)!),
       }),
     );
-  return { ...feed, calls: [...mine.reverse(), ...feed.calls] };
+  // A clip the visitor bought through counts them among its buyers, as a buy on chain would.
+  const bought = new Set(trial.boughtThrough);
+  const extra = new Map<string, number>();
+  for (const c of feed.calls) if (bought.has(c.id)) extra.set(c.creator, (extra.get(c.creator) ?? 0) + 1);
+  const theirs = feed.calls.map((c) =>
+    extra.has(c.creator)
+      ? { ...c, buyers: c.buyers + (bought.has(c.id) ? 1 : 0), creatorBuyers: c.creatorBuyers + extra.get(c.creator)! }
+      : c,
+  );
+  return { ...feed, calls: [...mine.reverse(), ...theirs] };
 }

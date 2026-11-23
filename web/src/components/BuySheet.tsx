@@ -9,6 +9,7 @@ import { APP_NAME } from "@/lib/brand";
 import { IS_PRETEND, IS_TESTNET, STOCK_DECIMALS, TRIAL, USDC_DECIMALS } from "@/lib/chain";
 import { shares, usd } from "@/lib/format";
 import { getTestFunds, useFunding } from "@/lib/funds";
+import { useHoldings } from "@/lib/holdings";
 import { useLang } from "@/lib/i18n";
 import { playKaChing, primeKaChing } from "@/lib/kaching";
 import { isTrialWallet } from "@/lib/names";
@@ -43,6 +44,10 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
   const { choices, open, isPending: connecting } = useWallets();
   // A wallet that has just connected may still be waiting for its test funds.
   const fundsOnTheWay = useFunding().state === "asking";
+  // Whether, after this buy, the visitor holds enough to post a clip of their own.
+  const { holdings, refetch } = useHoldings(address, [stock]);
+  const held = holdings[0];
+  const canPost = !!held && held.floor > 0n && held.balance >= held.floor && held.openCall === 0;
 
   const [amount, setAmount] = useState(AMOUNTS[0]);
   const [phase, setPhase] = useState<Phase>({ at: "pick" });
@@ -91,6 +96,7 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
       }
       setPhase({ at: "done", result });
       playKaChing();
+      void refetch();
       queryClient.invalidateQueries({ queryKey: ["feed"] });
       queryClient.invalidateQueries({ queryKey: ["balances"] });
     } catch (err) {
@@ -174,9 +180,11 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
               <dd>{charged ? usd(feePaid) : t("free")}</dd>
             </div>
           </dl>
-          <Link className="btn btn-main" href={`/new?stock=${stock.ticker}`} onClick={onClose}>
-            {t("ownLink")}
-          </Link>
+          {canPost && (
+            <Link className="btn btn-main" href={`/new?stock=${stock.ticker}`} onClick={onClose}>
+              {t("ownLink")}
+            </Link>
+          )}
           <div className="win-acts">
             <button type="button" className="btn" onClick={shareLink}>
               {copied ? t("copied") : t("share")}
@@ -185,7 +193,11 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
               {t("done")}
             </button>
           </div>
-          <p className="fine">{t("ownLinkHint", { ticker: stock.ticker })}</p>
+          <p className="fine">
+            {canPost
+              ? t("ownLinkHint", { ticker: stock.ticker })
+              : !held?.openCall && t("needHold", { usd: "$10" })}
+          </p>
         </div>
       </div>
     );

@@ -45,7 +45,7 @@ const project = {
       shots: people.clips.map((c, i) => ({ id: i + 1, seconds: c.seconds, shot: c.id, prompt: c.prompt, refs: c.refs })),
     },
   ],
-  render: { ...theirs, podName: "popching-render", takesPerShot: 1, maxSessionMinutes: 100, clipTimeoutMinutes: 25, endAction: "terminate" },
+  render: { ...theirs, podName: "popching-render", takesPerShot: 1, maxSessionMinutes: Number(process.env.MAX_MINUTES || 100), clipTimeoutMinutes: 25, endAction: "terminate" },
 };
 
 const writeAtomic = (file, text) => {

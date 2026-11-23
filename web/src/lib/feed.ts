@@ -5,9 +5,9 @@ import { stockUpAbi } from "@/chain/abi";
 import samples from "@/chain/samples.json";
 import people from "../../samples/people/people.json";
 import { chain, EXAMPLE_CREATORS, IS_PRETEND, RPC_URLS, SOON, STOCKUP, STOCK_DECIMALS, tickerOf, tokenOf } from "./chain";
-import { getQuotes } from "./market";
-import { bandOf, MIN_POOL_USD, STOCKS } from "./stocks";
-import type { CallView, Feed, StockView } from "./types";
+import { getCandles, getQuotes, priceAt } from "./market";
+import { bandOf, MIN_POOL_USD, stockByTicker, STOCKS } from "./stocks";
+import type { Band, CallView, Feed, StockView } from "./types";
 
 export const publicClient = createPublicClient({ chain, transport: fallback(RPC_URLS.map((url) => http(url))) });
 
@@ -100,6 +100,8 @@ export async function getCalls(stocks: StockView[]): Promise<CallView[]> {
         line: c.line,
         buyers: c.buyers,
         creatorBuyers: 0,
+        calledPrice: null,
+        closedPrice: null,
         open: open[i],
         band: bandOf(held * stock.price),
       });
@@ -120,33 +122,75 @@ export async function getCalls(stocks: StockView[]): Promise<CallView[]> {
 
 /**
  * The example clips, shown in trial mode, before the test build's contracts
- * are up. Nothing here is on a chain yet, so they carry no buyer counts, no
- * holding and no date: only who made them, the clip and its caption.
+ * are up. Nothing here is on a chain, so each carries a made-up history from
+ * people.json (how long ago it was posted, the band held, its buyers, and
+ * when the creator sold, for the ones that did), counted back from now so it
+ * never goes stale. The prices at those moments are the real ones, from the
+ * charts. The app marks every one of these clips as an example.
  */
 function exampleCalls(stocks: StockView[]): CallView[] {
   const listed = new Set(stocks.map((s) => s.ticker));
   const hashes = samples as Record<string, string>;
-  return people.clips
+  // On the hour, so the same clip says the same thing for an hour at a time.
+  const now = Math.floor(Date.now() / 3_600_000) * 3600;
+  const calls = people.clips
     .map((clip, i): CallView | null => {
       const creator = EXAMPLE_CREATORS[clip.by];
       const video = hashes[clip.id];
       if (!creator || !video || !listed.has(clip.ticker)) return null;
+      const h = clip.history;
       return {
-        // The feed shows the newest first, so the first clip listed gets the highest number.
+        // The feed shows the newest first; the order is set below, by date.
         id: people.clips.length - i,
         creator: creator as `0x${string}`,
         ticker: clip.ticker,
-        postedAt: 0,
-        closedAt: 0,
+        postedAt: now - h.postedHoursAgo * 3600,
+        closedAt: h.soldHoursAgo ? now - h.soldHoursAgo * 3600 : 0,
         video: `/api/video/${video}`,
         line: clip.caption,
-        buyers: 0,
+        buyers: h.buyers,
         creatorBuyers: 0,
-        open: true,
-        band: 0,
+        calledPrice: null,
+        closedPrice: null,
+        open: !h.soldHoursAgo,
+        band: h.band as Band,
       };
     })
     .filter((c): c is CallView => c !== null);
+
+  const totals = new Map<string, number>();
+  for (const c of calls) totals.set(c.creator, (totals.get(c.creator) ?? 0) + c.buyers);
+  for (const c of calls) c.creatorBuyers = totals.get(c.creator) ?? 0;
+  return calls.sort((a, b) => b.postedAt - a.postedAt);
+}
+
+/**
+ * Fills in what each call's stock cost when it was posted and when it closed,
+ * from the hourly charts. A chart that is slow to come is not waited for: the
+ * call goes out without those prices and has them on the next refresh.
+ */
+async function withPrices(calls: CallView[]): Promise<CallView[]> {
+  const quotes = await getQuotes();
+  const tickers = [...new Set(calls.map((c) => c.ticker))];
+  const late = new Promise<null>((r) => setTimeout(() => r(null), 2500));
+  const charts = new Map(
+    await Promise.all(
+      tickers.map(async (ticker) => {
+        const stock = stockByTicker(ticker);
+        const pair = quotes.get(ticker)?.pair;
+        const candles = stock && pair ? await Promise.race([getCandles(stock, pair), late]) : null;
+        return [ticker, candles ?? []] as const;
+      }),
+    ),
+  );
+  return calls.map((c) => {
+    const candles = charts.get(c.ticker) ?? [];
+    return {
+      ...c,
+      calledPrice: c.postedAt ? priceAt(candles, c.postedAt) : null,
+      closedPrice: c.closedAt ? priceAt(candles, c.closedAt) : null,
+    };
+  });
 }
 
 /**
@@ -168,6 +212,6 @@ export function mayBuy(headers: Headers): boolean {
 
 export async function getFeed(headers: Headers): Promise<Feed> {
   const stocks = await getStocks();
-  const calls = await getCalls(stocks);
+  const calls = await withPrices(await getCalls(stocks));
   return { stocks, calls, canBuy: mayBuy(headers), at: Date.now() };
 }

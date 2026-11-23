@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
-import { day } from "@/lib/format";
+import { day, pct } from "@/lib/format";
 import { useFeed } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
 import { isExample, isTrialWallet } from "@/lib/names";
+import { moveOf, records } from "@/lib/record";
 import { hueStyle } from "@/lib/stocks";
-import { useNames } from "@/lib/wallets";
+import { useMe, useNames } from "@/lib/wallets";
 
 /** Every clip a creator has posted, newest first, with whether they still hold. */
 export function Creator() {
@@ -16,10 +17,14 @@ export function Creator() {
   const nameOf = useNames();
   const { address } = useParams<{ address: string }>();
   const { data: feed, isLoading } = useFeed();
+  const me = useMe();
+  const isMe = !!me && me.toLowerCase() === address.toLowerCase();
 
   const calls = (feed?.calls ?? []).filter((c) => c.creator.toLowerCase() === address.toLowerCase());
   const buyers = calls[0]?.creatorBuyers ?? 0;
   const holding = calls.filter((c) => c.open).length;
+  const record = feed && calls.length ? records(calls, feed.stocks)[0] : null;
+  const stockOf = (ticker: string) => feed?.stocks.find((s) => s.ticker === ticker);
 
   return (
     <div className="sheetpage">
@@ -46,10 +51,31 @@ export function Creator() {
         </div>
       </div>
 
+      {/* How their stocks have done since they posted, as the rankings count it. */}
+      {record && record.average !== null && (
+        <p className="record">
+          <b className={record.average >= 0 ? "lit-up" : "lit-down"}>{pct(record.average, 1)}</b>
+          <span>
+            {t("avgSince")}
+            <br />
+            {t("upOf", { up: record.up, n: record.counted })}
+          </span>
+        </p>
+      )}
+
       {isLoading ? (
         <p className="lede">{t("loading")}</p>
       ) : calls.length === 0 ? (
-        <p className="lede">{t("noCalls")}</p>
+        isMe ? (
+          <>
+            <p className="lede">{t("profileNone")}</p>
+            <Link className="btn btn-main" href="/new">
+              {t("postClip")}
+            </Link>
+          </>
+        ) : (
+          <p className="lede">{t("noCalls")}</p>
+        )
       ) : (
         <div className="grid">
           {calls.map((c) => (
@@ -59,10 +85,10 @@ export function Creator() {
               {!c.open && <span className="tile-sold">{t("sold")}</span>}
               <span className="tile-text">
                 <b>{c.ticker}</b>
-                {/* An example clip is on no chain: it has no date and no buyers to show. */}
                 {c.postedAt > 0 && (
                   <>
                     <span>{day(c.postedAt, lang)}</span>
+                    <TileMove move={moveOf(c, stockOf(c.ticker))} />
                     <span>{c.buyers === 0 ? t("boughtNone") : t("boughtCount", { n: c.buyers })}</span>
                   </>
                 )}
@@ -71,6 +97,15 @@ export function Creator() {
           ))}
         </div>
       )}
+
+      {isExample(address) && <p className="fine">{t("exampleNote")}</p>}
     </div>
   );
+}
+
+/** How a clip's stock has moved since it was posted, on its tile. */
+function TileMove({ move }: { move: number | null }) {
+  const { t } = useLang();
+  if (move === null) return null;
+  return <span className={`tile-move ${move >= 0 ? "lit-up" : "lit-down"}`}>{t("sinceShort", { x: pct(move, 1) })}</span>;
 }

@@ -381,7 +381,7 @@ legend {
   height: calc(var(--tabs) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   align-items: center;
   background: var(--bg);
   border-top: 1px solid var(--line);
@@ -1593,4 +1593,74 @@ button.pill:disabled {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Top callers */
+
+.sort {
+  align-self: start;
+  width: max-content;
+  margin: 4px 0 8px;
+}
+
+.ranks {
+  padding: 0;
+}
+
+.rank {
+  grid-template-columns: 26px auto minmax(0, 1fr) auto;
+}
+
+.rank .ava {
+  --size: 44px;
+}
+
+.rank-place {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The first three sit on foil. */
+.rank-place[data-podium="true"] {
+  background: var(--holo);
+  color: var(--on-holo);
+}
+
+/* A creator's record, over their clips */
+
+.record {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: -6px 0 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.record b {
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.record span {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+/* Bright enough to read on the dark tile. */
+.tile-text .tile-move {
+  font-weight: 800;
+  color: #5fe3a1;
+}
+.tile-text .tile-move.lit-down {
+  color: #ff8f8f;
 }

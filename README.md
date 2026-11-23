@@ -54,7 +54,10 @@ Working today, with stand-in tokens and live market prices:
 - Market clips for stocks with no call, bought with no creator and no fee
 - The link closing when the creator sells
 - A receipt, and a way for the buyer to post their own clip
-- Creator pages and a "my stocks" page with selling
+- Creator pages with each creator's record: how every stock they posted has
+  moved since, measured to the price they sold at once they sold
+- Top callers: creators ranked by that record, or by how many bought through them
+- A "my stocks" page with selling
 - English and Japanese
 - On the public test network: a guest wallet made in the visitor's browser,
   given gas and $100 of test dollars by the site, so anyone can try a buy
@@ -171,7 +174,15 @@ A site set to the test network (`NEXT_PUBLIC_CHAIN=testnet`) with no contract
 address yet in `web/src/chain/testnet.json` runs in trial mode. Nothing in it
 touches a chain, and it needs no wallet:
 
-- The feed is the six example clips, with live prices.
+- The feed is the example clips, with live prices. Each carries a made-up
+  history (how long ago it was posted, how much the creator holds, how many
+  bought through it, and for some, that the creator has since sold), counted
+  back from the present, from `history` in `web/samples/people/people.json`.
+  The prices at those moments are the real ones from the hourly charts, so
+  the records on creator pages and in Top callers move with the market. The
+  app marks these creators as examples on every clip, on their pages and in
+  Top callers. A visitor who buys through one of these clips is added to its
+  buyers in their own browser.
 - A visitor claims $100 of trial dollars, and can claim $100 more whenever
   they have less than $50 left.
 - They buy and sell at the live price. A buy through a clip takes the same 1%

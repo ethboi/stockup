@@ -128,3 +128,17 @@ export const FallIcon = (p: P) => (
     <path d="M13.300 18.800a1.500 1.500 0 0 1-2.600 0L3.200 6.200A1.500 1.500 0 0 1 4.500 4h15a1.500 1.500 0 0 1 1.300 2.200z" />
   </Solid>
 );
+
+/** The rankings: a podium. */
+export const TopIcon = (p: P) => (
+  <Solid {...p}>
+    <path d="M9 7.6A1.6 1.6 0 0 1 10.6 6h2.8A1.6 1.6 0 0 1 15 7.6V21H9zM2.5 12.6A1.6 1.6 0 0 1 4.1 11H7.5v10H4.1a1.6 1.6 0 0 1-1.6-1.6zM16.5 14h3.4a1.6 1.6 0 0 1 1.6 1.6v3.8a1.6 1.6 0 0 1-1.6 1.6h-3.4z" />
+  </Solid>
+);
+
+/** A person: the visitor's own page. */
+export const ProfileIcon = (p: P) => (
+  <Solid {...p}>
+    <path d="M12 3a4.3 4.3 0 1 1 0 8.6A4.3 4.3 0 0 1 12 3zM4 19.6c0-3.4 3.6-6 8-6s8 2.6 8 6c0 .8-.6 1.4-1.4 1.4H5.4c-.8 0-1.4-.6-1.4-1.4z" />
+  </Solid>
+);

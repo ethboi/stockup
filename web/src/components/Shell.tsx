@@ -18,7 +18,7 @@ import { GUEST_ID } from "@/lib/wagmi";
 import { useMe, useWallets } from "@/lib/wallets";
 import { Avatar } from "./Avatar";
 import { STEP_EVENT } from "./FeedView";
-import { CloseIcon, DownIcon, HoldingsIcon, HomeIcon, PlusIcon, UpIcon } from "./icons";
+import { CloseIcon, DownIcon, HoldingsIcon, HomeIcon, PlusIcon, ProfileIcon, TopIcon, UpIcon } from "./icons";
 import { LogoMark } from "./Logo";
 
 /** The phone-width frame every screen sits in: top bar, content, tabs. */
@@ -80,6 +80,10 @@ export function Shell({ children }: { children: ReactNode }) {
             <HomeIcon />
             {t("feed")}
           </Link>
+          <Link href="/top" aria-current={pathname === "/top" ? "page" : undefined}>
+            <TopIcon />
+            {t("top")}
+          </Link>
           <Link href="/new" aria-current={pathname === "/new" ? "page" : undefined} aria-label={t("post")}>
             <span className="tab-plus">
               <PlusIcon />
@@ -88,6 +92,14 @@ export function Shell({ children }: { children: ReactNode }) {
           <Link href="/me" aria-current={pathname === "/me" ? "page" : undefined}>
             <HoldingsIcon />
             {t("mine")}
+          </Link>
+          {/* The visitor's own page, as others see it: their clips and their record. */}
+          <Link
+            href={address ? `/u/${address}` : "/me"}
+            aria-current={address && pathname.toLowerCase() === `/u/${address}`.toLowerCase() ? "page" : undefined}
+          >
+            <ProfileIcon />
+            {t("profile")}
           </Link>
         </nav>
       </div>

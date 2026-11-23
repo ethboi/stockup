@@ -89,7 +89,12 @@ export function NewCall() {
       if (TRIAL) {
         // A trial clip goes no further than this browser.
         setBusy("post");
-        const id = await trialPost({ ticker: chosen.stock.ticker, line: line.trim(), file: picked.file });
+        const id = await trialPost({
+          ticker: chosen.stock.ticker,
+          line: line.trim(),
+          file: picked.file,
+          price: chosen.stock.price,
+        });
         setPosted({ id, ticker: chosen.stock.ticker });
         return;
       }

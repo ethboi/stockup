@@ -39,6 +39,10 @@ export type CallView = {
   buyers: number;
   /** Wallets that bought through any of this creator's calls. */
   creatorBuyers: number;
+  /** Token price when the call was posted, or null if the charts do not reach back that far. */
+  calledPrice: number | null;
+  /** Token price when the creator sold and the call closed, or null while it is open. */
+  closedPrice: number | null;
   /** A buy through this call would go through right now. */
   open: boolean;
   band: Band;

@@ -26,7 +26,7 @@
  * `pnpm samples` does that.
  */
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import hre from "hardhat";
 import { encodeFunctionData, formatEther, parseEther, parseUnits } from "viem";
@@ -64,6 +64,9 @@ function videoHash(name: string): `0x${string}` {
   }
   return `0x${hex}`;
 }
+
+// Only the clips whose video has been made are posted.
+const clips = people.clips.filter((c) => existsSync(join(WEB, "samples", `${c.id}.mp4`)));
 
 async function main() {
   const [owner, creatorA, buyer, creatorB, sponsor, c3, c4, c5, c6, ...crowd] = await hre.viem.getWalletClients();
@@ -120,14 +123,14 @@ async function main() {
 
   // Each example creator holds the stock their clip is about, and posts it.
   const HOLDING: Record<string, string> = { NVDA: "3", SNDK: "0.4", HOOD: "12", TTWO: "2", GOOGL: "2", AAPL: "8" };
-  for (const clip of people.clips) {
+  for (const clip of clips) {
     const creator = creators[clip.by as Who];
     await mint(clip.ticker, creator.account.address, HOLDING[clip.ticker] ?? "1");
     await done(
       stockUp.write.postCall([tokens[clip.ticker], videoHash(clip.id), clip.caption], { account: creator.account }),
     );
   }
-  console.log(`  ${people.clips.length} calls posted`);
+  console.log(`  ${clips.length} calls posted`);
 
   // Other wallets buy $5 through each call, so the counts are not all zero.
   const routerAbi = (await hre.artifacts.readArtifact("MockRouter")).abi;
@@ -151,13 +154,13 @@ async function main() {
   const BUYERS: Record<string, [number, number]> = {
     NVDA: [0, 11], AAPL: [0, 9], SNDK: [0, 8], HOOD: [2, 8], GOOGL: [1, 6], TTWO: [8, 11],
   };
-  for (const [i, clip] of people.clips.entries()) {
+  for (const [i, clip] of clips.entries()) {
     const [from, to] = BUYERS[clip.ticker] ?? [0, 2];
     await buyThrough(BigInt(i + 1), clip.ticker, crowd.slice(from, to));
   }
 
   // A creator who then sells: their link closes.
-  for (const [i, clip] of people.clips.entries()) {
+  for (const [i, clip] of clips.entries()) {
     if (!clip.soldAfterwards) continue;
     const creator = creators[clip.by as Who];
     const token = await hre.viem.getContractAt("MockToken", tokens[clip.ticker]);
