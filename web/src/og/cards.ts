@@ -130,7 +130,7 @@ export function siteCard(mark: string, still: string): CardProps {
     tone: "flat",
     under: "Short videos about stocks, on Base",
     quote: "Every new trader I know opens this app first.",
-    button: "app.popching.com",
+    button: "popching.com",
     brand: false,
   };
 }
