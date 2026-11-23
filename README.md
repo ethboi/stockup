@@ -139,8 +139,12 @@ Not done yet:
   `web/samples/people/people.json`). The app marks every one of their clips
   "Example clip, made with AI". The clips were checked by eye from their
   frames; nobody has yet listened to what each one says
-- Builder Code credit, paid network fees and buying with no wallet pop-up are
-  untested
+- Paid network fees and buying with no wallet pop-up are untested. The
+  Builder Code (`bc_peiycl5m`, registered on Base Dashboard) is on every
+  transaction the site sends: a buy on the live test build on 23 Nov,
+  [`0xdd5df163…`](https://sepolia.basescan.org/tx/0xdd5df163c8d5066f79aab539a03e190fcd8733ac2e06159af5b3ea141a4bb125),
+  ends with the ERC-8021 suffix carrying it. Whether Base Dashboard counts
+  test-network transactions is not documented
 - Names for wallets (Base names, Farcaster)
 - "Holds since" dates beside a creator's name
 

@@ -10,3 +10,4 @@
 0xc908A44595d188FA9300F41bb93475740D0fB511 2026-11-23 (browser check, before wallets were written down)
 0x7f123d42F140dB0F31019430d0eE13d5941C468E 2026-11-23 (browser check, before wallets were written down)
 0xA7FEc13957E26809ebee5a4D348765ECeA0db694 2026-11-23 (browser check, before wallets were written down)
+0xFfC21dd90a9679F788163a468aE9c3d385716a73 2026-11-23T13:41:23.393Z https://app.popching.com
