@@ -1,0 +1,3 @@
+# The example clips live in the video store; the site never reads these copies.
+samples/*.mp4
+samples/people/pictures
