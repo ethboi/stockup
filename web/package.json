@@ -12,7 +12,8 @@
     "test": "vitest run",
     "e2e": "node e2e/run.mjs local",
     "e2e:live": "node e2e/run.mjs live",
-    "check": "tsc --noEmit && eslint && vitest run"
+    "check": "tsc --noEmit && eslint && vitest run",
+    "warm": "node scripts/warm.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.1",
