@@ -664,18 +664,27 @@ describe("StockUp", () => {
       await stockUp.write.postCall([nvda.address, VIDEO, LINE], asBuyer);
     });
 
-    it("delisting lets anyone close every open call on the stock, and relisting does not reopen them", async () => {
+    it("delisting stops buys but lets nobody close the calls, and relisting brings them back", async () => {
       const { stockUp, nvda, buyer, other, asBuyer } = await loadFixture(deployWithCall);
       await nvda.write.mint([buyer.account.address, shares("1")]);
       await stockUp.write.postCall([nvda.address, VIDEO, LINE], asBuyer);
 
       await stockUp.write.setStock([nvda.address, 0n]);
-      await stockUp.write.close([1n], { account: other.account });
-      await stockUp.write.close([2n], { account: other.account });
+      expect(await stockUp.read.isOpen([1n])).to.equal(false);
+      await expect(stockUp.write.close([1n], { account: other.account })).to.be.rejectedWith("NotListed");
+      await expect(stockUp.write.close([2n], { account: other.account })).to.be.rejectedWith("NotListed");
 
       await stockUp.write.setStock([nvda.address, FLOOR]);
-      expect(await stockUp.read.isOpen([1n])).to.equal(false);
-      expect(await stockUp.read.isOpen([2n])).to.equal(false);
+      expect(await stockUp.read.isOpen([1n])).to.equal(true);
+      expect(await stockUp.read.isOpen([2n])).to.equal(true);
+    });
+
+    it("records a buy larger than 128 bits by reverting, never by wrapping", async () => {
+      const { stockUp, usdc, buyer, asBuyer } = await loadFixture(deployWithCall);
+      const huge = 2n ** 128n + 500n;
+      await usdc.write.mint([buyer.account.address, huge]);
+      await usdc.write.approve([stockUp.address, huge], asBuyer);
+      await expect(stockUp.write.buy([1n, huge, 0n, "0x"], asBuyer)).to.be.rejectedWith("SafeCastOverflowedUintDowncast");
     });
   });
 

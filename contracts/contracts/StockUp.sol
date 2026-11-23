@@ -6,6 +6,7 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {Ownable, Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import {SafeCast} from "@openzeppelin/contracts/utils/math/SafeCast.sol";
 
 /// @title Stock Up
 /// @notice Buy links for tokenized stocks that only work while the person
@@ -138,10 +139,14 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
     /// @notice Close a call whose creator no longer holds the floor. Anyone
     ///         can call this. A closed call never reopens: the creator has to
     ///         buy again and post a new call, with a new stamp.
+    ///         Calls on a stock that is not listed cannot be closed: while
+    ///         it is off the list nothing can be bought through them anyway,
+    ///         and a short delisting must not let anyone end every call on it.
     function close(uint256 callId) external {
         Call storage c = _calls[callId];
         if (c.creator == address(0)) revert NoSuchCall();
         if (c.closedAt != 0) revert CallIsClosed();
+        if (floor[c.stock] == 0) revert NotListed();
         if (_holds(c.creator, c.stock)) revert CreatorStillHolds();
 
         c.closedAt = uint64(block.timestamp);
@@ -185,7 +190,7 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
                 buyersOf[creator] += 1;
             }
         }
-        c.usdcIn += uint128(usdcIn);
+        c.usdcIn += SafeCast.toUint128(usdcIn);
 
         uint256 fee = usdcIn * FEE_BPS / BPS;
         uint256 held = usdc.balanceOf(address(this));
