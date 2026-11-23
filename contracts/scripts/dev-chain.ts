@@ -3,7 +3,8 @@
  *
  * Real stock tokens on Base are built into the chain itself, so no other
  * chain can copy them. This deploys stand-ins instead: a mock USDC, one mock
- * token per listed stock, a mock router and the real StockUp contract.
+ * token per listed stock, a mock router, the real StockUp contract and the
+ * PopChingCards collectible cards.
  * Prices still come from the live market, through the site.
  *
  * It then posts a call for each example creator's clip (web/samples, listed
@@ -46,6 +47,9 @@ const WEB = join(__dirname, "../../web");
 
 /** Anything that is not the node on this machine is the public test network. */
 const PUBLIC = hre.network.name !== "localhost" && hre.network.name !== "hardhat";
+
+/** Where each collectible card's metadata is served from: the site's /api/cards/<call id>. */
+const CARDS_URI = PUBLIC ? "https://app.popching.com/api/cards/" : "http://localhost:3041/api/cards/";
 
 // What each wallet needs in gas on the public test network, where it is not
 // handed out for free. Fees there are a few millionths of an ETH per call.
@@ -93,6 +97,7 @@ async function main() {
   const router = await hre.viem.deployContract("MockRouter");
   const stockUp = await hre.viem.deployContract("StockUp", [usdc.address, router.address, owner.account.address]);
   const desk = PUBLIC ? await hre.viem.deployContract("GuestDesk", [usdc.address]) : null;
+  const cards = await hre.viem.deployContract("PopChingCards", [stockUp.address, CARDS_URI, owner.account.address]);
 
   const tokens: Record<string, `0x${string}`> = {};
   for (const s of stocks) {
@@ -149,7 +154,10 @@ async function main() {
       await done(usdc.write.approve([stockUp.address, spend], as));
       await done(stockUp.write.buy([callId, spend, out, route], as));
     }
-    console.log(`  ${wallets.length} bought through call ${callId}`);
+    // About half of them collect the call's card.
+    const collectors = wallets.filter((_, i) => i % 2 === 0);
+    for (const w of collectors) await done(cards.write.collect([callId], { account: w.account }));
+    console.log(`  ${wallets.length} bought through call ${callId}, ${collectors.length} collected its card`);
   };
   const BUYERS: Record<string, [number, number]> = {
     NVDA: [0, 11], AAPL: [0, 9], SNDK: [0, 8], HOOD: [2, 8], GOOGL: [1, 6], TTWO: [8, 11],
@@ -186,6 +194,7 @@ async function main() {
     usdc: usdc.address,
     router: router.address,
     ...(desk ? { desk: desk.address } : {}),
+    cards: cards.address,
     tokens,
     accounts: {
       owner: owner.account.address,

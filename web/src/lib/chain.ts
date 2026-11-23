@@ -34,6 +34,8 @@ type Deployment = {
   router: string;
   /** Hands guests gas and test dollars. Public test network only. */
   desk?: string;
+  /** PopChingCards: a collectible card for each call. */
+  cards?: string;
   tokens: Record<string, string>;
   accounts: Partial<Record<"owner" | "creatorA" | "buyer" | "creatorB" | "sponsor", string>>;
   /** The example creators the feed was set up with, by their key in samples/people. */
@@ -90,6 +92,9 @@ export const USDC = (IS_PRETEND ? pretend.usdc : "0x833589fCD6eDb6E08f4c7C32D4f7
 
 /** The swap router buys are routed through. On Base this is KyberSwap's. */
 export const ROUTER = (IS_PRETEND ? pretend.router : "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5") as Address;
+
+/** PopChingCards, the collectible card for each call, where it is deployed. */
+export const CARDS = (IS_PRETEND ? pretend.cards : process.env.NEXT_PUBLIC_CARDS_ADDRESS) as Address | undefined;
 
 /** The contract that gives a guest gas and test dollars, where there is one. */
 export const DESK = (IS_TESTNET ? pretend.desk : undefined) as Address | undefined;

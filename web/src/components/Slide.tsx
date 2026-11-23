@@ -16,6 +16,7 @@ import type { CallView, StockView } from "@/lib/types";
 import { useMe, useNames } from "@/lib/wallets";
 import { Avatar } from "./Avatar";
 import { Candles } from "./Chart";
+import { CollectButton } from "./CollectButton";
 import { BuyersIcon, CheckIcon, FallIcon, PlayIcon, PlusIcon, RiseIcon, ShareIcon, SoundOffIcon, SoundOnIcon } from "./icons";
 
 /** An arrow and a figure, so a move never rests on colour alone. */
@@ -330,6 +331,7 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
                 {call.buyers === 0 ? t("boughtNone") : t("boughtShort", { n: call.buyers })}
               </span>
             )}
+            {call && stamped && !preview && <CollectButton call={call} look="rail" />}
             <button type="button" className="rail-item" onClick={share}>
               <span className="rail-ico">
                 <ShareIcon />

@@ -1,5 +1,5 @@
 // PopChing's traction, read straight from the chain: calls, creators, buys,
-// buyers and dollars, with the project's own wallets (the deployer, the
+// buyers, dollars and cards collected, with the project's own wallets (the deployer, the
 // example creators, the stand-in buyers and the guest sponsor) counted apart
 // from everyone else.
 //
@@ -51,12 +51,12 @@ async function deployBlock(address) {
   return lo;
 }
 
-async function logs(event, from) {
+async function logs(event, from, address = deployed.stockUp) {
   const to = await client.getBlockNumber();
   const out = [];
   for (let start = from; start <= to; start += 45_000n) {
     const end = start + 44_999n > to ? to : start + 44_999n;
-    out.push(...(await client.getLogs({ address: deployed.stockUp, event, fromBlock: start, toBlock: end })));
+    out.push(...(await client.getLogs({ address, event, fromBlock: start, toBlock: end })));
   }
   return out;
 }
@@ -73,6 +73,14 @@ const bought = await logs(
   from,
 );
 const closed = await logs(parseAbiItem("event CallClosed(uint256 indexed callId, address indexed creator, address indexed stock)"), from);
+// The collectible cards, where they are deployed (from their own deploy block).
+const cardLogs = deployed.cards
+  ? await logs(
+      parseAbiItem("event Collected(uint256 indexed callId, address indexed collector, address indexed creator, uint32 edition)"),
+      await deployBlock(deployed.cards),
+      deployed.cards,
+    )
+  : [];
 
 const isOwn = (a) => own.has(a.toLowerCase());
 const usd = (logsList) => Number(formatUnits(logsList.reduce((s, l) => s + l.args.usdcIn, 0n), 6));
@@ -95,12 +103,14 @@ const stats = {
   buyers: distinct(bought, (l) => l.args.buyer),
   dollars: { all: usd(bought), outside: usd(bought.filter((l) => !isOwn(l.args.buyer))) },
   buysThroughCreators: bought.filter((l) => l.args.callId !== 0n).length,
+  cardsCollected: split(cardLogs, (l) => l.args.collector),
+  collectors: distinct(cardLogs, (l) => l.args.collector),
 };
 
 if (process.argv.includes("--who")) {
   // Every wallet counted as not ours, and when it first acted.
-  for (const l of [...posted, ...bought]) {
-    const who = l.eventName === "CallPosted" ? l.args.creator : l.args.buyer;
+  for (const l of [...posted, ...bought, ...cardLogs]) {
+    const who = l.eventName === "CallPosted" ? l.args.creator : l.eventName === "Collected" ? l.args.collector : l.args.buyer;
     if (!isOwn(who)) console.log(l.eventName.padEnd(10), who, "block", l.blockNumber);
   }
 }
@@ -114,5 +124,7 @@ else {
   line("Buys", stats.buys);
   line("Buyers", stats.buyers);
   console.log(`${"Dollars bought".padEnd(22)} $${stats.dollars.all.toFixed(2)}  ($${stats.dollars.outside.toFixed(2)} not ours)`);
+  line("Cards collected", stats.cardsCollected);
+  line("Collectors", stats.collectors);
   if (!stats.ownWalletsKnown) console.log("(TESTNET_MNEMONIC not set: the project's own wallets are not told apart)");
 }

@@ -12,6 +12,8 @@ const out = [
   "",
   `export const mockRouterAbi = ${JSON.stringify(artifact("test/Mocks.sol/MockRouter.json"), null, 2)} as const;`,
   "",
+  `export const cardsAbi = ${JSON.stringify(artifact("PopChingCards.sol/PopChingCards.json"), null, 2)} as const;`,
+  "",
   `export const guestDeskAbi = ${JSON.stringify(artifact("test/Mocks.sol/GuestDesk.json"), null, 2)} as const;`,
   "",
 ].join("\n");

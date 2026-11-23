@@ -1671,3 +1671,250 @@ button.pill:disabled {
   padding: 0 22px;
   width: max-content;
 }
+
+/* Collecting a clip's card, on the receipt after a buy. */
+.btn-card svg {
+  width: 20px;
+  height: 20px;
+}
+
+.collect-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--holo-flat);
+  color: var(--on-holo);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.collect-done svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+/* My cards: each trader's clips as a set of cards, like the share card in small. */
+.cards-tally {
+  margin: 4px 0 18px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-set {
+  margin-bottom: 22px;
+}
+
+.card-set-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.card-set-head .ava {
+  width: 34px;
+  height: 34px;
+}
+
+.card-set-head .row-title {
+  flex: 1;
+}
+
+.card-set-count {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--panel);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-set-count[data-done="true"] {
+  background: var(--holo-flat);
+  color: var(--on-holo);
+}
+
+.card-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 118px;
+  gap: 12px;
+  margin: 0 calc(-1 * var(--pad));
+  padding: 6px var(--pad) 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.card-row::-webkit-scrollbar {
+  display: none;
+}
+
+.card-row > li {
+  scroll-snap-align: start;
+}
+
+.pcard {
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 16px;
+  background: #111114;
+  color: #fff;
+}
+
+/* A collected card sits in foil. */
+.pcard[data-owned="true"] {
+  background:
+    linear-gradient(#111114, #111114) padding-box,
+    var(--holo) border-box;
+  border: 3px solid transparent;
+  padding: 4px;
+  box-shadow: 0 10px 24px rgba(120, 80, 220, 0.22);
+}
+
+.pcard-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4;
+  border-radius: 11px;
+  overflow: hidden;
+  background: #24242a;
+}
+
+.pcard-face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.pcard-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+}
+
+.pcard-ticker {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.6);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.pcard-move {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: #fff;
+  color: #0c9c5c;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.pcard-move[data-down="true"] {
+  color: #c2183a;
+}
+
+.pcard-foot {
+  display: flex;
+  justify-content: center;
+  min-height: 28px;
+  align-items: center;
+}
+
+.pcard-ed {
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.pcard-collect {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  min-height: 30px;
+  border-radius: 9px;
+  background: var(--holo);
+  color: var(--on-holo);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.pcard-collect svg {
+  width: 15px;
+  height: 15px;
+}
+
+.pcard-collect:disabled {
+  filter: saturate(0.4);
+}
+
+/* A card still to get: an empty place in the set, linking to the clip. */
+.pcard-missing {
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: 4px;
+  aspect-ratio: 3 / 4.6;
+  padding: 10px;
+  border: 2px dashed var(--line);
+  background: transparent;
+  color: var(--ink-3);
+}
+
+.pcard-missing .pcard-ticker {
+  background: var(--panel);
+  color: var(--ink-2);
+}
+
+.pcard-hint {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.pcard-hint.bad,
+.fine.bad {
+  color: var(--down);
+}
+
+/* The way to My cards, at the top of My stocks. */
+.cards-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  float: right;
+  margin-top: 2px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--holo-flat);
+  color: var(--on-holo);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.cards-link svg {
+  width: 16px;
+  height: 16px;
+}

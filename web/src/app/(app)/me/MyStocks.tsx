@@ -5,11 +5,11 @@ import { useMemo, useState } from "react";
 import { formatUnits } from "viem";
 import { useConfig } from "wagmi";
 import { Area, Spark } from "@/components/Chart";
-import { FallIcon, RiseIcon } from "@/components/icons";
+import { CardIcon, FallIcon, RiseIcon } from "@/components/icons";
 import { StockLogo } from "@/components/StockLogo";
 import { WalletSheet } from "@/components/Shell";
 import { TrialStart } from "@/components/TrialStart";
-import { IS_PRETEND, STOCK_DECIMALS, TRIAL, USDC_DECIMALS } from "@/lib/chain";
+import { CARDS, IS_PRETEND, STOCK_DECIMALS, TRIAL, USDC_DECIMALS } from "@/lib/chain";
 import { pct, shares, usd } from "@/lib/format";
 import { useHoldings, type Holding } from "@/lib/holdings";
 import { priceAt, useCandles, useCandlesFor, useFeed } from "@/lib/hooks";
@@ -108,6 +108,11 @@ export function MyStocks() {
         </>
       ) : (
         <>
+          {CARDS && (
+            <Link className="cards-link" href="/cards">
+              <CardIcon /> {t("cardsTitle")}
+            </Link>
+          )}
           <div className="worth">
             <h1 className="worth-label">{t("worthNow")}</h1>
             <p className="worth-total">{usd(total)}</p>

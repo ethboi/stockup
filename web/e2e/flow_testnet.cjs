@@ -97,6 +97,18 @@ const check = (name, ok, detail = "") => {
   await page.waitForTimeout(1500);
   await shot("6-popching");
 
+  // The receipt offers the clip's card; collecting it mints the card to the guest wallet.
+  const offer = page.locator(".receipt .btn-card");
+  const cardOffered = await offer.waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
+  check("the receipt offers the clip's card", cardOffered, cardOffered ? await offer.innerText() : "");
+  if (cardOffered) {
+    await offer.click();
+    const got = await page.waitForSelector(".collect-done", { timeout: 40000 }).then(() => true).catch(() => false);
+    const said = got ? await page.locator(".collect-done").innerText() : await page.locator(".receipt").innerText();
+    check("collecting the card gives it a number", got && /card #\d+/.test(said), said.replace(/\n/g, " "));
+    await shot("6b-collected");
+  }
+
   // $5 is under the floor for posting, so buy $20 more of the same stock.
   await page.locator(".win .btn", { hasText: "Done" }).click();
   await page.waitForTimeout(500);
@@ -119,6 +131,13 @@ const check = (name, ok, detail = "") => {
   const cash = await page.locator(".cash").innerText();
   check("My stocks shows $75 of test dollars left", /Test dollars to spend/.test(cash) && /\$75\.00/.test(cash), cash.replace(/\n/g, " "));
   await shot("7-mine");
+
+  // My cards: the card just collected, in its trader's set.
+  await page.goto(BASE + "/cards", { waitUntil: "domcontentloaded" });
+  const set = await page.waitForSelector(".card-set", { timeout: 30000 }).then(() => true).catch(() => false);
+  const sets = set ? await page.locator(".sheetpage").innerText() : "";
+  check("My cards shows the card in its trader's set", set && /#\d+ of \d+/.test(sets) && /of \d+|Set complete/.test(sets), sets.replace(/\n/g, " ").slice(0, 160));
+  await shot("7b-cards");
 
   // The wallet pill and sheet.
   const pill = await page.locator(".wallet").innerText();

@@ -4,8 +4,8 @@ import { Attribution } from "ox/erc8021";
 import { erc20Abi, parseEventLogs, type Address, type Hex } from "viem";
 import type { Config } from "wagmi";
 import { readContract, waitForTransactionReceipt, writeContract } from "wagmi/actions";
-import { stockUpAbi } from "@/chain/abi";
-import { STOCKUP, STOCK_DECIMALS, TRIAL, USDC, USDC_DECIMALS, tokenOf } from "./chain";
+import { cardsAbi, stockUpAbi } from "@/chain/abi";
+import { CARDS, STOCKUP, STOCK_DECIMALS, TRIAL, USDC, USDC_DECIMALS, tokenOf } from "./chain";
 import { getTrial, trialBuy, trialSell } from "./trial";
 import type { BuyQuote, Feed, SellQuote } from "./types";
 
@@ -145,6 +145,30 @@ export async function buyStock(
       stockOut: bought?.args.stockOut ?? BigInt(q.estStockOut),
       fee: bought?.args.fee ?? BigInt(q.fee),
     };
+  } catch (err) {
+    throw asTradeError(err);
+  }
+}
+
+/**
+ * Collects the card for a call the wallet bought through (or posted): a
+ * collectible on PopChingCards, minted to the wallet. Returns its edition,
+ * the order the wallet collected in.
+ */
+export async function collectCard(config: Config, callId: number): Promise<{ hash: Hex; edition: number }> {
+  try {
+    if (!CARDS) throw new TradeError("failed", "Cards are not on this network yet.");
+    const hash = await writeContract(config, {
+      address: CARDS,
+      abi: cardsAbi,
+      functionName: "collect",
+      args: [BigInt(callId)],
+      dataSuffix,
+    });
+    const receipt = await waitForTransactionReceipt(config, { hash });
+    if (receipt.status !== "success") throw new TradeError("failed", "Collecting the card reverted");
+    const [event] = parseEventLogs({ abi: cardsAbi, eventName: "Collected", logs: receipt.logs });
+    return { hash, edition: event?.args.edition ?? 0 };
   } catch (err) {
     throw asTradeError(err);
   }

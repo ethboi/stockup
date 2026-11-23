@@ -18,6 +18,7 @@ import { claimTrial } from "@/lib/trial";
 import type { CallView, StockView } from "@/lib/types";
 import { useMe, useNames, useWallets } from "@/lib/wallets";
 import { Avatar } from "./Avatar";
+import { CollectButton } from "./CollectButton";
 import { CloseIcon } from "./icons";
 
 const AMOUNTS = [5, 20, 50];
@@ -180,6 +181,7 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
               <dd>{charged ? usd(feePaid) : t("free")}</dd>
             </div>
           </dl>
+          {call && !own && !TRIAL && <CollectButton call={call} look="button" />}
           {canPost && (
             <Link className="btn btn-main" href={`/new?stock=${stock.ticker}`} onClick={onClose}>
               {t("ownLink")}

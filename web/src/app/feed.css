@@ -1052,3 +1052,21 @@ button.rail-item:active .rail-ico {
     font-size: 14.5px;
   }
 }
+
+/* The clip's card beside the clip: "Collect" while it can be, its number once it is. */
+.rail-card .rail-ico svg {
+  width: 30px;
+  height: 30px;
+}
+
+.rail-card[data-on="true"] .rail-ico {
+  border-radius: 12px;
+  background: var(--holo);
+  color: var(--on-holo);
+}
+
+.rail-card[data-on="true"] .rail-ico svg {
+  width: 24px;
+  height: 24px;
+  filter: none;
+}

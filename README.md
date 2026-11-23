@@ -25,11 +25,15 @@ Open **https://app.popching.com** on a phone (or a desktop browser).
 3. With $10 or more of a stock you can post a clip of your own from **+**.
 4. Sell it from **My stocks**, and your clip's link closes.
 5. **Top** ranks creators by how their picks have done since they posted.
+6. After a buy through a clip, **Collect** its card. **My cards** (from My
+   stocks) keeps them by trader: each trader's clips are a set to complete.
 
 The app runs on **Base Sepolia**, the Base test network, with stand-in stock
 tokens and live prices from the real stock tokens on Base. No real money
 moves. The contract is `StockUp` at
-[`0xbbf5314261a937508ca86aabbeebc6ab90d5020b`](https://sepolia.basescan.org/address/0xbbf5314261a937508ca86aabbeebc6ab90d5020b).
+[`0xbbf5314261a937508ca86aabbeebc6ab90d5020b`](https://sepolia.basescan.org/address/0xbbf5314261a937508ca86aabbeebc6ab90d5020b),
+and the cards are `PopChingCards` at
+[`0x95bbb40c2866f792333ce74aed4ee8f36d60d9b7`](https://sepolia.basescan.org/address/0x95bbb40c2866f792333ce74aed4ee8f36d60d9b7).
 The example creators are invented and their clips are made with AI; the app
 says so on every one of their clips.
 
@@ -52,14 +56,16 @@ Every line in this repository was written during the competition (5 Nov to
 - **23 Nov:** creator records and Top callers, Follow and a Following tab, the
   contracts live on Base Sepolia, test ETH kept topped up from Coinbase's
   faucet, 72 contract tests covering every line and branch of `StockUp`, unit
-  tests and browser checks for the site, and CI on every push
+  tests and browser checks for the site, and CI on every push; then nine
+  more example clips, a share card for every clip and creator link, and
+  collectible cards (`PopChingCards`) with a My cards page
 
 `git log` has the full, dated history.
 
 ## Traction
 
 `node contracts/scripts/stats.mjs` reads the numbers straight from the chain:
-calls, creators, buys, buyers and dollars, with the project's own wallets
+calls, creators, buys, buyers, dollars and cards collected, with the project's own wallets
 (the deployer, the example creators, the stand-in buyers, the guest sponsor
 and the guest wallets made by the browser checks, listed in
 `web/e2e/test-wallets.txt`) counted apart from everyone else's.
@@ -78,11 +84,27 @@ One percent of each buy goes to the creator whose link was used, in USDC, in
 the same transaction. The contract takes nothing else, and the fee cannot be
 changed.
 
+## Collectible cards
+
+Every clip has a card. `PopChingCards` is an ERC-1155 contract beside
+`StockUp`: token id is the call id. A wallet that bought through a call, or
+the creator who posted it, can collect its card once, paying only gas. The
+contract reads `StockUp.hasBought` to check, and never writes to `StockUp` or
+holds funds. Each collect gets an edition number (the first collector holds
+#1), kept with the wallet that collected even if the card is passed on.
+
+The card's picture is the clip's share card (the clip, the stock and how it
+has moved since the call), served with its metadata at
+`app.popching.com/api/cards/<call id>`. In the app, Collect appears on the
+receipt after a buy and beside every clip you bought through; **My cards**
+shows your cards by trader, with empty places for the clips still to buy
+through.
+
 ## What is in this repo
 
 | Folder | What it is |
 | --- | --- |
-| `contracts/` | The `StockUp` contract, its tests, and a simulation against live Base state |
+| `contracts/` | The `StockUp` contract, the `PopChingCards` collectible cards, their tests, and a simulation against live Base state |
 | `web/` | The site: the home page, and the app (the video feed, buying, posting a clip, creator pages, selling) |
 | `web/samples/` | Six example clips for the test chains, with the creators, prompts and scripts that make them in `people/` |
 | `docs/` | The spec |
