@@ -37,6 +37,33 @@ Against Base mainnet the same contract has been run without sending anything
 (see "Check it against Base mainnet"): a real stock token, a real swap route,
 the fee, and the buy failing once the creator sells.
 
+## Built during Stocks Maxxing
+
+Every line in this repository was written during the competition (5 Nov to
+5 Dec 2026); the first commit is from 20 Nov. In order:
+
+- **20 Nov:** the `StockUp` contract with its tests and a simulation against
+  live Base state; the site; the short-video feed
+- **21 Nov:** the home page, the name PopChing, the public test build on Base
+  Sepolia with guest wallets and hosted videos, stock logos, example creators
+- **22 Nov:** talking videos for the example creators, trial mode, analytics
+  and search setup, the current look (a quiet short-video layout with
+  hologram foil)
+- **23 Nov:** creator records and Top callers, Follow and a Following tab, the
+  contracts live on Base Sepolia, test ETH kept topped up from Coinbase's
+  faucet, 72 contract tests covering every line and branch of `StockUp`, unit
+  tests and browser checks for the site, and CI on every push
+
+`git log` has the full, dated history.
+
+## Traction
+
+`node contracts/scripts/stats.mjs` reads the numbers straight from the chain:
+calls, creators, buys, buyers and dollars, with the project's own wallets
+(the deployer, the example creators, the stand-in buyers, the guest sponsor
+and the guest wallets made by the browser checks, listed in
+`web/e2e/test-wallets.txt`) counted apart from everyone else's.
+
 ## The three rules
 
 1. **A creator must hold the stock.** The contract checks the creator's

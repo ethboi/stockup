@@ -1,0 +1,12 @@
+# Guest wallets made by the browser checks (web/e2e). They are the project's own,
+# so contracts/scripts/stats.mjs does not count them as visitors.
+0x0F4C1BaBC261b694A03e7223B1e0A4Dc5A662947 2026-11-23T12:27:35.000Z (browser check, before wallets were written down)
+0xFDF7b187754c9a7BbE59aFe7c40a22f4c8075FC8 2026-11-23T12:31:47.000Z (browser check, before wallets were written down)
+0xdbc91Eaec5E76Aa4E034d5A577DE54b5828DB0C2 2026-11-23T12:32:25.000Z (browser check, before wallets were written down)
+0xa9414ca51FE8410d8Dc134f42708DA0e13334f55 2026-11-23T12:39:18.000Z (browser check, before wallets were written down)
+0xfA58aBE08455F0B511640406F8DD1792BbDF15A4 2026-11-23T12:44:29.000Z (browser check, before wallets were written down)
+0xf96C957938EF4821b1817cF51e99D50e4467c50d 2026-11-23T12:25:25.000Z (browser check, before wallets were written down)
+0x33C492ef918C31EEC4432a2Bbd986229410Fbb42 2026-11-23T12:29:04.000Z (browser check, before wallets were written down)
+0xc908A44595d188FA9300F41bb93475740D0fB511 2026-11-23 (browser check, before wallets were written down)
+0x7f123d42F140dB0F31019430d0eE13d5941C468E 2026-11-23 (browser check, before wallets were written down)
+0xA7FEc13957E26809ebee5a4D348765ECeA0db694 2026-11-23 (browser check, before wallets were written down)

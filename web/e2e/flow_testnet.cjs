@@ -76,6 +76,15 @@ const check = (name, ok, detail = "") => {
     .then(() => true)
     .catch(() => false);
   check("$100 of test dollars arrive", added, added ? await page.locator(".toast").innerText() : "");
+
+  // The guest wallet this run made is the project's own, not a visitor's: it is
+  // written down so the traction numbers (contracts/scripts/stats.mjs) leave it out.
+  const guestKey = await page.evaluate(() => localStorage.getItem("popching.guest"));
+  if (guestKey) {
+    const { privateKeyToAccount } = await import("viem/accounts");
+    const address = privateKeyToAccount(guestKey).address;
+    require("node:fs").appendFileSync(require("node:path").join(__dirname, "test-wallets.txt"), `${address} ${new Date().toISOString()} ${BASE}\n`);
+  }
   await shot("4-funded");
 
   await page.waitForSelector(".sheet .hold:not([disabled])", { timeout: 10000 });
