@@ -53,8 +53,6 @@ export type SlideProps = {
 export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview }: SlideProps) {
   const { t } = useLang();
   const nameOf = useNames();
-  const me = useMe();
-  const follows = useFollows();
   const sound = useMuted();
   const muted = sound || !!preview;
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -135,9 +133,6 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
   }
 
   const bandLabel = call ? `$${call.band.toLocaleString("en-US")}+` : "";
-  // A creator can be followed from their clip, unless the clip is the visitor's own.
-  const ownClip = !!call && (isTrialWallet(call.creator) || (!!me && me.toLowerCase() === call.creator.toLowerCase()));
-  const followed = !!call && follows.includes(call.creator.toLowerCase());
 
   return (
     <article
@@ -320,18 +315,8 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
                 <Link href={`/u/${call.creator}`} aria-label={nameOf(call.creator)}>
                   <Avatar address={call.creator} />
                 </Link>
-                {!ownClip && (
-                  <button
-                    type="button"
-                    className="follow-dot"
-                    data-on={followed}
-                    aria-pressed={followed}
-                    aria-label={t(followed ? "unfollowName" : "followName", { name: nameOf(call.creator) })}
-                    onClick={() => toggleFollow(call.creator)}
-                  >
-                    {followed ? <CheckIcon /> : <PlusIcon />}
-                  </button>
-                )}
+                {/* The home page's picture of the app has no wallet behind it, and nothing to follow. */}
+                {!preview && <FollowDot creator={call.creator} />}
               </span>
             )}
             {call && stamped && (
@@ -379,5 +364,26 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
         </div>
       )}
     </article>
+  );
+}
+
+/** Follow, on a creator's picture: a plus, or a tick once followed. Not on the visitor's own clip. */
+function FollowDot({ creator }: { creator: `0x${string}` }) {
+  const { t } = useLang();
+  const nameOf = useNames();
+  const me = useMe();
+  const followed = useFollows().includes(creator.toLowerCase());
+  if (isTrialWallet(creator) || (!!me && me.toLowerCase() === creator.toLowerCase())) return null;
+  return (
+    <button
+      type="button"
+      className="follow-dot"
+      data-on={followed}
+      aria-pressed={followed}
+      aria-label={t(followed ? "unfollowName" : "followName", { name: nameOf(creator) })}
+      onClick={() => toggleFollow(creator)}
+    >
+      {followed ? <CheckIcon /> : <PlusIcon />}
+    </button>
   );
 }
