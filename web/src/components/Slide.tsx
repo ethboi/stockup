@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { APP_NAME } from "@/lib/brand";
 import { day, pct, usd, usdCompact } from "@/lib/format";
+import { appLink } from "@/lib/hosts";
 import { priceAt, useCandles } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
 import { toggleFollow, useFollows } from "@/lib/follows";
@@ -133,6 +134,8 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
   }
 
   const bandLabel = call ? `$${call.band.toLocaleString("en-US")}+` : "";
+  // Shown on the home page, a clip's links go to the app's own address.
+  const to = (path: string) => (preview ? appLink(path) : path);
 
   return (
     <article
@@ -271,7 +274,7 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
                 {/* The clips a test chain starts with are examples, and say so. */}
                 {isExample(call.creator) && <p className="example-tag">{t("exampleClip")}</p>}
                 {isTrialWallet(call.creator) && <p className="example-tag">{t("trialClip")}</p>}
-                <Link className="who" href={`/u/${call.creator}`}>
+                <Link className="who" href={to(`/u/${call.creator}`)}>
                   {nameOf(call.creator)}
                   {stamped && (
                     <span className="proof" data-sold={sold}>
@@ -303,7 +306,7 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
             )}
 
             {!call && canBuy && (
-              <Link className="nudge" href={`/new?stock=${stock.ticker}`}>
+              <Link className="nudge" href={to(`/new?stock=${stock.ticker}`)}>
                 {t("postFirst", { ticker: stock.ticker })}
               </Link>
             )}
@@ -312,7 +315,7 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
           <aside className="rail">
             {call && (
               <span className="rail-item rail-who">
-                <Link href={`/u/${call.creator}`} aria-label={nameOf(call.creator)}>
+                <Link href={to(`/u/${call.creator}`)} aria-label={nameOf(call.creator)}>
                   <Avatar address={call.creator} />
                 </Link>
                 {/* The home page's picture of the app has no wallet behind it, and nothing to follow. */}
