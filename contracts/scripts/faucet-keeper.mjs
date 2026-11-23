@@ -1,5 +1,5 @@
 // Keeps PopChing's wallets on Base Sepolia in test ETH, from Coinbase's
-// developer faucet, round after round. Runs under pm2 (pm2.config.cjs).
+// developer faucet, once an hour. Runs under pm2 (pm2.config.cjs).
 //
 // Before the test build's contracts are up (no stockUp address in
 // web/src/chain/testnet.json) it fills the deployer, which pays for the
@@ -15,7 +15,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 process.loadEnvFile(join(here, "..", ".env"));
 const { chain, topUp } = await import("./faucet-lib.mjs");
 
-const ROUND_MS = 10 * 60_000;
+const ROUND_MS = 60 * 60_000;
 const RULES = {
   // [refill below this, up to this]
   deployer: [parseEther("0.012"), parseEther("0.012")],
