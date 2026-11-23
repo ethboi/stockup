@@ -29,7 +29,7 @@ Open **https://app.popching.com** on a phone (or a desktop browser).
 The app runs on **Base Sepolia**, the Base test network, with stand-in stock
 tokens and live prices from the real stock tokens on Base. No real money
 moves. The contract is `StockUp` at
-[`0xb5f6db90b7d3acb03caf0b973d48b7b8b6c83be8`](https://sepolia.basescan.org/address/0xb5f6db90b7d3acb03caf0b973d48b7b8b6c83be8).
+[`0xbbf5314261a937508ca86aabbeebc6ab90d5020b`](https://sepolia.basescan.org/address/0xbbf5314261a937508ca86aabbeebc6ab90d5020b).
 The example creators are invented and their clips are made with AI; the app
 says so on every one of their clips.
 
@@ -297,7 +297,8 @@ then reads it back, checks that the bytes match the hash and that it is a
 video, and only then copies it to `videos/<hash>`, the one place clips play
 from. An upload nobody confirms deletes itself after a day.
 
-The six example clips in `web/samples/` are talking videos made by
+The fifteen example clips in `web/samples/` (people.json lists three more,
+not made yet) are talking videos made by
 `web/samples/people/render-videos.cjs`, which hands each creator's two
 pictures and prompt to a video model on a rented machine (it costs money and
 needs another project on this machine, see the file). `render.cjs` beside it
