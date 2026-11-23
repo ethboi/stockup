@@ -59,7 +59,6 @@ export async function getStocks(): Promise<StockView[]> {
     return {
       ticker: s.ticker,
       name: s.name,
-      ja: s.ja,
       token: tokenOf(s.ticker) ?? s.address,
       price: q.price,
       change: q.change,

@@ -7,7 +7,6 @@ export type Stock = {
   /** On-chain symbol on Base, the ticker with a "c" on the end. */
   symbol: string;
   name: string;
-  ja: string;
   /** The stock token on Base mainnet. */
   address: `0x${string}`;
 };

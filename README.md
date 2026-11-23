@@ -58,7 +58,6 @@ Working today, with stand-in tokens and live market prices:
   moved since, measured to the price they sold at once they sold
 - Top callers: creators ranked by that record, or by how many bought through them
 - A "my stocks" page with selling
-- English and Japanese
 - On the public test network: a guest wallet made in the visitor's browser,
   given gas and $100 of test dollars by the site, so anyone can try a buy
   with no wallet app
@@ -271,8 +270,7 @@ talking. Everything off the feed (sheets, pages, the home page) is white.
 - Up is green and down is red, always with an arrow.
 - The lettering is Onest.
 
-There is no Japanese lettering in the look; Japanese is one of the app's two
-languages.
+The app is in English only.
 
 PopChing was called Stock Up while it was being built. The contract, the
 repository and some names in the code still carry the old name.

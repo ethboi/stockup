@@ -4,7 +4,6 @@ export type Candle = [number, number, number, number, number];
 export type StockView = {
   ticker: string;
   name: string;
-  ja: string;
   /** Token address on the chain the site runs against. */
   token: `0x${string}`;
   price: number;

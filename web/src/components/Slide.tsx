@@ -50,7 +50,7 @@ export type SlideProps = {
  * along as a small tag with a buy chip; a board gets a full-width button.
  */
 export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview }: SlideProps) {
-  const { lang, t } = useLang();
+  const { t } = useLang();
   const nameOf = useNames();
   const sound = useMuted();
   const muted = sound || !!preview;
@@ -66,7 +66,7 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
   // An example clip is on no chain, so it has no date, no holding and no buyers to show.
   const stamped = !!call && call.postedAt > 0;
   const up = stock.change >= 0;
-  const name = lang === "ja" ? stock.ja : stock.name;
+  const name = stock.name;
   const sharePrice = stock.price / stock.multiplier;
 
   // The price at posting comes with the call; this browser's own chart is the fallback.
@@ -226,7 +226,7 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
       {sold && call && (
         <p className="sold-sign">
           <b>{t("sold")}</b>
-          {call.closedAt > 0 && <span>{day(call.closedAt, lang)}</span>}
+          {call.closedAt > 0 && <span>{day(call.closedAt)}</span>}
         </p>
       )}
 
@@ -282,8 +282,8 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
                 {stamped && (
                   <p className="stamp-line">
                     {postedShare !== null
-                      ? t("calledAt", { date: day(call.postedAt, lang), price: usd(postedShare) })
-                      : t("calledOn", { date: day(call.postedAt, lang) })}
+                      ? t("calledAt", { date: day(call.postedAt), price: usd(postedShare) })
+                      : t("calledOn", { date: day(call.postedAt) })}
                     {since !== null && (
                       <span className={since >= 0 ? "lit-up" : "lit-down"}>{t("sinceShort", { x: pct(since, 1) })}</span>
                     )}

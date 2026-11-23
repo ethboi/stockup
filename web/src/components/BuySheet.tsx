@@ -36,7 +36,7 @@ type Phase =
 
 /** The sheet a buy happens in: pick an amount, hold to buy, get a receipt. */
 export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: CallView; onClose: () => void }) {
-  const { lang, t } = useLang();
+  const { t } = useLang();
   const config = useConfig();
   const queryClient = useQueryClient();
   const address = useMe();
@@ -208,7 +208,7 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
       <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <div>
-            <h2 className="sheet-title">{t("buyTitle", { name: lang === "ja" ? stock.ja : stock.name })}</h2>
+            <h2 className="sheet-title">{t("buyTitle", { name: stock.name })}</h2>
             <p className="sheet-sub">{t("atPrice", { ticker: stock.ticker, price: usd(sharePrice) })}</p>
           </div>
           <button type="button" className="x" onClick={close} disabled={working} aria-label={t("done")}>

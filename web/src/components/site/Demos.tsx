@@ -20,7 +20,7 @@ const WIN_MS = 3600;
  * on in the app, the burst of foil and the sound, and buys nothing.
  */
 export function HoldDemo({ stock }: { stock: StockView | null }) {
-  const { lang, t } = useLang();
+  const { t } = useLang();
   const [state, setState] = useState<"idle" | "holding" | "won">("idle");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { data: candles } = useCandles(stock?.ticker ?? "", !!stock);
@@ -72,7 +72,7 @@ export function HoldDemo({ stock }: { stock: StockView | null }) {
             <StockLogo ticker={stock.ticker} className="token" />
             <span className="tag-id">
               <b>{stock.ticker}</b>
-              <small>{lang === "ja" ? stock.ja : stock.name}</small>
+              <small>{stock.name}</small>
             </span>
             <span className={up ? "lit-up" : "lit-down"}>
               <Spark candles={candles} />

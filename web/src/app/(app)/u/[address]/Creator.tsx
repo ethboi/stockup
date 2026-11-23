@@ -13,7 +13,7 @@ import { useMe, useNames } from "@/lib/wallets";
 
 /** Every clip a creator has posted, newest first, with whether they still hold. */
 export function Creator() {
-  const { t, lang } = useLang();
+  const { t } = useLang();
   const nameOf = useNames();
   const { address } = useParams<{ address: string }>();
   const { data: feed, isLoading } = useFeed();
@@ -87,7 +87,7 @@ export function Creator() {
                 <b>{c.ticker}</b>
                 {c.postedAt > 0 && (
                   <>
-                    <span>{day(c.postedAt, lang)}</span>
+                    <span>{day(c.postedAt)}</span>
                     <TileMove move={moveOf(c, stockOf(c.ticker))} />
                     <span>{c.buyers === 0 ? t("boughtNone") : t("boughtCount", { n: c.buyers })}</span>
                   </>

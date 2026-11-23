@@ -47,7 +47,7 @@ const STAGE_NOW = TRIAL ? 0 : MODE === "base" ? 2 : 1;
  * hand. The app also plays in a phone beside the headline.
  */
 export function HomePage() {
-  const { lang, setLang, t } = useLang();
+  const { t } = useLang();
   const show = useShowcase();
   const open = appLink("/");
   const top = show?.clips[0] ?? null;
@@ -60,14 +60,6 @@ export function HomePage() {
           <span className="logo-word">{APP_NAME}</span>
         </a>
         <div className="site-nav-acts">
-          <div className="lang" role="group" aria-label={t("language")}>
-            <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>
-              EN
-            </button>
-            <button type="button" lang="ja" aria-pressed={lang === "ja"} onClick={() => setLang("ja")}>
-              日本語
-            </button>
-          </div>
           <a className="site-pill" href={open}>
             {t("homeOpen")}
           </a>

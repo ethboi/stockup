@@ -178,7 +178,7 @@ export function MyStocks() {
 
 /** One stock in the wallet: its week, what it is worth, and what can be done with it. */
 function HoldingRow({ holding: h, selling, onSell }: { holding: Holding; selling: string | null; onSell: () => void }) {
-  const { t, lang } = useLang();
+  const { t } = useLang();
   const { data: candles } = useCandles(h.stock.ticker);
   const up = h.stock.change >= 0;
 
@@ -186,7 +186,7 @@ function HoldingRow({ holding: h, selling, onSell }: { holding: Holding; selling
     <li className="row" style={hueStyle(h.stock.ticker)}>
       <StockLogo ticker={h.stock.ticker} className="row-mark" />
       <span className="row-main">
-        <span className="row-title">{lang === "ja" ? h.stock.ja : h.stock.name}</span>
+        <span className="row-title">{h.stock.name}</span>
         <span className="row-sub">{t("sharesCount", { n: shares(h.shares) })}</span>
       </span>
       <span className={up ? "lit-up" : "lit-down"}>

@@ -4,14 +4,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { WagmiProvider } from "wagmi";
 import { useMounted } from "@/lib/hooks";
-import { LangProvider } from "@/lib/i18n";
 import { APP_NAME } from "@/lib/brand";
 import { wagmiConfig } from "@/lib/wagmi";
 import { LogoMark } from "./Logo";
 
 /**
  * Everything a visitor sees depends on things only their browser knows: the
- * language they picked, the wallet they connected, the live market. So the
+ * wallet they connected, the live market. So the
  * server sends just the empty frame, and the screens draw once the page has
  * loaded in the browser.
  */
@@ -24,7 +23,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
-        <LangProvider>{mounted ? children : <Frame />}</LangProvider>
+        {mounted ? children : <Frame />}
       </QueryClientProvider>
     </WagmiProvider>
   );

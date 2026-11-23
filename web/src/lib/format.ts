@@ -1,4 +1,3 @@
-import type { Lang } from "./i18n";
 
 const MINUS = "−";
 
@@ -28,19 +27,17 @@ export function shares(n: number): string {
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** A day, in UTC so it reads the same for everyone: 3 Nov, 11月3日. */
-export function day(unix: number, lang: Lang): string {
+/** A day, in UTC so it reads the same for everyone: 3 Nov. */
+export function day(unix: number): string {
   const d = new Date(unix * 1000);
-  return lang === "ja"
-    ? `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`
-    : `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
 }
 
 export function shortAddress(address: string): string {
   return `${address.slice(0, 6)}…${address.slice(-4)}`;
 }
 
-/** Bytes a line takes on chain. Japanese characters take three each. */
+/** Bytes a line takes on chain. Accented letters and emoji take more than one. */
 export function byteLength(text: string): number {
   return new TextEncoder().encode(text).length;
 }

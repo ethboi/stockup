@@ -139,8 +139,7 @@ block, holo cards); the lucky cat it replaced was dropped as "not cool".
 - A market board draws the price as candles, and a tape of every listed
   stock runs across it.
 - Green for up and red for down, always with an arrow and a sign.
-- No Japanese lettering in the look. Japanese is one of the app's two
-  languages.
+- English only.
 
 ## Not tested yet
 

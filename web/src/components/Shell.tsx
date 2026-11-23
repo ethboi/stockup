@@ -318,25 +318,13 @@ function ConnectSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** What every sheet off the top bar ends with: language, the buy sound, and the way to the home page. */
+/** What every sheet off the top bar ends with: the buy sound, and the way to the home page. */
 function Settings() {
-  const { lang, setLang, t } = useLang();
+  const { t } = useLang();
   const kaChing = useKaChing();
 
   return (
     <>
-    <div className="setting">
-      <span>{t("language")}</span>
-      <div className="lang" role="group" aria-label={t("language")}>
-        <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>
-          English
-        </button>
-        <button type="button" lang="ja" aria-pressed={lang === "ja"} onClick={() => setLang("ja")}>
-          日本語
-        </button>
-      </div>
-    </div>
-
     <div className="setting">
       <span>{t("buySound")}</span>
       <div className="lang" role="group" aria-label={t("buySound")}>
