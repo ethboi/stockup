@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife } from "next/cache";
 import shipped from "./logos.json";
 import { STOCKS, type Stock } from "./stocks";
 import type { Candle } from "./types";
@@ -144,6 +145,20 @@ async function fetchCandles(stock: Stock, pair: string): Promise<Candle[]> {
     .sort((a, b) => a[0] - b[0]);
 }
 
+/**
+ * The same candles, kept in the host's shared cache, so a server that has just
+ * started (as one often has when a crawler asks for a share card) need not ask
+ * GeckoTerminal, which turns away bursts. A failed or empty answer is thrown,
+ * so nothing is kept from it.
+ */
+async function sharedCandles(stock: Stock, pair: string): Promise<Candle[]> {
+  "use cache: remote";
+  cacheLife({ stale: 300, revalidate: 600, expire: 86_400 });
+  const list = await fetchCandles(stock, pair);
+  if (list.length === 0) throw new Error(`no candles for ${stock.ticker}`);
+  return list;
+}
+
 /** Hourly candles for a stock, oldest first. Empty if the feed is down. */
 export async function getCandles(stock: Stock, pair: string): Promise<Candle[]> {
   const slot = cache.candles.get(stock.ticker);
@@ -151,7 +166,7 @@ export async function getCandles(stock: Stock, pair: string): Promise<Candle[]> 
   if (slot && now - slot.at < CANDLE_TTL) return slot.value;
   if (slot?.pending) return slot.pending;
 
-  const pending = queued(() => fetchCandles(stock, pair))
+  const pending = queued(() => sharedCandles(stock, pair))
     .then((value) => {
       cache.candles.set(stock.ticker, { at: Date.now(), value });
       return value;
