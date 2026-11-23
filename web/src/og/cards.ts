@@ -4,7 +4,6 @@ import { join } from "node:path";
 import samples from "@/chain/samples.json";
 import { getCalls, getStocks, withPrices } from "@/lib/feed";
 import { pct, usd } from "@/lib/format";
-import { getLogos } from "@/lib/market";
 import { isExample, nameOf } from "@/lib/names";
 import { moveOf, records } from "@/lib/record";
 import type { CallView, StockView } from "@/lib/types";
@@ -33,6 +32,14 @@ async function stillOf(call: CallView): Promise<string | undefined> {
   return bytes ? `data:image/jpeg;base64,${bytes.toString("base64")}` : undefined;
 }
 
+// The stock logos ship with the site (src/og/logos, from lib/logos.json), so a
+// card never waits on, or loses, a logo fetched from elsewhere.
+async function logoOf(ticker: string): Promise<string | undefined> {
+  if (!/^[A-Z]{1,6}$/.test(ticker)) return undefined;
+  const bytes = await readFile(join(process.cwd(), "src", "og", "logos", `${ticker}.png`)).catch(() => null);
+  return bytes ? `data:image/png;base64,${bytes.toString("base64")}` : undefined;
+}
+
 const possessive = (name: string) => `${name}’s`;
 const toneOf = (move: number) => (move > 0.005 ? "up" : move < -0.005 ? "down" : "flat");
 
@@ -42,7 +49,7 @@ export async function clipCard(id: number): Promise<CardProps | null> {
   if (!call) return null;
   const [priced] = await withPrices([call], CHART_WAIT);
   const stock = stocks.find((s) => s.ticker === call.ticker);
-  const logo = (await getLogos()).get(call.ticker);
+  const logo = await logoOf(call.ticker);
   const name = nameOf(call.creator);
   const move = moveOf(priced, stock);
 
@@ -84,7 +91,7 @@ export async function creatorCard(address: string): Promise<CardProps | null> {
   const name = nameOf(theirs[0].creator);
   const latest = theirs[0]; // newest first
   const shown = record.best?.call ?? latest;
-  const logo = (await getLogos()).get(shown.ticker);
+  const logo = await logoOf(shown.ticker);
   const calls = theirs.length === 1 ? "1 call" : `${theirs.length} calls`;
 
   const photo = await stillOf(latest);
