@@ -95,7 +95,7 @@ event Bought(uint256 indexed callId, address indexed buyer, address indexed crea
 | Part | What it does | Runs on |
 | --- | --- | --- |
 | Site | The feed, buy sheet, posting, creator pages | Next.js |
-| Wallet | A passkey wallet first, any browser wallet second | Base Account, wagmi |
+| Wallet | A passkey wallet first, any browser wallet second | Coinbase Wallet (formerly Base Account), wagmi |
 | Contract | The rules above | Solidity on Base |
 | Swap | The route from USDC to the stock | KyberSwap |
 | Prices and pools | Price, 24-hour change, pool size, hourly candles | DexScreener, GeckoTerminal |

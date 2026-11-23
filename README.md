@@ -13,6 +13,30 @@ nobody has posted about yet gets a market clip, drawn from its price data.
 The stocks are Coinbase's tokenized stocks on Base. Buyers pay in USDC and the
 stock goes straight to their own wallet.
 
+## Try it in two minutes
+
+Open **https://app.popching.com** on a phone (or a desktop browser).
+
+1. Swipe through the clips. Each shows who posted it, how much of the stock
+   they hold, when they posted, and how the stock has moved since.
+2. Press **Buy $5** on a clip and choose **Try as a guest**. The site makes a
+   wallet in your browser and gives it test ETH for gas and $100 of test
+   dollars. Hold the button to buy. 1% goes to the creator.
+3. With $10 or more of a stock you can post a clip of your own from **+**.
+4. Sell it from **My stocks**, and your clip's link closes.
+5. **Top** ranks creators by how their picks have done since they posted.
+
+The app runs on **Base Sepolia**, the Base test network, with stand-in stock
+tokens and live prices from the real stock tokens on Base. No real money
+moves. The contract is `StockUp` at
+[`0xb5f6db90b7d3acb03caf0b973d48b7b8b6c83be8`](https://sepolia.basescan.org/address/0xb5f6db90b7d3acb03caf0b973d48b7b8b6c83be8).
+The example creators are invented and their clips are made with AI; the app
+says so on every one of their clips.
+
+Against Base mainnet the same contract has been run without sending anything
+(see "Check it against Base mainnet"): a real stock token, a real swap route,
+the fee, and the buy failing once the creator sells.
+
 ## The three rules
 
 1. **A creator must hold the stock.** The contract checks the creator's
@@ -40,15 +64,16 @@ changed.
 
 **No real money moves anywhere yet. Nothing is deployed to Base mainnet.**
 
-It runs on a local test chain, and it is set up to run as a public test build
-on Base Sepolia (see "The public test build" below). Until that build's
-contracts are up, the hosted site runs in trial mode (see "Trial mode"), with
-no chain behind it at all.
+The hosted app runs on Base Sepolia (see "The public test build" below); the
+contracts there were deployed on 23 Nov 2026. It also runs on a local test
+chain, and before the test build's contracts were up the hosted site ran in
+trial mode (see "Trial mode"), with no chain behind it at all.
 
 Working today, with stand-in tokens and live market prices:
 
 - The feed: videos play by themselves, one per screen, with swipe, pause and sound,
-  and a second tab with a market board for every listed stock
+  a Following tab for the creators you follow, and a Market tab with a board
+  for every listed stock
 - Posting a call with a video and a caption, with the hold check and the stamp
 - Buying $5, $20 or $50 through a call, with the fee paid to the creator
 - Market clips for stocks with no call, bought with no creator and no fee
@@ -57,6 +82,8 @@ Working today, with stand-in tokens and live market prices:
 - Creator pages with each creator's record: how every stock they posted has
   moved since, measured to the price they sold at once they sold
 - Top callers: creators ranked by that record, or by how many bought through them
+- Following creators: a plus on the creator's picture in each clip and a
+  button on their page. Follows are kept in the visitor's browser
 - A "my stocks" page with selling
 - On the public test network: a guest wallet made in the visitor's browser,
   given gas and $100 of test dollars by the site, so anyone can try a buy
@@ -74,8 +101,11 @@ creator sells.
 Not done yet:
 
 - The contract is not deployed to Base mainnet
-- On the public test network only the guest wallet has been tried. A browser
-  wallet and Base Account are offered there too, untested
+- On the public test network the guest wallet has been tried end to end.
+  Coinbase Wallet (Coinbase's passkey wallet, formerly Base Account) opens
+  its sign-in window, but a full sign-in and buy with it needs a person and
+  has not been done. A browser wallet app is offered when the browser has
+  one, untested
 - The example clips are made with AI. The six creators are invented, their
   pictures come from an image model, and their talking videos from a video
   model given those pictures and a script (prompts in

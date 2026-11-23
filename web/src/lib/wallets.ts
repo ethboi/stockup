@@ -54,7 +54,10 @@ export function useWallets() {
             ? t("guestWallet")
             : connector.id === "injected"
               ? t("browserWallet")
-              : connector.name,
+              : // Coinbase renamed Base Account to Coinbase Wallet; its sign-in window says so.
+                connector.id === "baseAccount"
+                ? "Coinbase Wallet"
+                : connector.name,
         main: connector.id === GUEST_ID,
       }));
   }, [connectors, t]);
