@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
 import { day, pct } from "@/lib/format";
+import { toggleFollow, useFollows } from "@/lib/follows";
 import { useFeed } from "@/lib/hooks";
+import { TRIAL } from "@/lib/chain";
 import { useLang } from "@/lib/i18n";
 import { isExample, isTrialWallet } from "@/lib/names";
 import { moveOf, records } from "@/lib/record";
@@ -19,6 +21,7 @@ export function Creator() {
   const { data: feed, isLoading } = useFeed();
   const me = useMe();
   const isMe = !!me && me.toLowerCase() === address.toLowerCase();
+  const followed = useFollows().includes(address.toLowerCase());
 
   const calls = (feed?.calls ?? []).filter((c) => c.creator.toLowerCase() === address.toLowerCase());
   const buyers = calls[0]?.creatorBuyers ?? 0;
@@ -32,7 +35,7 @@ export function Creator() {
         <Avatar address={address} />
         <div>
           <h1 className="h1">{nameOf(address)}</h1>
-          {isExample(address) && <p className="example-tag">{t("exampleClip")}</p>}
+          {isExample(address) && <p className="example-tag">{t("exampleCreator")}</p>}
           {isTrialWallet(address) && <p className="example-tag">{t("trialClip")}</p>}
           <div className="creator-stats">
             <span>
@@ -48,6 +51,16 @@ export function Creator() {
               {t("statBuyers")}
             </span>
           </div>
+          {!isMe && !isTrialWallet(address) && (
+            <button
+              type="button"
+              className={followed ? "btn follow-btn" : "btn btn-main follow-btn"}
+              aria-pressed={followed}
+              onClick={() => toggleFollow(address)}
+            >
+              {followed ? t("followingLabel") : t("follow")}
+            </button>
+          )}
         </div>
       </div>
 
@@ -98,7 +111,7 @@ export function Creator() {
         </div>
       )}
 
-      {isExample(address) && <p className="fine">{t("exampleNote")}</p>}
+      {isExample(address) && <p className="fine">{t(TRIAL ? "exampleNote" : "exampleNoteChain")}</p>}
     </div>
   );
 }

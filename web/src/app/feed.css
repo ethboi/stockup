@@ -65,22 +65,22 @@
 }
 
 /* Which feed: two words at the top, the chosen one bold with a short line under it. */
+/* Three tabs beside the logo, clear of the wallet button on the right. */
 .feedtabs {
   position: absolute;
   z-index: 7;
   top: 0;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 60px;
   height: var(--bar);
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 14px;
 }
 
 .feedtabs button {
   position: relative;
   padding: 6px 0;
-  font-size: 16.5px;
+  font-size: 15.5px;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.62);
   white-space: nowrap;
@@ -990,5 +990,65 @@ button.rail-item:active .rail-ico {
 @media (max-height: 620px) {
   .candles {
     display: none;
+  }
+}
+
+/* Follow, on the creator's picture: a foil dot with a plus, a white one with a tick once followed. */
+.rail-who {
+  position: relative;
+}
+
+.follow-dot {
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--holo);
+  color: var(--on-holo);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 160ms ease;
+}
+
+.follow-dot svg {
+  width: 13px;
+  height: 13px;
+}
+
+.follow-dot[data-on="true"] {
+  background: #fff;
+  color: #111114;
+}
+
+.follow-dot:active {
+  transform: scale(0.88);
+}
+
+/* The Following tab with nobody followed yet. */
+.follow-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 0 32px;
+  background: #000;
+  color: rgba(255, 255, 255, 0.8);
+  text-align: center;
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+
+@media (max-width: 370px) {
+  .feedtabs {
+    gap: 11px;
+  }
+  .feedtabs button {
+    font-size: 14.5px;
   }
 }

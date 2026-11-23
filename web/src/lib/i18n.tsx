@@ -49,6 +49,7 @@ const en = {
   split: "After its split, one token of {ticker} counts as {m} shares.",
 
   play: "Play",
+  tabFollowing: "Following",
   tabYou: "For you",
   tabMarket: "Market",
   via: "Through {name}'s clip",
@@ -229,6 +230,15 @@ const en = {
   clipOne: "1 clip",
   buyersCount: "{n} buyers",
   exampleNote: "These are example creators. Their clips are made with AI and their history is made up.",
+  exampleNoteChain:
+    "These are example creators. Their clips are made with AI; the buys through them are test buys on the test network.",
+  exampleCreator: "Example creator, made with AI",
+  follow: "Follow",
+  followingLabel: "Following",
+  followName: "Follow {name}",
+  unfollowName: "Unfollow {name}",
+  followingEmpty: "Follow creators and their clips show up here.",
+  followingFind: "Find creators to follow",
   profileNone: "Your own page shows up here once you post a clip.",
 } as const;
 

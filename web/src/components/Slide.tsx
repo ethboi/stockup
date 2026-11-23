@@ -6,15 +6,16 @@ import { APP_NAME } from "@/lib/brand";
 import { day, pct, usd, usdCompact } from "@/lib/format";
 import { priceAt, useCandles } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
+import { toggleFollow, useFollows } from "@/lib/follows";
 import { isExample, isTrialWallet } from "@/lib/names";
 import { setMuted, useMuted } from "@/lib/sound";
 import { hueStyle } from "@/lib/stocks";
 import { StockLogo } from "./StockLogo";
 import type { CallView, StockView } from "@/lib/types";
-import { useNames } from "@/lib/wallets";
+import { useMe, useNames } from "@/lib/wallets";
 import { Avatar } from "./Avatar";
 import { Candles } from "./Chart";
-import { BuyersIcon, CheckIcon, FallIcon, PlayIcon, RiseIcon, ShareIcon, SoundOffIcon, SoundOnIcon } from "./icons";
+import { BuyersIcon, CheckIcon, FallIcon, PlayIcon, PlusIcon, RiseIcon, ShareIcon, SoundOffIcon, SoundOnIcon } from "./icons";
 
 /** An arrow and a figure, so a move never rests on colour alone. */
 export function Move({ value, digits = 2 }: { value: number; digits?: number }) {
@@ -52,6 +53,8 @@ export type SlideProps = {
 export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview }: SlideProps) {
   const { t } = useLang();
   const nameOf = useNames();
+  const me = useMe();
+  const follows = useFollows();
   const sound = useMuted();
   const muted = sound || !!preview;
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -132,6 +135,9 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
   }
 
   const bandLabel = call ? `$${call.band.toLocaleString("en-US")}+` : "";
+  // A creator can be followed from their clip, unless the clip is the visitor's own.
+  const ownClip = !!call && (isTrialWallet(call.creator) || (!!me && me.toLowerCase() === call.creator.toLowerCase()));
+  const followed = !!call && follows.includes(call.creator.toLowerCase());
 
   return (
     <article
@@ -310,9 +316,23 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
 
           <aside className="rail">
             {call && (
-              <Link className="rail-item rail-who" href={`/u/${call.creator}`} aria-label={nameOf(call.creator)}>
-                <Avatar address={call.creator} />
-              </Link>
+              <span className="rail-item rail-who">
+                <Link href={`/u/${call.creator}`} aria-label={nameOf(call.creator)}>
+                  <Avatar address={call.creator} />
+                </Link>
+                {!ownClip && (
+                  <button
+                    type="button"
+                    className="follow-dot"
+                    data-on={followed}
+                    aria-pressed={followed}
+                    aria-label={t(followed ? "unfollowName" : "followName", { name: nameOf(call.creator) })}
+                    onClick={() => toggleFollow(call.creator)}
+                  >
+                    {followed ? <CheckIcon /> : <PlusIcon />}
+                  </button>
+                )}
+              </span>
             )}
             {call && stamped && (
               <span className="rail-item">

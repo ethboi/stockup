@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { pct } from "@/lib/format";
 import { useFeed } from "@/lib/hooks";
+import { TRIAL } from "@/lib/chain";
 import { useLang } from "@/lib/i18n";
 import { isExample } from "@/lib/names";
 import { ranked, records, type CreatorRecord } from "@/lib/record";
@@ -47,7 +48,7 @@ export function Top() {
         </ol>
       )}
 
-      {all.some((r) => isExample(r.creator)) && <p className="fine">{t("exampleNote")}</p>}
+      {all.some((r) => isExample(r.creator)) && <p className="fine">{t(TRIAL ? "exampleNote" : "exampleNoteChain")}</p>}
     </div>
   );
 }

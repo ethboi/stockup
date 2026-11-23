@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useFollows } from "@/lib/follows";
 import { useFeed } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
 import type { CallView, StockView } from "@/lib/types";
@@ -10,7 +12,7 @@ import { LogoMark } from "./Logo";
 import { Slide } from "./Slide";
 
 type Item = { key: string; stock: StockView; call?: CallView };
-type Tab = "you" | "market";
+type Tab = "following" | "you" | "market";
 
 /** Sent by the up and down buttons beside the phone on a wide screen. */
 export const STEP_EVENT = "stockup:step";
@@ -18,7 +20,8 @@ export const STEP_EVENT = "stockup:step";
 /**
  * The feed: one clip per screen, swiped vertically.
  *
- * "For you" is creators' videos, with a market board for a stock nobody has
+ * "Following" is the clips of the creators this browser follows, newest
+ * first. "For you" is creators' videos, with a market board for a stock nobody has
  * called worked in after every second one. "Market" is a board for every
  * listed stock, biggest move first. A link to a call or a stock opens the
  * feed on that clip.
@@ -26,6 +29,7 @@ export const STEP_EVENT = "stockup:step";
 export function FeedView({ startCall, startTicker }: { startCall?: number; startTicker?: string }) {
   const { t } = useLang();
   const { data, error, isLoading } = useFeed();
+  const follows = useFollows();
   // `?still=1` holds every clip still, for screenshots and tests.
   const frozen = useSearchParams().get("still") === "1";
   const feedRef = useRef<HTMLDivElement>(null);
@@ -45,6 +49,14 @@ export function FeedView({ startCall, startTicker }: { startCall?: number; start
       const stock = stocks.get(c.ticker);
       return stock ? { key: `call-${c.id}`, stock, call: c } : null;
     };
+
+    if (tab === "following") {
+      return data.calls
+        .filter((c) => follows.includes(c.creator.toLowerCase()))
+        .sort((a, b) => b.postedAt - a.postedAt || b.id - a.id)
+        .map(asItem)
+        .filter((i): i is Item => !!i);
+    }
 
     const first = startCall ? data.calls.find((c) => c.id === startCall) : undefined;
     if (first) {
@@ -73,7 +85,7 @@ export function FeedView({ startCall, startTicker }: { startCall?: number; start
       out.push(...markets.splice(0, 1));
     }
     return out;
-  }, [data, tab, startCall, startTicker]);
+  }, [data, tab, follows, startCall, startTicker]);
 
   // The clip that fills the screen is the one that plays.
   useEffect(() => {
@@ -131,7 +143,7 @@ export function FeedView({ startCall, startTicker }: { startCall?: number; start
   }
 
   if (!data) return <div className="notice">{error ? t("feedDown") : t("emptyFeed")}</div>;
-  if (items.length === 0) return <div className="notice">{t("emptyFeed")}</div>;
+  if (items.length === 0 && tab !== "following") return <div className="notice">{t("emptyFeed")}</div>;
 
   // Keep the sheet's numbers live while it is open.
   const buyingNow = buying && (items.find((i) => i.key === buying.key) ?? buying);
@@ -139,6 +151,9 @@ export function FeedView({ startCall, startTicker }: { startCall?: number; start
   return (
     <>
       <div className="feedtabs" role="group" aria-label={t("feed")}>
+        <button type="button" aria-pressed={tab === "following"} onClick={() => choose("following")}>
+          {t("tabFollowing")}
+        </button>
         <button type="button" aria-pressed={tab === "you"} onClick={() => choose("you")}>
           {t("tabYou")}
         </button>
@@ -146,6 +161,15 @@ export function FeedView({ startCall, startTicker }: { startCall?: number; start
           {t("tabMarket")}
         </button>
       </div>
+
+      {tab === "following" && items.length === 0 && (
+        <div className="follow-empty">
+          <p>{t("followingEmpty")}</p>
+          <Link className="btn btn-main" href="/top">
+            {t("followingFind")}
+          </Link>
+        </div>
+      )}
 
       <div className="feed" ref={feedRef}>
         {items.map((item, index) =>

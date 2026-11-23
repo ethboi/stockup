@@ -1664,3 +1664,10 @@ button.pill:disabled {
 .tile-text .tile-move.lit-down {
   color: #ff8f8f;
 }
+
+.follow-btn {
+  margin-top: 12px;
+  min-height: 38px;
+  padding: 0 22px;
+  width: max-content;
+}
