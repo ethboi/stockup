@@ -10,6 +10,11 @@ try {
 
 const mnemonic = process.env.TESTNET_MNEMONIC;
 
+// Base mainnet. The deployer's key is Matt's to add to contracts/.env; nothing
+// here ever sends from it unless a script is run with --network base.
+const BASE_RPC = process.env.BASE_RPC || "https://mainnet.base.org";
+const baseKey = process.env.BASE_DEPLOYER_KEY;
+
 const config: HardhatUserConfig = {
   solidity: {
     version: "0.8.24",
@@ -26,6 +31,8 @@ const config: HardhatUserConfig = {
         ? { chainId: 84532, accounts: { mnemonic, count: 20, accountsBalance: "0" } }
         : {}),
     },
+    // Without a key, scripts can only read from Base (deploy-base.ts then does a dry run).
+    base: { url: BASE_RPC, chainId: 8453, accounts: baseKey ? [baseKey] : [] },
     ...(mnemonic
       ? {
           baseSepolia: {

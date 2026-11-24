@@ -2,6 +2,7 @@ import { base, baseSepolia, hardhat } from "viem/chains";
 import type { Address } from "viem";
 import local from "@/chain/local.json";
 import testnet from "@/chain/testnet.json";
+import mainnet from "@/chain/base.json";
 import { STOCKS } from "./stocks";
 
 /**
@@ -66,7 +67,13 @@ export const RPC_URLS: string[] =
  */
 export const BROWSER_RPC = IS_LOCAL ? "/api/rpc" : RPC_URL;
 
-export const STOCKUP = (IS_PRETEND ? pretend.stockUp : process.env.NEXT_PUBLIC_STOCKUP_ADDRESS) as Address;
+/**
+ * On Base the addresses come from src/chain/base.json, written by
+ * contracts/scripts/deploy-base.ts; NEXT_PUBLIC_ variables can stand in for it.
+ */
+const onBase = (name: string | undefined, saved: string) => (name || saved || undefined) as Address | undefined;
+
+export const STOCKUP = (IS_PRETEND ? pretend.stockUp : onBase(process.env.NEXT_PUBLIC_STOCKUP_ADDRESS, mainnet.stockUp)) as Address;
 
 /** False until the contracts are up on the chain the site is set to. */
 export const READY = !!STOCKUP;
@@ -94,7 +101,7 @@ export const USDC = (IS_PRETEND ? pretend.usdc : "0x833589fCD6eDb6E08f4c7C32D4f7
 export const ROUTER = (IS_PRETEND ? pretend.router : "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5") as Address;
 
 /** PopChingCards, the collectible card for each call, where it is deployed. */
-export const CARDS = (IS_PRETEND ? pretend.cards : process.env.NEXT_PUBLIC_CARDS_ADDRESS) as Address | undefined;
+export const CARDS = (IS_PRETEND ? pretend.cards : onBase(process.env.NEXT_PUBLIC_CARDS_ADDRESS, mainnet.cards)) as Address | undefined;
 
 /** The contract that gives a guest gas and test dollars, where there is one. */
 export const DESK = (IS_TESTNET ? pretend.desk : undefined) as Address | undefined;

@@ -4,31 +4,42 @@
 // from everyone else.
 //
 //   node scripts/stats.mjs            the test build on Base Sepolia
-//   node scripts/stats.mjs --json     the same, as JSON
+//   node scripts/stats.mjs --base     Base mainnet
+//   node scripts/stats.mjs --json     either, as JSON
 //
-// Reads web/src/chain/testnet.json for the addresses. Needs TESTNET_MNEMONIC in
-// contracts/.env only to know which wallets are the project's own.
+// Reads web/src/chain/testnet.json (or base.json) for the addresses. Needs
+// TESTNET_MNEMONIC in contracts/.env only to know which wallets are the
+// project's own. On Base, the deployer and owner in base.json and any wallets
+// listed in OWN_WALLETS (comma-separated, in contracts/.env) are the project's.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createPublicClient, formatUnits, http, parseAbiItem } from "viem";
 import { mnemonicToAccount } from "viem/accounts";
-import { baseSepolia } from "viem/chains";
+import { base, baseSepolia } from "viem/chains";
 
 const here = dirname(fileURLToPath(import.meta.url));
 try {
   process.loadEnvFile(join(here, "..", ".env"));
 } catch {}
-const deployed = JSON.parse(readFileSync(join(here, "../../web/src/chain/testnet.json"), "utf8"));
-const client = createPublicClient({
-  chain: baseSepolia,
-  transport: http(process.env.BASE_SEPOLIA_RPC || "https://base-sepolia-rpc.publicnode.com"),
-});
+const MAINNET = process.argv.includes("--base");
+const deployed = JSON.parse(readFileSync(join(here, `../../web/src/chain/${MAINNET ? "base" : "testnet"}.json`), "utf8"));
+if (!deployed.stockUp) throw new Error("Nothing is deployed there yet.");
+const client = MAINNET
+  ? createPublicClient({ chain: base, transport: http(process.env.BASE_RPC || "https://base-rpc.publicnode.com") })
+  : createPublicClient({
+      chain: baseSepolia,
+      transport: http(process.env.BASE_SEPOLIA_RPC || "https://base-sepolia-rpc.publicnode.com"),
+    });
 
 // The project's own wallets: every account the seeding scripts use.
 const own = new Set();
 if (process.env.TESTNET_MNEMONIC) {
   for (let i = 0; i < 40; i++) own.add(mnemonicToAccount(process.env.TESTNET_MNEMONIC, { addressIndex: i }).address.toLowerCase());
+}
+// On Base: the deployer, the owner and any wallets named in OWN_WALLETS.
+for (const a of [deployed.deployer, deployed.owner, ...(process.env.OWN_WALLETS ?? "").split(",")]) {
+  if (a && /^0x[0-9a-fA-F]{40}$/.test(a.trim())) own.add(a.trim().toLowerCase());
 }
 // And the guest wallets the browser checks made, which they write down.
 try {
@@ -61,7 +72,7 @@ async function logs(event, from, address = deployed.stockUp) {
   return out;
 }
 
-const from = await deployBlock(deployed.stockUp);
+const from = deployed.startBlock ? BigInt(deployed.startBlock) : await deployBlock(deployed.stockUp);
 const posted = await logs(
   parseAbiItem("event CallPosted(uint256 indexed callId, address indexed creator, address indexed stock, bytes32 video, string line)"),
   from,
@@ -77,7 +88,7 @@ const closed = await logs(parseAbiItem("event CallClosed(uint256 indexed callId,
 const cardLogs = deployed.cards
   ? await logs(
       parseAbiItem("event Collected(uint256 indexed callId, address indexed collector, address indexed creator, uint32 edition)"),
-      await deployBlock(deployed.cards),
+      deployed.startBlock ? BigInt(deployed.startBlock) : await deployBlock(deployed.cards),
       deployed.cards,
     )
   : [];
@@ -91,7 +102,7 @@ const distinct = (list, who) => {
 };
 
 const stats = {
-  network: "Base Sepolia",
+  network: MAINNET ? "Base" : "Base Sepolia",
   contract: deployed.stockUp,
   fromBlock: Number(from),
   at: new Date().toISOString(),
