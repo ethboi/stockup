@@ -2,6 +2,7 @@
 pragma solidity 0.8.24;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {Ownable, Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
@@ -31,6 +32,11 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
 
     /// @notice The only token buyers pay with.
     IERC20 public immutable usdc;
+
+    /// @notice The smallest buy: one whole USDC. Smaller buys would count a
+    ///         wallet as a buyer (and let it collect a card) for almost
+    ///         nothing, which would let anyone pad a creator's record.
+    uint256 public immutable minBuy;
 
     /// @notice The swap router that buy routes are executed against.
     address public router;
@@ -88,7 +94,7 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
     error NoSuchCall();
     error CallIsClosed();
     error CreatorStillHolds();
-    error ZeroAmount();
+    error BuyTooSmall(uint256 minBuy);
     error ZeroAddress();
     error LineTooLong();
     error SwapFailed();
@@ -97,6 +103,7 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
     constructor(IERC20 usdc_, address router_, address owner_) Ownable(owner_) {
         if (address(usdc_) == address(0) || router_ == address(0)) revert ZeroAddress();
         usdc = usdc_;
+        minBuy = 10 ** IERC20Metadata(address(usdc_)).decimals();
         router = router_;
         emit RouterSet(router_);
     }
@@ -161,7 +168,7 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
 
     /// @notice Buy a stock through a creator's call.
     /// @param callId       The call.
-    /// @param usdcIn       USDC to spend, fee included.
+    /// @param usdcIn       USDC to spend, fee included. At least minBuy.
     /// @param minStockOut  The least stock the buyer will accept.
     /// @param route        Swap calldata for the router. It must pull USDC
     ///                     from this contract and deliver the stock to the
@@ -178,7 +185,7 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
         if (creator == address(0)) revert NoSuchCall();
         if (c.closedAt != 0) revert CallIsClosed();
         if (!_holds(creator, stock)) revert BelowFloor();
-        if (usdcIn == 0) revert ZeroAmount();
+        if (usdcIn < minBuy) revert BuyTooSmall(minBuy);
 
         if (msg.sender != creator) {
             if (!hasBought[callId][msg.sender]) {
@@ -196,7 +203,7 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
         uint256 held = usdc.balanceOf(address(this));
 
         usdc.safeTransferFrom(msg.sender, address(this), usdcIn);
-        if (fee != 0) usdc.safeTransfer(creator, fee);
+        usdc.safeTransfer(creator, fee); // never zero: a buy is at least minBuy
 
         stockOut = _swap(stock, usdcIn - fee, minStockOut, route, held);
 
@@ -211,7 +218,7 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
         returns (uint256 stockOut)
     {
         if (floor[stock] == 0) revert NotListed();
-        if (usdcIn == 0) revert ZeroAmount();
+        if (usdcIn < minBuy) revert BuyTooSmall(minBuy);
 
         uint256 held = usdc.balanceOf(address(this));
         usdc.safeTransferFrom(msg.sender, address(this), usdcIn);

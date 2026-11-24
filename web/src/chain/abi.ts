@@ -31,6 +31,17 @@ export const stockUpAbi = [
     "inputs": [
       {
         "internalType": "uint256",
+        "name": "minBuy",
+        "type": "uint256"
+      }
+    ],
+    "name": "BuyTooSmall",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
         "name": "callId",
         "type": "uint256"
       }
@@ -151,11 +162,6 @@ export const stockUpAbi = [
   {
     "inputs": [],
     "name": "ZeroAddress",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "ZeroAmount",
     "type": "error"
   },
   {
@@ -653,6 +659,19 @@ export const stockUpAbi = [
         "internalType": "bool",
         "name": "",
         "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "minBuy",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
       }
     ],
     "stateMutability": "view",

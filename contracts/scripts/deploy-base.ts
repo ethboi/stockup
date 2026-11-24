@@ -13,9 +13,11 @@
  *
  *   CONFIRM=base pnpm hardhat run scripts/deploy-base.ts --network base
  *
- * With OWNER=0x... set, both contracts are then offered to that wallet. They
- * use two-step ownership, so the new owner must call acceptOwnership() on
- * each before it counts.
+ * The real run also needs OWNER=0x...: both contracts are offered to that
+ * wallet, so the deployer's key (kept in a file on this machine) does not stay
+ * in control. They use two-step ownership, so the new owner must call
+ * acceptOwnership() on each before it counts. OWNER=deployer keeps the
+ * deployer as owner on purpose.
  *
  * The real run writes the addresses to web/src/chain/base.json, which the
  * site reads in Base mode (NEXT_PUBLIC_CHAIN=base).
@@ -28,7 +30,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import hre from "hardhat";
-import { encodeDeployData, erc20Abi, formatEther, formatGwei, parseEther, type Address } from "viem";
+import { encodeDeployData, erc20Abi, isAddress, formatEther, formatGwei, parseEther, type Address } from "viem";
 import stocks from "../../web/src/lib/stocks.json";
 
 const USDC: Address = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
@@ -72,6 +74,9 @@ async function main() {
   const deployer = wallets[0];
   const real = process.env.CONFIRM === "base";
   if (real && !deployer) throw new Error("CONFIRM=base needs BASE_DEPLOYER_KEY in contracts/.env.");
+  const ownerSetting = process.env.OWNER;
+  if (real && !ownerSetting) throw new Error("CONFIRM=base needs OWNER=0x... (the wallet that should control the contracts), or OWNER=deployer.");
+  if (ownerSetting && ownerSetting !== "deployer" && !isAddress(ownerSetting)) throw new Error(`OWNER is not an address: ${ownerSetting}`);
 
   // Each stock's floor, from today's price.
   const price = await prices();
@@ -104,7 +109,7 @@ async function main() {
       args: [from, CARDS_URI, from],
     }),
   });
-  const gas = stockUpGas + cardsGas + SET_STOCK_GAS * BigInt(listing.length) + (process.env.OWNER ? 100_000n : 0n);
+  const gas = stockUpGas + cardsGas + SET_STOCK_GAS * BigInt(listing.length) + (ownerSetting && ownerSetting !== "deployer" ? 100_000n : 0n);
   const gasPrice = await publicClient.getGasPrice();
   const cost = gas * gasPrice;
   console.log(
@@ -152,10 +157,14 @@ async function main() {
     console.log(`  listed ${l.ticker}`);
   }
 
-  const owner = process.env.OWNER as Address | undefined;
+  const owner = ownerSetting === "deployer" ? undefined : (ownerSetting as Address | undefined);
   if (owner && owner.toLowerCase() !== deployer.account.address.toLowerCase()) {
     await done(stockUp.write.transferOwnership([owner]));
     await done(cards.write.transferOwnership([owner]));
+    // Written now so the traction count leaves this wallet out from the start,
+    // though it only becomes owner once it accepts on each contract.
+    record.owner = owner;
+    save();
     console.log(`Both contracts offered to ${owner}: it must call acceptOwnership() on each.`);
   }
 

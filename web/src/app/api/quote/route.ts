@@ -6,6 +6,8 @@ import { mayBuy, publicClient } from "@/lib/feed";
 import { quoteBuy, quoteSell } from "@/lib/routes";
 
 const MAX_BUY_USD = 50;
+// The contract refuses buys under one USDC (StockUp.minBuy).
+const MIN_BUY_USD = 1;
 
 const bad = (error: string, status = 400) => Response.json({ error }, { status });
 
@@ -28,7 +30,7 @@ export async function GET(request: Request) {
       const buyer = q.get("buyer") ?? "";
       const usd = Number(q.get("usd"));
       if (!isAddress(buyer)) return bad("Connect a wallet first.");
-      if (!(usd > 0) || usd > MAX_BUY_USD) return bad(`Pick an amount up to $${MAX_BUY_USD}.`);
+      if (!(usd >= MIN_BUY_USD) || usd > MAX_BUY_USD) return bad(`Pick an amount from $${MIN_BUY_USD} to $${MAX_BUY_USD}.`);
       const usdcIn = parseUnits(usd.toFixed(USDC_DECIMALS), USDC_DECIMALS);
 
       const callId = q.get("call");
