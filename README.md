@@ -371,7 +371,8 @@ The site runs against the local chain unless told otherwise.
 | `GUEST_DRIP_ETH` | Test network only. The least ETH a guest is given for gas. Defaults to `0.0001` |
 | `GUEST_MAX_PER_HOUR` | Test network only. How many wallets can be funded in an hour. Defaults to `150` |
 | `NEXT_PUBLIC_STOCKUP_ADDRESS` | The deployed contract on Base |
-| `NEXT_PUBLIC_BASE_RPC` | A Base RPC URL. Defaults to the public one |
+| `NEXT_PUBLIC_BASE_RPC` | A Base RPC URL for visitors' browsers. Defaults to the public one. It is published, so never put a private key in it |
+| `SERVER_RPC` | A private RPC URL (key included) for the chain the site runs on, read only by the server and tried before the public ones |
 | `NEXT_PUBLIC_BUILDER_CODE` | The app's Builder Code, added to every transaction |
 | `BLOCKED_COUNTRIES` | Countries that can watch but not buy or post. Defaults to `US` on Base and to none on the test chains, where nothing real is sold |
 | `NEXT_PUBLIC_VIDEO_STORE` | `blob` to keep videos in Vercel Blob. Anything else keeps them on disk |

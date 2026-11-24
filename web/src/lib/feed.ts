@@ -1,15 +1,17 @@
 import "server-only";
-import { createPublicClient, fallback, formatUnits, http } from "viem";
+import { cacheLife } from "next/cache";
+import { createPublicClient, formatUnits, http } from "viem";
 import { base } from "viem/chains";
 import { stockUpAbi } from "@/chain/abi";
 import samples from "@/chain/samples.json";
 import people from "../../samples/people/people.json";
-import { chain, EXAMPLE_CREATORS, IS_PRETEND, RPC_URLS, SOON, STOCKUP, STOCK_DECIMALS, tickerOf, tokenOf } from "./chain";
+import { chain, EXAMPLE_CREATORS, IS_PRETEND, SOON, STOCKUP, STOCK_DECIMALS, tickerOf, tokenOf } from "./chain";
+import { serverTransport } from "./rpc-server";
 import { getCandles, getQuotes, priceAt } from "./market";
 import { bandOf, MIN_POOL_USD, stockByTicker, STOCKS } from "./stocks";
 import type { Band, CallView, Feed, StockView } from "./types";
 
-export const publicClient = createPublicClient({ chain, transport: fallback(RPC_URLS.map((url) => http(url))) });
+export const publicClient = createPublicClient({ chain, transport: serverTransport() });
 
 const PAGE = 200n;
 
@@ -24,10 +26,10 @@ const NO_VIDEO = `0x${"0".repeat(64)}`;
 
 // Share multipliers always come from the real tokens on Base, because the
 // prices do too, even when the site itself runs against the local chain.
-const baseClient = createPublicClient({
-  chain: base,
-  transport: http(process.env.NEXT_PUBLIC_BASE_RPC ?? "https://mainnet.base.org"),
-});
+const baseClient =
+  chain.id === base.id
+    ? publicClient
+    : createPublicClient({ chain: base, transport: http(process.env.NEXT_PUBLIC_BASE_RPC || "https://mainnet.base.org") });
 
 const multiplierAbi = [
   { name: "uiMultiplier", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
@@ -77,21 +79,55 @@ export async function getStocks(): Promise<StockView[]> {
   });
 }
 
+type ChainCalls = {
+  pages: { from: bigint; calls: readonly ChainCall[]; open: readonly boolean[]; holds: readonly bigint[] }[];
+  buyersOf: Map<string, number>;
+};
+type ChainCall = Awaited<ReturnType<typeof readPage>>[0][number];
+
+const readPage = (from: bigint) =>
+  publicClient.readContract({ address: STOCKUP, abi: stockUpAbi, functionName: "page", args: [from, PAGE] });
+
+// Every page view and API call reads all the calls, so one read is shared for
+// a few seconds, and requests that arrive together wait on the same one.
+// Short enough that a new clip or buy shows almost at once.
+const CALLS_TTL = 4_000;
+const cg = globalThis as unknown as { __stockupCalls?: { at: number; value: Promise<ChainCalls> } };
+
+function readCalls(): Promise<ChainCalls> {
+  const hit = cg.__stockupCalls;
+  if (hit && Date.now() - hit.at < CALLS_TTL) return hit.value;
+  const value = (async () => {
+    const count = await publicClient.readContract({ address: STOCKUP, abi: stockUpAbi, functionName: "callCount" });
+    const pages: ChainCalls["pages"] = [];
+    for (let from = 1n; from <= count; from += PAGE) {
+      const [calls, open, holds] = await readPage(from);
+      pages.push({ from, calls, open, holds });
+    }
+    const creators = [...new Set(pages.flatMap((p) => p.calls.map((c) => c.creator)))];
+    const totals = await Promise.all(
+      creators.map((creator) =>
+        publicClient.readContract({ address: STOCKUP, abi: stockUpAbi, functionName: "buyersOf", args: [creator] }),
+      ),
+    );
+    return { pages, buyersOf: new Map(creators.map((c, i) => [c, Number(totals[i])])) };
+  })();
+  cg.__stockupCalls = { at: Date.now(), value };
+  // A failed read is not kept: the next request tries again.
+  value.catch(() => {
+    if (cg.__stockupCalls?.value === value) delete cg.__stockupCalls;
+  });
+  return value;
+}
+
 /** Every call on the contract, newest first, joined with live prices. */
 export async function getCalls(stocks: StockView[]): Promise<CallView[]> {
   if (!STOCKUP) return SOON ? exampleCalls(stocks) : [];
   const byTicker = new Map(stocks.map((s) => [s.ticker, s]));
-  const count = await publicClient.readContract({ address: STOCKUP, abi: stockUpAbi, functionName: "callCount" });
+  const read = await readCalls();
 
   const views: CallView[] = [];
-  for (let from = 1n; from <= count; from += PAGE) {
-    const [calls, open, holds] = await publicClient.readContract({
-      address: STOCKUP,
-      abi: stockUpAbi,
-      functionName: "page",
-      args: [from, PAGE],
-    });
-
+  for (const { from, calls, open, holds } of read.pages) {
     calls.forEach((c, i) => {
       const ticker = tickerOf(c.stock);
       const stock = ticker ? byTicker.get(ticker) : undefined;
@@ -116,14 +152,7 @@ export async function getCalls(stocks: StockView[]): Promise<CallView[]> {
     });
   }
 
-  const creators = [...new Set(views.map((v) => v.creator))];
-  const totals = await Promise.all(
-    creators.map((creator) =>
-      publicClient.readContract({ address: STOCKUP, abi: stockUpAbi, functionName: "buyersOf", args: [creator] }),
-    ),
-  );
-  const totalOf = new Map(creators.map((c, i) => [c, totals[i]]));
-  for (const v of views) v.creatorBuyers = totalOf.get(v.creator) ?? 0;
+  for (const v of views) v.creatorBuyers = read.buyersOf.get(v.creator) ?? 0;
 
   return views.sort((a, b) => b.id - a.id);
 }
@@ -215,7 +244,28 @@ const BLOCKED = new Set(
 
 export function mayBuy(headers: Headers): boolean {
   const country = (headers.get("x-vercel-ip-country") ?? process.env.DEV_COUNTRY ?? "").toUpperCase();
+  // Vercel's edge sets the country on every request, and a visitor cannot
+  // set it themselves. If it is missing anyway, the visitor could be anywhere,
+  // so a site with countries to block refuses rather than lets them through.
+  if (!country) return BLOCKED.size === 0 || !process.env.VERCEL;
   return !BLOCKED.has(country);
+}
+
+/** The feed as every visitor sees it: no per-visitor parts. */
+export type SharedFeed = Omit<Feed, "canBuy">;
+
+/**
+ * The feed kept in the host's cache for a minute or so, for pages that show
+ * clips in their first HTML instead of waiting for the browser to ask. The
+ * browser still asks for the live feed (with whether this visitor may buy)
+ * as soon as the page runs. A failed read is thrown, so nothing is kept.
+ */
+export async function getSharedFeed(): Promise<SharedFeed> {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 3_600 });
+  const stocks = await getStocks();
+  const calls = await withPrices(await getCalls(stocks));
+  return { stocks, calls, at: Date.now() };
 }
 
 export async function getFeed(headers: Headers): Promise<Feed> {

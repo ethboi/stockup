@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { HomePage } from "@/components/site/HomePage";
+import { getSharedFeed } from "@/lib/feed";
 import { APP, DESCRIPTION, SITE, TAGLINE, pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -23,15 +24,21 @@ const SITE_DATA = {
   ],
 };
 
-/** The home page. Once hosted it answers at the site's own name (see src/proxy.ts). */
-export default function Page() {
+/**
+ * The home page. Once hosted it answers at the site's own name (see src/proxy.ts).
+ * The clips come with the page, from a feed the host keeps for a minute, so
+ * they are there from the first frame rather than popping in once the browser
+ * has fetched them. If that read fails, the browser's own fetch fills them in.
+ */
+export default async function Page() {
+  const feed = await getSharedFeed().catch(() => null);
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_DATA).replace(/</g, "\\u003c") }}
       />
-      <HomePage />
+      <HomePage initial={feed} />
     </>
   );
 }

@@ -12,6 +12,7 @@ import { appLink } from "@/lib/hosts";
 import { useFeed, useReducedMotion } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
 import { isExample, isTrialWallet } from "@/lib/names";
+import type { SharedFeed } from "@/lib/feed";
 import type { StockView } from "@/lib/types";
 import { ClipCard, type Clip } from "./ClipCard";
 import { HoldDemo, SoldDemo } from "./Demos";
@@ -21,10 +22,15 @@ type Showcase = { clips: Clip[]; stocks: StockView[]; canBuy: boolean };
 /** How many clips the wall holds. */
 const WALL = 6;
 
-/** What the page shows off: the open clips most people have bought through, and every listed stock. */
-function useShowcase(): Showcase | null {
-  const { data } = useFeed();
+/**
+ * What the page shows off: the open clips most people have bought through, and
+ * every listed stock. From the feed that came with the page until the
+ * browser's own, live one arrives.
+ */
+function useShowcase(initial: SharedFeed | null): Showcase | null {
+  const { data: live } = useFeed();
   return useMemo(() => {
+    const data = live ?? initial;
     if (!data) return null;
     const stocks = new Map(data.stocks.map((s) => [s.ticker, s]));
     const clips = data.calls
@@ -33,8 +39,9 @@ function useShowcase(): Showcase | null {
       .sort((a, b) => b.buyers - a.buyers || b.id - a.id)
       .slice(0, WALL)
       .map((call) => ({ call, stock: stocks.get(call.ticker)! }));
-    return { clips, stocks: data.stocks, canBuy: data.canBuy };
-  }, [data]);
+    // Whether this visitor may buy is only known from their own request.
+    return { clips, stocks: data.stocks, canBuy: live?.canBuy ?? true };
+  }, [live, initial]);
 }
 
 /** Where the build is: trial mode, then Base's test network, then Base. */
@@ -46,9 +53,9 @@ const STAGE_NOW = TRIAL ? 0 : MODE === "base" ? 2 : 1;
  * running past, the clips on the feed playing, and its two rules to try by
  * hand. The app also plays in a phone beside the headline.
  */
-export function HomePage() {
+export function HomePage({ initial = null }: { initial?: SharedFeed | null }) {
   const { t } = useLang();
-  const show = useShowcase();
+  const show = useShowcase(initial);
   const open = appLink("/");
   const top = show?.clips[0] ?? null;
 

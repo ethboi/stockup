@@ -16,6 +16,8 @@ const check = (name, ok, note = "") => { total++; if (ok) passed++; console.log(
   check("the headline is there without script", (await plain.locator("h1").innerText()).includes("Watch the clip."));
   check("the two things to try are there without script", (await plain.locator(".try .demo h3").count()) === 2);
   check("the three stages are there without script", (await plain.locator(".stages li").count()) === 3);
+  // The clips come with the page, so they do not pop in once the feed is fetched.
+  check("the clips on the feed are there without script", (await plain.locator(".wall .clip").count()) >= 2);
 
   const context = await browser.newContext({ viewport: { width: 1280, height: 860 } });
   const page = await context.newPage();

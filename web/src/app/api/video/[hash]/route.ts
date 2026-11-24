@@ -11,7 +11,9 @@ export async function GET(request: Request, ctx: RouteContext<"/api/video/[hash]
   await connection();
   const { hash } = await ctx.params;
   const video = await findVideo(hash);
-  if (!video) return new Response("No such video.", { status: 404 });
+  // Kept briefly, so asking again and again for a missing video does not read
+  // the store each time; short, because a just-confirmed clip must show soon.
+  if (!video) return new Response("No such video.", { status: 404, headers: { "cache-control": "public, s-maxage=10" } });
 
   // A hosted site keeps videos in a store that serves them itself.
   if ("url" in video) {

@@ -21,7 +21,10 @@ already done and checked (see the end).
 2. **Owner.** Set `OWNER` to the wallet that should control listings and
    pausing, normally your main wallet. Each contract is offered to it, and it
    must accept once on each contract (`acceptOwnership()`, through Basescan's
-   Write tab). Until then the deployer stays owner.
+   Write tab). Until then the deployer stays owner. The deploy refuses to
+   run without `OWNER` (`OWNER=deployer` keeps the deployer on purpose). A
+   multisig such as a Safe is the safest owner: the owner can list stocks,
+   change the swap router and pause buys.
 3. **The test build.** Switching the `popching-app` Vercel project to
    mainnet takes the test build off popching.com. To keep it, make a second
    Vercel project from the same branch with `NEXT_PUBLIC_CHAIN=testnet` on
@@ -52,8 +55,16 @@ file.
 In Vercel (`popching-app`, production):
 
 - `NEXT_PUBLIC_CHAIN` = `base`
-- `NEXT_PUBLIC_BASE_RPC`: optional, a private Base RPC address (the public
-  one limits how often it can be asked)
+- `SERVER_RPC`: optional but worth it, a private Base RPC address (Alchemy,
+  QuickNode and the like, with the key in the URL). The public one limits
+  how often it can be asked, and the site's server asks it on every page.
+  Only the server reads this variable, so the key stays private. Mark it
+  Sensitive in Vercel.
+- `NEXT_PUBLIC_BASE_RPC`: leave it unset unless you have a Base RPC address
+  that is safe to publish. Anything named `NEXT_PUBLIC_` is sent to every
+  visitor's browser, so a key in it is public. If you want visitors'
+  wallets on a private RPC too, use a separate key locked to
+  app.popching.com in the provider's settings.
 - leave `NEXT_PUBLIC_BUILDER_CODE` (`bc_peiycl5m`) as it is
 
 Then deploy the site from `web/` (`vercel deploy --prod`, then `pnpm warm`),
@@ -78,6 +89,13 @@ node scripts/stats.mjs --base
 ```
 
 ## Already checked (24 Nov 2026)
+
+- A security review of both contracts and the site's server code. Nothing
+  can take or trap funds. Fixed since: buys under one USDC are refused (they
+  could pad a creator's record), the deploy needs an owner, the site checks
+  the router on sells as well as buys and refuses a route more than 10%
+  under the market price, and the site sends headers that stop other sites
+  framing it.
 
 - `pnpm sim:mainnet`: a creator buys real NVDA, posts, a buyer buys $5
   through a real KyberSwap route, the creator gets exactly 1%, the contract

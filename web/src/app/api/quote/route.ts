@@ -3,7 +3,7 @@ import { isAddress, parseUnits } from "viem";
 import { stockUpAbi } from "@/chain/abi";
 import { STOCKUP, STOCK_DECIMALS, USDC_DECIMALS, tickerOf } from "@/lib/chain";
 import { mayBuy, publicClient } from "@/lib/feed";
-import { quoteBuy, quoteSell } from "@/lib/routes";
+import { QuoteError, quoteBuy, quoteSell } from "@/lib/routes";
 
 const MAX_BUY_USD = 50;
 // The contract refuses buys under one USDC (StockUp.minBuy).
@@ -63,6 +63,7 @@ export async function GET(request: Request) {
     return bad("Unknown side.");
   } catch (err) {
     console.error("quote failed", err);
-    return bad(err instanceof Error ? err.message : "Could not price this trade.", 502);
+    // Other errors can carry internal detail, such as the chain address in use.
+    return bad(err instanceof QuoteError ? err.message : "Could not price this trade. Try again in a moment.", 502);
   }
 }

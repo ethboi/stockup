@@ -1,6 +1,7 @@
 import { TRIAL } from "@/lib/chain";
 import { acceptUpload, HOSTED } from "@/lib/videos";
 import { VIDEO_MESSAGES } from "@/lib/video-messages";
+import { allow, visitorOf } from "@/lib/visitor";
 
 /**
  * Checks a video the browser has just uploaded: its bytes must match the
@@ -10,6 +11,10 @@ import { VIDEO_MESSAGES } from "@/lib/video-messages";
 export async function POST(request: Request) {
   // In trial mode a clip stays in the visitor's browser: nothing is stored here.
   if (!HOSTED || TRIAL) return new Response("Not found.", { status: 404 });
+  // Each check reads the store several times, so it is limited like uploads.
+  if (!allow("video-confirm", visitorOf(request.headers), 24, 3_600_000)) {
+    return Response.json({ error: "That is a lot of uploads for one hour. Try again later." }, { status: 429 });
+  }
 
   const body = (await request.json().catch(() => null)) as { hash?: string } | null;
   try {

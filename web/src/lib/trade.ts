@@ -5,7 +5,7 @@ import { erc20Abi, parseEventLogs, type Address, type Hex } from "viem";
 import type { Config } from "wagmi";
 import { readContract, waitForTransactionReceipt, writeContract } from "wagmi/actions";
 import { cardsAbi, stockUpAbi } from "@/chain/abi";
-import { CARDS, STOCKUP, STOCK_DECIMALS, TRIAL, USDC, USDC_DECIMALS, tokenOf } from "./chain";
+import { CARDS, ROUTER, STOCKUP, STOCK_DECIMALS, TRIAL, USDC, USDC_DECIMALS, tokenOf } from "./chain";
 import { getTrial, trialBuy, trialSell } from "./trial";
 import type { BuyQuote, Feed, SellQuote } from "./types";
 
@@ -187,6 +187,8 @@ export async function sellStock(
 
     const token = tokenOf(args.ticker)!;
     const q = await quote<SellQuote>({ side: "sell", ticker: args.ticker, shares: args.shares, seller: args.seller });
+    // The wallet approves the stock to this address: only ever the known router.
+    if (q.router.toLowerCase() !== ROUTER.toLowerCase()) throw new TradeError("failed", "Unexpected swap router");
 
     const allowance = await readContract(config, {
       address: token,

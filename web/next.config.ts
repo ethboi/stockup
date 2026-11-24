@@ -17,6 +17,29 @@ const nextConfig: NextConfig = {
   // clips and creators read from disk (src/og/cards.ts).
   outputFileTracingIncludes: { "/**": ["./public/og/*.jpg", "./src/og/logos/*.png"] },
   partialPrefetching: true,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          // No other site may show these pages in a frame. A guest wallet signs
+          // without asking, so a framed page could be used to trick a visitor
+          // into a buy. (If the app ever runs as a mini app inside another
+          // app's frame, that host has to be allowed here.)
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+      {
+        // Logos are passed through from elsewhere: even if one were not a
+        // plain picture, opened on its own it can do nothing. Later rules win.
+        source: "/api/logo/:path*",
+        headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; sandbox; frame-ancestors 'none'" }],
+      },
+    ];
+  },
   turbopack: {
     resolveAlias: {
       "@x402/core/client": unused,

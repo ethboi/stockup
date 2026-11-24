@@ -15,15 +15,39 @@ import { stockByTicker } from "./stocks";
 const KYBER = "https://aggregator-api.kyberswap.com/base/api/v1";
 const SLIPPAGE_BPS = 100n; // a trade fails rather than fill more than 1% worse than quoted
 export const FEE_BPS = 100n;
+// A route that pays more than 10% less than the market price is refused: the
+// trade's minimum comes from the route itself, so a wrong or tampered answer
+// from the router's API would otherwise set its own floor.
+const MAX_SHORTFALL = 0.1;
+
+/** A refusal whose message is fit to show a visitor. Anything else is not. */
+export class QuoteError extends Error {}
 
 type Built = { route: Hex; amountOut: bigint; router: Address };
+
+/** Both buys and sells only ever go to the router the contract was set up with. */
+function checkRouter(built: Built) {
+  if (built.router.toLowerCase() !== ROUTER.toLowerCase()) {
+    console.error("swap API answered with an unexpected router", built.router);
+    throw new QuoteError("This trade cannot be priced right now.");
+  }
+}
+
+function checkFair(got: bigint, decimals: number, expected: number) {
+  if (Number(got) / 10 ** decimals < expected * (1 - MAX_SHORTFALL)) {
+    throw new QuoteError("The price moved too far to trade right now. Try again in a moment.");
+  }
+}
 
 async function kyber(tokenIn: Address, tokenOut: Address, amountIn: bigint, sender: Address, recipient: Address) {
   const headers = { "x-client-id": process.env.KYBER_CLIENT_ID ?? "stockup", "content-type": "application/json" };
   const q = new URLSearchParams({ tokenIn, tokenOut, amountIn: amountIn.toString() });
 
   const quote = await fetch(`${KYBER}/routes?${q}`, { headers, cache: "no-store" }).then((r) => r.json());
-  if (quote.code !== 0) throw new Error(quote.message ?? "No route for this swap");
+  if (quote.code !== 0) {
+    console.error("swap route refused", quote.message);
+    throw new QuoteError("No route for this trade right now. Try a different amount.");
+  }
 
   const built = await fetch(`${KYBER}/route/build`, {
     method: "POST",
@@ -36,7 +60,10 @@ async function kyber(tokenIn: Address, tokenOut: Address, amountIn: bigint, send
       slippageTolerance: Number(SLIPPAGE_BPS),
     }),
   }).then((r) => r.json());
-  if (built.code !== 0) throw new Error(built.message ?? "Could not build the swap");
+  if (built.code !== 0) {
+    console.error("swap build refused", built.message);
+    throw new QuoteError("This trade cannot be priced right now.");
+  }
 
   return {
     route: built.data.data as Hex,
@@ -59,7 +86,7 @@ function mock(tokenIn: Address, tokenOut: Address, amountIn: bigint, amountOut: 
 
 async function priceOf(ticker: string): Promise<number> {
   const quote = (await getQuotes()).get(ticker);
-  if (!quote) throw new Error(`No price for ${ticker}`);
+  if (!quote) throw new QuoteError(`No price for ${ticker} right now.`);
   return quote.price;
 }
 
@@ -72,7 +99,7 @@ const withSlippage = (amount: bigint) => (amount * (10_000n - SLIPPAGE_BPS)) / 1
 export async function quoteBuy(ticker: string, usdcIn: bigint, buyer: Address, viaCall: boolean) {
   const stock = stockByTicker(ticker);
   const token = tokenOf(ticker);
-  if (!stock || !token) throw new Error("Unknown stock");
+  if (!stock || !token) throw new QuoteError("Unknown stock.");
 
   const fee = viaCall ? (usdcIn * FEE_BPS) / 10_000n : 0n;
   const swapIn = usdcIn - fee;
@@ -86,7 +113,8 @@ export async function quoteBuy(ticker: string, usdcIn: bigint, buyer: Address, v
   } else {
     // The contract is the one calling the router, so it is the sender.
     built = await kyber(USDC, token, swapIn, STOCKUP, buyer);
-    if (built.router.toLowerCase() !== ROUTER.toLowerCase()) throw new Error("Unexpected swap router");
+    checkRouter(built);
+    checkFair(built.amountOut, STOCK_DECIMALS, Number(swapIn) / 10 ** USDC_DECIMALS / price);
   }
 
   return {
@@ -103,7 +131,7 @@ export async function quoteBuy(ticker: string, usdcIn: bigint, buyer: Address, v
 export async function quoteSell(ticker: string, stockIn: bigint, seller: Address) {
   const stock = stockByTicker(ticker);
   const token = tokenOf(ticker);
-  if (!stock || !token) throw new Error("Unknown stock");
+  if (!stock || !token) throw new QuoteError("Unknown stock.");
   const price = await priceOf(ticker);
 
   let built: Built;
@@ -113,6 +141,10 @@ export async function quoteSell(ticker: string, stockIn: bigint, seller: Address
     built = mock(token, USDC, stockIn, out, seller);
   } else {
     built = await kyber(token, USDC, stockIn, seller, seller);
+    // The seller's wallet approves the stock to this address, so it must be
+    // the router and nothing else.
+    checkRouter(built);
+    checkFair(built.amountOut, USDC_DECIMALS, (Number(stockIn) / 10 ** STOCK_DECIMALS) * price);
   }
 
   return {
