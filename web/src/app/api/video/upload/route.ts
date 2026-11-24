@@ -30,7 +30,9 @@ export async function POST(request: Request) {
           allowedContentTypes: ["video/mp4", "video/webm"],
           maximumSizeInBytes: MAX_VIDEO_BYTES,
           addRandomSuffix: false,
-          allowOverwrite: true,
+          // Never overwrite an incoming upload: confirm reads it and copies it
+          // to videos/, so immutability closes any race between check and copy.
+          allowOverwrite: false,
           // An upload nobody confirms clears itself away.
           ttlDays: 1,
         };

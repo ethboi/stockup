@@ -105,11 +105,18 @@ function readCalls(): Promise<ChainCalls> {
       pages.push({ from, calls, open, holds });
     }
     const creators = [...new Set(pages.flatMap((p) => p.calls.map((c) => c.creator)))];
-    const totals = await Promise.all(
-      creators.map((creator) =>
-        publicClient.readContract({ address: STOCKUP, abi: stockUpAbi, functionName: "buyersOf", args: [creator] }),
-      ),
-    );
+    const totals =
+      creators.length === 0
+        ? []
+        : await publicClient.multicall({
+            contracts: creators.map((creator) => ({
+              address: STOCKUP,
+              abi: stockUpAbi,
+              functionName: "buyersOf" as const,
+              args: [creator] as const,
+            })),
+            allowFailure: false,
+          });
     return { pages, buyersOf: new Map(creators.map((c, i) => [c, Number(totals[i])])) };
   })();
   cg.__stockupCalls = { at: Date.now(), value };
@@ -132,7 +139,7 @@ export async function getCalls(stocks: StockView[]): Promise<CallView[]> {
       const ticker = tickerOf(c.stock);
       const stock = ticker ? byTicker.get(ticker) : undefined;
       if (!ticker || !stock) return; // delisted, or its pool is too small today
-      if (!open[i] && c.line === TEST_LINE) return; // the browser check's own clip, done with
+      if (IS_PRETEND && !open[i] && c.line === TEST_LINE) return; // the browser check's own clip, done with
       const held = Number(formatUnits(holds[i], STOCK_DECIMALS));
       views.push({
         id: Number(from) + i,

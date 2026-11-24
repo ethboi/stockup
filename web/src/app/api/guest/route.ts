@@ -49,6 +49,10 @@ const within = (times: number[] | undefined, ms: number) => (times ?? []).filter
 
 function note(map: Map<string, number[]>, key: string, keepMs: number, at: number) {
   map.set(key, [...within(map.get(key), keepMs), at]);
+  // Forget entries that have gone quiet, so the map does not grow for ever.
+  if (map.size > 5_000) {
+    for (const [k, v] of map) if (within(v, keepMs).length === 0) map.delete(k);
+  }
 }
 
 /** Takes back one entry made at `at`. */

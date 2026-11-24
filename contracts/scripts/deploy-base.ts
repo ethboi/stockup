@@ -52,11 +52,11 @@ async function prices(): Promise<Map<string, number>> {
     const pairs = await fetch(`https://api.dexscreener.com/tokens/v1/base/${batch}`).then((r) => r.json());
     for (const p of pairs as {
       baseToken: { address: string };
-      quoteToken: { symbol: string };
+      quoteToken: { address: string };
       priceUsd?: string;
       liquidity?: { usd?: number };
     }[]) {
-      if (p.quoteToken.symbol !== "USDC" || !p.priceUsd) continue;
+      if (p.quoteToken.address.toLowerCase() !== USDC.toLowerCase() || !p.priceUsd) continue;
       const key = p.baseToken.address.toLowerCase();
       const depth = p.liquidity?.usd ?? 0;
       if (depth > (best.get(key)?.depth ?? -1)) best.set(key, { price: Number(p.priceUsd), depth });

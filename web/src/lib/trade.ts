@@ -3,7 +3,7 @@
 import { Attribution } from "ox/erc8021";
 import { erc20Abi, parseEventLogs, type Address, type Hex } from "viem";
 import type { Config } from "wagmi";
-import { readContract, waitForTransactionReceipt, writeContract } from "wagmi/actions";
+import { estimateGas, readContract, sendTransaction, waitForTransactionReceipt, writeContract } from "wagmi/actions";
 import { cardsAbi, stockUpAbi } from "@/chain/abi";
 import { CARDS, ROUTER, STOCKUP, STOCK_DECIMALS, TRIAL, USDC, USDC_DECIMALS, tokenOf } from "./chain";
 import { getTrial, trialBuy, trialSell } from "./trial";
@@ -207,12 +207,46 @@ export async function sellStock(
       await waitForTransactionReceipt(config, { hash: approval });
     }
 
-    const { sendTransaction } = await import("wagmi/actions");
-    const data = dataSuffix ? ((q.route + dataSuffix.slice(2)) as Hex) : q.route;
+    // Only append the ERC-8021 suffix to router calldata if the router accepts trailing bytes.
+    let data = q.route;
+    if (dataSuffix) {
+      const tagged = `${q.route}${dataSuffix.slice(2)}` as Hex;
+      const acceptsSuffix = await estimateGas(config, { account: args.seller, to: q.router, data: tagged })
+        .then(() => true)
+        .catch(() => false);
+      if (acceptsSuffix) data = tagged;
+    }
     const hash = await sendTransaction(config, { to: q.router, data });
     const receipt = await waitForTransactionReceipt(config, { hash });
     if (receipt.status !== "success") throw new TradeError("failed", "The sale reverted");
-    return { hash, usdcOut: BigInt(q.estUsdcOut) };
+
+    const transfers = parseEventLogs({
+      abi: erc20Abi,
+      eventName: "Transfer",
+      logs: receipt.logs.filter((l) => l.address.toLowerCase() === USDC.toLowerCase()),
+    });
+    const received = transfers
+      .filter((l) => l.args.to.toLowerCase() === args.seller.toLowerCase())
+      .reduce((sum, l) => sum + l.args.value, 0n);
+    return { hash, usdcOut: received > 0n ? received : BigInt(q.estUsdcOut) };
+  } catch (err) {
+    throw asTradeError(err);
+  }
+}
+
+/** Permanently closes a call whose creator has dropped below the holding floor. */
+export async function closeCall(config: Config, callId: number): Promise<Hex> {
+  try {
+    const hash = await writeContract(config, {
+      address: STOCKUP,
+      abi: stockUpAbi,
+      functionName: "close",
+      args: [BigInt(callId)],
+      dataSuffix,
+    });
+    const receipt = await waitForTransactionReceipt(config, { hash });
+    if (receipt.status !== "success") throw new TradeError("failed", "Closing the call reverted");
+    return hash;
   } catch (err) {
     throw asTradeError(err);
   }
@@ -258,8 +292,11 @@ async function uploadToStore(file: Blob): Promise<Hex> {
   const webm = bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3;
   const ext = webm ? "webm" : "mp4";
 
+  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
+  const pathname = `incoming/${hex}-${nonce}.${ext}`;
+
   const { upload } = await import("@vercel/blob/client");
-  await upload(`incoming/${hex}.${ext}`, file, {
+  await upload(pathname, file, {
     access: "public",
     handleUploadUrl: "/api/video/upload",
     contentType: `video/${ext}`,
@@ -269,7 +306,7 @@ async function uploadToStore(file: Blob): Promise<Hex> {
   const res = await fetch("/api/video/confirm", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ hash: `0x${hex}` }),
+    body: JSON.stringify({ hash: `0x${hex}`, pathname }),
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok || !body.hash) throw new TradeError("upload", body.error ?? "The video could not be stored.");

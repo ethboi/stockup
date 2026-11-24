@@ -186,6 +186,18 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
         if (c.closedAt != 0) revert CallIsClosed();
         if (!_holds(creator, stock)) revert BelowFloor();
         if (usdcIn < minBuy) revert BuyTooSmall(minBuy);
+        SafeCast.toUint128(usdcIn);
+
+        uint256 fee = usdcIn * FEE_BPS / BPS;
+        uint256 spent;
+        {
+            uint256 held = usdc.balanceOf(address(this));
+            usdc.safeTransferFrom(msg.sender, address(this), usdcIn);
+            usdc.safeTransfer(creator, fee); // never zero: a buy is at least minBuy
+            (stockOut, spent) = _swap(stock, usdcIn - fee, minStockOut, route, held);
+        }
+        uint256 actualIn = fee + spent;
+        if (actualIn < minBuy) revert BuyTooSmall(minBuy);
 
         if (msg.sender != creator) {
             if (!hasBought[callId][msg.sender]) {
@@ -196,18 +208,10 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
                 boughtThrough[creator][msg.sender] = true;
                 buyersOf[creator] += 1;
             }
+            c.usdcIn += uint128(actualIn);
         }
-        c.usdcIn += SafeCast.toUint128(usdcIn);
 
-        uint256 fee = usdcIn * FEE_BPS / BPS;
-        uint256 held = usdc.balanceOf(address(this));
-
-        usdc.safeTransferFrom(msg.sender, address(this), usdcIn);
-        usdc.safeTransfer(creator, fee); // never zero: a buy is at least minBuy
-
-        stockOut = _swap(stock, usdcIn - fee, minStockOut, route, held);
-
-        emit Bought(callId, msg.sender, creator, stock, usdcIn, fee, stockOut);
+        emit Bought(callId, msg.sender, creator, stock, actualIn, fee, stockOut);
     }
 
     /// @notice Buy a listed stock with no creator and no fee.
@@ -223,9 +227,11 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
         uint256 held = usdc.balanceOf(address(this));
         usdc.safeTransferFrom(msg.sender, address(this), usdcIn);
 
-        stockOut = _swap(stock, usdcIn, minStockOut, route, held);
+        uint256 actualIn;
+        (stockOut, actualIn) = _swap(stock, usdcIn, minStockOut, route, held);
+        if (actualIn < minBuy) revert BuyTooSmall(minBuy);
 
-        emit Bought(0, msg.sender, address(0), stock, usdcIn, 0, stockOut);
+        emit Bought(0, msg.sender, address(0), stock, actualIn, 0, stockOut);
     }
 
     // ------------------------------------------------------------------
@@ -261,9 +267,11 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
         creatorHolds = new uint256[](count);
         for (uint256 i; i < count; ++i) {
             Call storage c = _calls[from + i];
+            uint256 bal = IERC20(c.stock).balanceOf(c.creator);
+            uint256 min = floor[c.stock];
             calls[i] = c;
-            open[i] = isOpen(from + i);
-            creatorHolds[i] = IERC20(c.stock).balanceOf(c.creator);
+            open[i] = c.closedAt == 0 && min != 0 && bal >= min;
+            creatorHolds[i] = bal;
         }
     }
 
@@ -306,7 +314,7 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
     ///      did not spend goes back to the buyer.
     function _swap(address stock, uint256 amount, uint256 minStockOut, bytes calldata route, uint256 heldBefore)
         private
-        returns (uint256 stockOut)
+        returns (uint256 stockOut, uint256 spent)
     {
         address router_ = router;
         uint256 before = IERC20(stock).balanceOf(msg.sender);
@@ -321,5 +329,6 @@ contract StockUp is Ownable2Step, Pausable, ReentrancyGuard {
 
         uint256 left = usdc.balanceOf(address(this)) - heldBefore;
         if (left != 0) usdc.safeTransfer(msg.sender, left);
+        spent = left >= amount ? 0 : amount - left;
     }
 }

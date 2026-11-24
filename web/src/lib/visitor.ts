@@ -12,7 +12,9 @@
  * On Vercel the edge sets x-forwarded-for itself; a visitor cannot.
  */
 export function visitorOf(headers: Headers): string {
-  const ip = headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  const raw =
+    headers.get("x-vercel-forwarded-for") || headers.get("x-real-ip") || headers.get("x-forwarded-for");
+  const ip = raw?.split(",")[0].trim() || "unknown";
   if (!ip.includes(":")) return ip;
   const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
   if (mapped) return mapped[1];

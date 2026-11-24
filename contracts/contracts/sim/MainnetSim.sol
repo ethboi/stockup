@@ -44,6 +44,7 @@ contract MainnetSim {
         bool buyAfterSaleWentThrough; // must be false
         bytes buyAfterSaleError;
         bool closed; // must be true
+        bool sellWithSuffixOk; // whether KyberSwap accepts trailing ERC-8021 bytes on sells
     }
 
     struct Params {
@@ -54,6 +55,7 @@ contract MainnetSim {
         bytes creatorRoute;
         uint256 buySpend;
         bytes buyRoute;
+        bytes sellRouteWithSuffix;
     }
 
     function run(Params calldata p) external returns (Result memory r) {
@@ -85,8 +87,16 @@ contract MainnetSim {
         r.contractUsdc = p.usdc.balanceOf(address(stockUp));
         r.contractStock = p.stock.balanceOf(address(stockUp));
 
-        // 4. The creator sells everything. The same buy must now fail.
-        p.stock.transfer(address(0xdEaD), r.creatorStock);
+        // 4. The creator sells everything. If a sell route with an ERC-8021
+        //    suffix was given, check whether the router accepts it first.
+        if (p.sellRouteWithSuffix.length != 0) {
+            p.stock.approve(p.router, r.creatorStock);
+            uint256 usdcBefore = p.usdc.balanceOf(address(this));
+            (bool sellOk,) = p.router.call(p.sellRouteWithSuffix);
+            r.sellWithSuffixOk = sellOk && p.usdc.balanceOf(address(this)) > usdcBefore;
+        }
+        uint256 remaining = p.stock.balanceOf(address(this));
+        if (remaining != 0) p.stock.transfer(address(0xdEaD), remaining);
         (r.buyAfterSaleWentThrough, r.buyAfterSaleError) =
             buyer.tryBuy(p.usdc, stockUp, callId, p.buySpend, p.buyRoute);
 

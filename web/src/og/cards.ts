@@ -53,6 +53,7 @@ export async function clipCard(id: number): Promise<CardProps | null> {
   const name = nameOf(call.creator);
   const move = moveOf(priced, stock);
 
+  const multiplier = stock?.multiplier || 1;
   let big: string;
   let under: string;
   let tone: CardProps["tone"] = "flat";
@@ -60,10 +61,10 @@ export async function clipCard(id: number): Promise<CardProps | null> {
     big = pct(move);
     tone = toneOf(move);
     under = priced.open
-      ? `since ${name} called it at ${usd(priced.calledPrice)}`
+      ? `since ${name} called it at ${usd(priced.calledPrice / multiplier)}`
       : `from ${possessive(name)} call to the sale`;
   } else {
-    big = stock ? usd(stock.price) : call.ticker;
+    big = stock ? usd(stock.price / multiplier) : call.ticker;
     under = `${call.ticker} now · called by ${name}`;
   }
 

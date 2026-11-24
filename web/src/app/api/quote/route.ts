@@ -35,11 +35,17 @@ export async function GET(request: Request) {
 
       const callId = q.get("call");
       if (callId) {
+        if (!/^\d+$/.test(callId) || BigInt(callId) === 0n) return bad("Unknown call.", 400);
         const id = BigInt(callId);
-        const [call, open] = await Promise.all([
+        const result = await Promise.all([
           publicClient.readContract({ address: STOCKUP, abi: stockUpAbi, functionName: "getCall", args: [id] }),
           publicClient.readContract({ address: STOCKUP, abi: stockUpAbi, functionName: "isOpen", args: [id] }),
-        ]);
+        ]).catch((err) => {
+          if (/NoSuchCall/.test(String(err))) return null;
+          throw err;
+        });
+        if (!result) return bad("Unknown call.", 404);
+        const [call, open] = result;
         if (!open) return bad("This creator has sold, so the link is closed.", 409);
         const ticker = tickerOf(call.stock);
         if (!ticker) return bad("This stock is not listed.", 409);

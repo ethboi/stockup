@@ -167,9 +167,23 @@ describe("StockUp", () => {
       const out = shares("0.03");
       await stockUp.write.buy([1n, usd("5"), out, route(usd("4"), out, buyer.account.address)], asBuyer);
 
-      // 5.00 in, 0.05 fee, 4.00 spent, 0.95 back.
+      // 5.00 in, 0.05 fee, 4.00 spent, 0.95 back. Recorded spend is 4.05, not 5.00.
       expect(await usdc.read.balanceOf([buyer.account.address])).to.equal(usd("95.95"));
       expect(await usdc.read.balanceOf([stockUp.address])).to.equal(0n);
+      expect((await stockUp.read.getCall([1n])).usdcIn).to.equal(usd("4.05"));
+      const [bought] = await stockUp.getEvents.Bought();
+      expect(bought.args.usdcIn).to.equal(usd("4.05"));
+    });
+
+    it("rejects a partial spend whose net USDC after refund falls below one USDC", async () => {
+      const { stockUp, buyer, route, asBuyer } = await loadFixture(deployWithCall);
+      // 1.00 in, 0.01 fee, 0.50 swapped (0.49 refunded) -> 0.51 spent < 1.00 minBuy.
+      await expect(
+        stockUp.write.buy([1n, usd("1"), 1n, route(usd("0.50"), 1n, buyer.account.address)], asBuyer),
+      ).to.be.rejectedWith("BuyTooSmall");
+      await expect(
+        stockUp.write.buy([1n, usd("10"), 1n, route(usd("0.50"), 1n, buyer.account.address)], asBuyer),
+      ).to.be.rejectedWith("BuyTooSmall");
     });
 
     it("fails if the router call fails", async () => {
@@ -239,7 +253,7 @@ describe("StockUp", () => {
 
       const call = await stockUp.read.getCall([1n]);
       expect(call.buyers).to.equal(2);
-      expect(call.usdcIn).to.equal(usd("20"));
+      expect(call.usdcIn).to.equal(usd("15"));
       expect(await stockUp.read.buyersOf([creator.account.address])).to.equal(2);
       expect(await stockUp.read.hasBought([1n, buyer.account.address])).to.equal(true);
       expect(await stockUp.read.hasBought([1n, creator.account.address])).to.equal(false);
@@ -536,9 +550,9 @@ describe("StockUp", () => {
       await usdc.write.mint([buyer.account.address, usd("1000")]);
       await usdc.write.approve([stockUp.address, maxUint256], asBuyer);
 
-      for (const usdcIn of [usd("1"), usd("1") + 99n, usd("1") + 101n, 12_345_678n, usd("777.77")]) {
+      for (const usdcIn of [usd("4"), usd("4") + 99n, usd("4") + 101n, 12_345_678n, usd("777.77")]) {
         const fee = usdcIn / 100n;
-        const spent = (usdcIn - fee) / 3n; // the router spends a third of what it may
+        const spent = (usdcIn - fee) / 3n; // the router spends a third of what it may (still >= 1 USDC)
         const buyerBefore = await usdc.read.balanceOf([buyer.account.address]);
         const creatorBefore = await usdc.read.balanceOf([creator.account.address]);
         const routerBefore = await usdc.read.balanceOf([router.address]);
@@ -592,7 +606,7 @@ describe("StockUp", () => {
       expect(await nvda.read.balanceOf([creator.account.address])).to.equal(shares("1") + out);
       const call = await stockUp.read.getCall([1n]);
       expect(call.buyers).to.equal(0);
-      expect(call.usdcIn).to.equal(usd("5"));
+      expect(call.usdcIn).to.equal(0n);
     });
   });
 
@@ -767,6 +781,11 @@ describe("StockUp", () => {
       await stockUp.write.buyDirect([nvda.address, usd("5"), out, route(usd("4"), out, buyer.account.address)], asBuyer);
       expect(await usdc.read.balanceOf([buyer.account.address])).to.equal(usd("96"));
       expect(await usdc.read.balanceOf([stockUp.address])).to.equal(0n);
+      const [bought] = await stockUp.getEvents.Bought();
+      expect(bought.args.usdcIn).to.equal(usd("4"));
+      await expect(
+        stockUp.write.buyDirect([nvda.address, usd("5"), out, route(usd("0.50"), out, buyer.account.address)], asBuyer),
+      ).to.be.rejectedWith("BuyTooSmall");
     });
 
     it("fails below the buyer's minimum, to the wrong recipient, or for zero", async () => {

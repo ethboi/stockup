@@ -39,27 +39,44 @@ function checkFair(got: bigint, decimals: number, expected: number) {
   }
 }
 
+const KYBER_TIMEOUT_MS = 10_000;
+
 async function kyber(tokenIn: Address, tokenOut: Address, amountIn: bigint, sender: Address, recipient: Address) {
   const headers = { "x-client-id": process.env.KYBER_CLIENT_ID ?? "stockup", "content-type": "application/json" };
   const q = new URLSearchParams({ tokenIn, tokenOut, amountIn: amountIn.toString() });
 
-  const quote = await fetch(`${KYBER}/routes?${q}`, { headers, cache: "no-store" }).then((r) => r.json());
+  const quoteRes = await fetch(`${KYBER}/routes?${q}`, {
+    headers,
+    cache: "no-store",
+    signal: AbortSignal.timeout(KYBER_TIMEOUT_MS),
+  });
+  if (!quoteRes.ok) {
+    console.error("swap route HTTP error", quoteRes.status);
+    throw new QuoteError("Could not price this trade right now. Try again in a moment.");
+  }
+  const quote = await quoteRes.json();
   if (quote.code !== 0) {
     console.error("swap route refused", quote.message);
     throw new QuoteError("No route for this trade right now. Try a different amount.");
   }
 
-  const built = await fetch(`${KYBER}/route/build`, {
+  const builtRes = await fetch(`${KYBER}/route/build`, {
     method: "POST",
     headers,
     cache: "no-store",
+    signal: AbortSignal.timeout(KYBER_TIMEOUT_MS),
     body: JSON.stringify({
       routeSummary: quote.data.routeSummary,
       sender,
       recipient,
       slippageTolerance: Number(SLIPPAGE_BPS),
     }),
-  }).then((r) => r.json());
+  });
+  if (!builtRes.ok) {
+    console.error("swap build HTTP error", builtRes.status);
+    throw new QuoteError("This trade cannot be priced right now.");
+  }
+  const built = await builtRes.json();
   if (built.code !== 0) {
     console.error("swap build refused", built.message);
     throw new QuoteError("This trade cannot be priced right now.");

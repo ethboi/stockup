@@ -99,7 +99,7 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
       playKaChing();
       void refetch();
       queryClient.invalidateQueries({ queryKey: ["feed"] });
-      queryClient.invalidateQueries({ queryKey: ["balances"] });
+      queryClient.invalidateQueries({ queryKey: ["readContracts"] });
     } catch (err) {
       const e = err as TradeError;
       let text = t("failed");

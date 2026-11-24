@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { formatUnits } from "viem";
@@ -15,7 +16,7 @@ import { useHoldings, type Holding } from "@/lib/holdings";
 import { priceAt, useCandles, useCandlesFor, useFeed } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
 import { hueStyle } from "@/lib/stocks";
-import { sellStock, TradeError } from "@/lib/trade";
+import { closeCall, sellStock, TradeError } from "@/lib/trade";
 import type { Candle } from "@/lib/types";
 import { useMe } from "@/lib/wallets";
 
@@ -44,6 +45,7 @@ function worthOverTime(held: Holding[], candles: (Candle[] | undefined)[]): numb
 export function MyStocks() {
   const { t } = useLang();
   const config = useConfig();
+  const queryClient = useQueryClient();
   const address = useMe();
 
   const { data: feed } = useFeed();
@@ -76,8 +78,14 @@ export function MyStocks() {
         shares: formatUnits(h.balance, STOCK_DECIMALS),
       });
       const got = Number(formatUnits(result.usdcOut, USDC_DECIMALS));
+      if (!TRIAL && h.openCall !== 0) {
+        // Permanently stamp closedAt and clear openCall so the clip stays closed
+        // and the creator can post a fresh clip if they buy back later.
+        await closeCall(config, h.openCall).catch(() => {});
+      }
       setNote({ ticker: h.stock.ticker, text: t("soldFor", { usd: usd(got) }) });
       refetch();
+      queryClient.invalidateQueries({ queryKey: ["feed"] });
     } catch (err) {
       const text = (err as TradeError).kind === "rejected" ? t("rejected") : t("sellFailed");
       setNote({ ticker: h.stock.ticker, text, bad: true });

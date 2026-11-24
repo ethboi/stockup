@@ -45,7 +45,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/video/[hash]
     start = Number(match[1]);
     if (match[2] !== "") end = Math.min(end, Number(match[2]));
   }
-  if (!match || start > end || start >= video.size) {
+  if (!match || (match[1] === "" && match[2] === "") || start > end || start >= video.size) {
     return new Response(null, { status: 416, headers: { ...headers, "content-range": `bytes */${video.size}` } });
   }
 

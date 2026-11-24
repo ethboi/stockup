@@ -38,8 +38,14 @@ type Cache = {
 const g = globalThis as unknown as { __stockupMarket?: Cache };
 const cache: Cache = (g.__stockupMarket ??= { candles: new Map() });
 
+const FETCH_TIMEOUT_MS = 10_000;
+
 async function getJson(url: string): Promise<unknown> {
-  const res = await fetch(url, { headers: { accept: "application/json" }, cache: "no-store" });
+  const res = await fetch(url, {
+    headers: { accept: "application/json" },
+    cache: "no-store",
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
   if (!res.ok) throw new Error(`${new URL(url).host} answered ${res.status}`);
   return res.json();
 }

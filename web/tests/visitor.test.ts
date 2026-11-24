@@ -22,6 +22,13 @@ describe("visitorOf", () => {
     expect(visitorOf(from("::ffff:198.51.100.2"))).toBe("198.51.100.2");
   });
 
+  it("prefers Vercel's own IP headers over x-forwarded-for", () => {
+    expect(
+      visitorOf(new Headers({ "x-forwarded-for": "1.2.3.4", "x-vercel-forwarded-for": "203.0.113.9" })),
+    ).toBe("203.0.113.9");
+    expect(visitorOf(new Headers({ "x-forwarded-for": "1.2.3.4", "x-real-ip": "203.0.113.8" }))).toBe("203.0.113.8");
+  });
+
   it("falls back when there is no address", () => {
     expect(visitorOf(new Headers())).toBe("unknown");
   });

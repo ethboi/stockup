@@ -58,8 +58,8 @@ export async function saveVideo(bytes: Uint8Array): Promise<SaveResult> {
   return { ok: true, hash: `0x${hex}` };
 }
 
-/** Where a browser may put a video before it has been checked. */
-export const INCOMING = /^incoming\/[0-9a-f]{64}\.(mp4|webm)$/;
+/** Where a browser may put a video before it has been checked: hash + random nonce so it cannot be overwritten. */
+export const INCOMING = /^incoming\/([0-9a-f]{64})-[0-9a-f]{16}\.(mp4|webm)$/;
 
 async function blobAt(pathname: string) {
   try {
@@ -73,27 +73,33 @@ async function blobAt(pathname: string) {
  * Checks a video a browser uploaded to `incoming/` and, if its bytes match
  * the hash it was sent under, moves it to where clips are played from.
  */
-export async function acceptUpload(hash: string): Promise<SaveResult> {
+export async function acceptUpload(hash: string, pathname?: string): Promise<SaveResult> {
   const hex = hexOf(hash);
   if (!hex) return { ok: false, error: "not-found" };
+
+  const match = pathname ? INCOMING.exec(pathname) : null;
+  const incomingPath = match && match[1] === hex ? pathname! : null;
 
   // The same bytes stored already (the hash says so): nothing more to check.
   for (const ext of EXTS) {
     const stored = await blobAt(`videos/${hex}.${ext}`);
     if (!stored) continue;
-    const incoming = await blobAt(`incoming/${hex}.${ext}`);
-    if (incoming) await del(incoming.url).catch(() => {});
+    if (incomingPath) {
+      const incoming = await blobAt(incomingPath);
+      if (incoming) await del(incoming.url).catch(() => {});
+    }
     found.set(hex, stored.url);
     return { ok: true, hash: `0x${hex}` };
   }
 
+  if (!incomingPath || !match) return { ok: false, error: "not-found" };
+  const ext = match[2] as Ext;
+
   // A file the browser has only just put in the store can take a moment to show.
   for (let attempt = 0; attempt < 4; attempt++) {
     if (attempt) await new Promise((r) => setTimeout(r, 750));
-    for (const ext of EXTS) {
-      const incoming = await blobAt(`incoming/${hex}.${ext}`);
-      if (incoming) return checkIncoming(hex, ext, incoming);
-    }
+    const incoming = await blobAt(incomingPath);
+    if (incoming) return checkIncoming(hex, ext, incoming);
   }
   return { ok: false, error: "not-found" };
 }
@@ -111,12 +117,21 @@ async function checkIncoming(hex: string, ext: Ext, incoming: { url: string; siz
   const res = await fetch(`${incoming.url}?check=${Date.now()}`, { cache: "no-store" });
   if (!res.ok || !res.body) return { ok: false, error: "not-found" };
   const digest = createHash("sha256");
-  let first: Uint8Array | null = null;
+  const header = new Uint8Array(12);
+  let gotHeader = 0;
+  let totalBytes = 0;
   for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
-    first ??= chunk;
+    totalBytes += chunk.byteLength;
+    if (totalBytes > MAX_VIDEO_BYTES) return reject("too-big");
+    if (gotHeader < header.length) {
+      const take = Math.min(chunk.byteLength, header.length - gotHeader);
+      header.set(chunk.subarray(0, take), gotHeader);
+      gotHeader += take;
+    }
     digest.update(chunk);
   }
-  if (!first || sniff(first) !== ext) return reject("not-video");
+  if (totalBytes === 0) return reject("empty");
+  if (gotHeader < header.length || sniff(header) !== ext) return reject("not-video");
   if (digest.digest("hex") !== hex) return reject("wrong-hash");
 
   const stored = await copy(incoming.url, `videos/${hex}.${ext}`, {

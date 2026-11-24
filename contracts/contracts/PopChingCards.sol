@@ -33,8 +33,10 @@ contract PopChingCards is ERC1155, Ownable2Step {
 
     error NotABuyer();
     error AlreadyCollected();
+    error ZeroAddress();
 
     constructor(StockUp stockUp_, string memory base_, address owner_) ERC1155("") Ownable(owner_) {
+        if (address(stockUp_) == address(0)) revert ZeroAddress();
         stockUp = stockUp_;
         _base = base_;
         emit BaseURISet(base_);

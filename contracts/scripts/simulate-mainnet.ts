@@ -40,9 +40,9 @@ const CREATOR_SPEND = parseUnits("20", 6);
 const BUY_SPEND = parseUnits("5", 6);
 const FEE = (BUY_SPEND * 100n) / 10_000n;
 
-async function kyberRoute(amountIn: bigint, sender: Address, recipient: Address) {
+async function kyberRoute(tokenIn: Address, tokenOut: Address, amountIn: bigint, sender: Address, recipient: Address) {
   const headers = { "x-client-id": "local-sim", "content-type": "application/json" };
-  const q = new URLSearchParams({ tokenIn: USDC, tokenOut: STOCK, amountIn: amountIn.toString() });
+  const q = new URLSearchParams({ tokenIn, tokenOut, amountIn: amountIn.toString() });
   const quote = await fetch(`${KYBER}/routes?${q}`, { headers }).then((r) => r.json());
   if (quote.code !== 0) throw new Error(`KyberSwap quote failed: ${JSON.stringify(quote)}`);
 
@@ -60,6 +60,9 @@ async function kyberRoute(amountIn: bigint, sender: Address, recipient: Address)
   };
 }
 
+// ERC-8021 data suffix carrying PopChing's Builder Code (bc_peiycl5m).
+const BUILDER_SUFFIX = "0x0b62635f70656979636c356d0080218021802180218021802180218021" as const;
+
 async function main() {
   const client = createPublicClient({ chain: base, transport: http(RPC) });
   const sim = await hre.artifacts.readArtifact("MainnetSim");
@@ -70,9 +73,11 @@ async function main() {
   const stockUp = getContractAddress({ from: SIM, nonce: 1n });
   const buyer = getContractAddress({ from: SIM, nonce: 2n });
 
-  const creatorRoute = await kyberRoute(CREATOR_SPEND, SIM, SIM);
-  const buyRoute = await kyberRoute(BUY_SPEND - FEE, stockUp, buyer);
+  const creatorRoute = await kyberRoute(USDC, STOCK, CREATOR_SPEND, SIM, SIM);
+  const buyRoute = await kyberRoute(USDC, STOCK, BUY_SPEND - FEE, stockUp, buyer);
+  const sellRoute = await kyberRoute(STOCK, USDC, (creatorRoute.amountOut * 95n) / 100n, SIM, SIM);
   if (creatorRoute.router !== buyRoute.router) throw new Error("routes use different routers");
+  const sellRouteWithSuffix = `${sellRoute.data}${BUILDER_SUFFIX.slice(2)}` as Hex;
 
   const balanceSlot = keccak256(
     encodeAbiParameters([{ type: "address" }, { type: "uint256" }], [SIM, USDC_BALANCE_SLOT]),
@@ -92,6 +97,7 @@ async function main() {
         creatorRoute: creatorRoute.data,
         buySpend: BUY_SPEND,
         buyRoute: buyRoute.data,
+        sellRouteWithSuffix,
       },
     ],
     stateOverride: [
@@ -126,6 +132,7 @@ async function main() {
     ["Contract holds no stock afterwards", r.contractStock === 0n],
     ["Buy fails after the creator sells", r.buyAfterSaleWentThrough === false && afterSaleError === "BelowFloor"],
     ["Call can be closed after the sale", r.closed === true],
+    ["Sell route accepts trailing Builder Code suffix", r.sellWithSuffixOk === true],
   ];
 
   console.log(`Simulated on Base mainnet state via ${new URL(RPC).host}`);

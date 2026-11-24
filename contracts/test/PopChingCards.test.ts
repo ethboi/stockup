@@ -1,7 +1,7 @@
 import { loadFixture } from "@nomicfoundation/hardhat-toolbox-viem/network-helpers";
 import { expect } from "chai";
 import hre from "hardhat";
-import { encodeFunctionData, getAddress, parseUnits } from "viem";
+import { encodeFunctionData, getAddress, parseUnits, zeroAddress } from "viem";
 
 const usd = (n: string) => parseUnits(n, 6);
 const shares = (n: string) => parseUnits(n, 8);
@@ -125,5 +125,12 @@ describe("PopChingCards", () => {
     );
     await cards.write.setBaseURI(["https://elsewhere/"]);
     expect(await cards.read.uri([1n])).to.equal("https://elsewhere/1");
+  });
+
+  it("rejects the zero address for StockUp at deployment", async () => {
+    const [owner] = await hre.viem.getWalletClients();
+    await expect(
+      hre.viem.deployContract("PopChingCards", [zeroAddress, BASE, owner.account.address]),
+    ).to.be.rejectedWith("ZeroAddress");
   });
 });

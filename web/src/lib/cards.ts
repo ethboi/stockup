@@ -22,19 +22,18 @@ export type CardState = {
   collected: number;
 };
 
-/** Each call's card, as seen by `address`, by call id. Empty where cards are not deployed. */
+/** Each call's card, as seen by `address`, by call id. Empty where cards are not deployed or no wallet is connected. */
 export function useCards(address: Address | undefined, calls: CallView[] | undefined) {
   const ids = (calls ?? []).map((c) => BigInt(c.id));
-  const enabled = !!CARDS && ids.length > 0;
-  const who = address ?? "0x0000000000000000000000000000000000000000";
+  const enabled = !!CARDS && !!address && ids.length > 0;
   const query = useReadContracts({
     allowFailure: false,
     contracts: enabled
       ? ids.flatMap(
           (id) =>
             [
-              { address: CARDS!, abi: cardsAbi, functionName: "editionOf", args: [id, who] },
-              { address: CARDS!, abi: cardsAbi, functionName: "canCollect", args: [id, who] },
+              { address: CARDS!, abi: cardsAbi, functionName: "editionOf", args: [id, address] },
+              { address: CARDS!, abi: cardsAbi, functionName: "canCollect", args: [id, address] },
               { address: CARDS!, abi: cardsAbi, functionName: "collected", args: [id] },
             ] as const,
         )
@@ -47,8 +46,8 @@ export function useCards(address: Address | undefined, calls: CallView[] | undef
   if (data) {
     ids.forEach((id, i) => {
       cards.set(Number(id), {
-        edition: address ? Number(data[i * 3]) : 0,
-        canCollect: !!address && Boolean(data[i * 3 + 1]),
+        edition: Number(data[i * 3]),
+        canCollect: Boolean(data[i * 3 + 1]),
         collected: Number(data[i * 3 + 2]),
       });
     });
