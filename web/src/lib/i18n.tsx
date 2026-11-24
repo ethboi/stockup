@@ -175,7 +175,7 @@ const en = {
   pitchBodyTest:
     "A creator's link only works while their own wallet holds the stock. If they sell, the link closes. This is the test build, so the stocks and dollars are pretend.",
   homeStatus: "Where it stands",
-  homeStatusBody: "Built in the open for Stocks Maxxing, Base's season for apps on tokenized stocks, which runs until 5 December 2026.",
+  homeStatusBody: "Built in the open for Stocks Maxxing, Base's season for apps on tokenized stocks, which runs until 12 December 2026.",
   homeSmallTest:
     "This is a test build: nothing here is real stock or real money. The clips are examples made with AI, and the people in them are not real.",
 

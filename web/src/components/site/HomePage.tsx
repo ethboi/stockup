@@ -155,11 +155,6 @@ export function HomePage() {
           {IS_PRETEND ? t("homeSmallTest") : t("homeSmall")}
         </p>
       </footer>
-
-      {/* On a phone the way into the app stays in reach, under the thumb. */}
-      <a className="cta site-stick" href={open}>
-        {t("homeOpen")}
-      </a>
     </div>
   );
 }
