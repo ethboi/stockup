@@ -15,9 +15,12 @@ mkdirSync(to, { recursive: true });
 // 2.5 seconds in: past the first frame, where the face is often mid-blink, and
 // before most of them look away.
 const AT = process.env.AT || "2.5";
+// Clips where 2.5 seconds lands on a blink, with a time checked by eye.
+const PICK = { "kenji-nvda": "1.5" };
 
 for (const name of readdirSync(from).filter((f) => f.endsWith(".mp4")).sort()) {
-  const out = join(to, name.replace(/\.mp4$/, ".jpg"));
-  execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", AT, "-i", join(from, name), "-frames:v", "1", "-vf", "scale=480:-2", "-q:v", "4", out]);
+  const id = name.replace(/\.mp4$/, "");
+  const out = join(to, `${id}.jpg`);
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", process.env.AT ? AT : PICK[id] || AT, "-i", join(from, name), "-frames:v", "1", "-vf", "scale=480:-2", "-q:v", "4", out]);
   console.log(out);
 }
