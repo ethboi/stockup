@@ -99,7 +99,12 @@ async function main() {
         .catch(reject);
     });
 
+  // "clear" only drops finished clips; clips left queued by an earlier run that
+  // stopped early would be made again beside the new ones, so those go too.
   await fake("POST", "/api/render/clear");
+  for (const j of render.status().jobs || []) {
+    if (j.state === "queued") await fake("POST", "/api/render/remove", { id: j.id });
+  }
   await fake("POST", "/api/render/queue", { episode: "popching", items: wanted.map((s) => ({ shot: s.id, takes: 1 })) });
   await fake("POST", "/api/render/start", { confirm: true, dryRun });
   console.log(`${stamp()} started: ${wanted.map((s) => s.shot).join(", ")}`);
