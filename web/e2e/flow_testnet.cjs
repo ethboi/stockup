@@ -160,8 +160,8 @@ const check = (name, ok, detail = "") => {
   // The site leaves this clip out of the feed once it is sold (TEST_LINE in src/lib/feed.ts): keep the two in step.
   await page.locator("#line").pressSequentially("Bought it as a guest. Now I hold it too.", { delay: 12 });
   await page.waitForTimeout(500);
-  await page.locator(".btn-main", { hasText: "Post the call" }).click();
-  const live = await page.waitForSelector("text=Your call is live", { timeout: 60000 }).then(() => true).catch(() => false);
+  await page.locator(".btn-main", { hasText: "Post the clip" }).click();
+  const live = await page.waitForSelector("text=Your clip is live", { timeout: 60000 }).then(() => true).catch(() => false);
   check("the guest can post a clip with a video", live, live ? "" : await page.locator(".sheetpage").innerText());
   await page.waitForTimeout(800);
   await shot("9-posted");

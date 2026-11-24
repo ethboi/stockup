@@ -138,7 +138,7 @@ const check = (name, ok, detail = "") => {
   await page.waitForTimeout(400);
   check("the post screen says a trial clip is posted nowhere", /stays in this browser/.test(await text(".sheetpage")));
   await shot("8-compose");
-  await page.locator(".btn-main", { hasText: "Post the call" }).click();
+  await page.locator(".btn-main", { hasText: "Post the clip" }).click();
   const live = await page.waitForSelector("text=Your trial clip is in the feed", { timeout: 20000 }).then(() => true).catch(() => false);
   check("the clip is posted", live, live ? "" : await text(".sheetpage"));
   await page.waitForTimeout(600);
