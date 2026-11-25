@@ -154,14 +154,19 @@ async function fetchCandles(stock: Stock, pair: string): Promise<Candle[]> {
 /**
  * The same candles, kept in the host's shared cache, so a server that has just
  * started (as one often has when a crawler asks for a share card) need not ask
- * GeckoTerminal, which turns away bursts. A failed or empty answer is thrown,
- * so nothing is kept from it.
+ * GeckoTerminal, which turns away bursts. A failed or empty answer comes back
+ * as null and is kept for a minute only. It is not thrown: an error inside a
+ * cached function stops the build when the home page is prerendered, even
+ * though the page catches it.
  */
-async function sharedCandles(stock: Stock, pair: string): Promise<Candle[]> {
+async function sharedCandles(stock: Stock, pair: string): Promise<Candle[] | null> {
   "use cache: remote";
+  const list = await fetchCandles(stock, pair).catch(() => []);
+  if (list.length === 0) {
+    cacheLife({ stale: 30, revalidate: 60, expire: 120 });
+    return null;
+  }
   cacheLife({ stale: 300, revalidate: 600, expire: 86_400 });
-  const list = await fetchCandles(stock, pair);
-  if (list.length === 0) throw new Error(`no candles for ${stock.ticker}`);
   return list;
 }
 
@@ -174,6 +179,7 @@ export async function getCandles(stock: Stock, pair: string): Promise<Candle[]> 
 
   const pending = queued(() => sharedCandles(stock, pair))
     .then((value) => {
+      if (!value) throw new Error(`no candles for ${stock.ticker}`);
       cache.candles.set(stock.ticker, { at: Date.now(), value });
       return value;
     })

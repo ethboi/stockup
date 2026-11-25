@@ -265,14 +265,22 @@ export type SharedFeed = Omit<Feed, "canBuy">;
  * The feed kept in the host's cache for a minute or so, for pages that show
  * clips in their first HTML instead of waiting for the browser to ask. The
  * browser still asks for the live feed (with whether this visitor may buy)
- * as soon as the page runs. A failed read is thrown, so nothing is kept.
+ * as soon as the page runs. A failed read comes back as null, kept for a few
+ * seconds only. It is not thrown: an error inside a cached function stops the
+ * build when the home page is prerendered, even though the page catches it.
  */
-export async function getSharedFeed(): Promise<SharedFeed> {
+export async function getSharedFeed(): Promise<SharedFeed | null> {
   "use cache";
-  cacheLife({ stale: 30, revalidate: 60, expire: 3_600 });
-  const stocks = await getStocks();
-  const calls = await withPrices(await getCalls(stocks));
-  return { stocks, calls, at: Date.now() };
+  try {
+    const stocks = await getStocks();
+    const calls = await withPrices(await getCalls(stocks));
+    cacheLife({ stale: 30, revalidate: 60, expire: 3_600 });
+    return { stocks, calls, at: Date.now() };
+  } catch (err) {
+    console.error("shared feed failed", err);
+    cacheLife({ stale: 0, revalidate: 10, expire: 60 });
+    return null;
+  }
 }
 
 export async function getFeed(headers: Headers): Promise<Feed> {
