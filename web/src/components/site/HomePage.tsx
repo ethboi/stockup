@@ -67,6 +67,9 @@ export function HomePage({ initial = null }: { initial?: SharedFeed | null }) {
           <span className="logo-word">{APP_NAME}</span>
         </a>
         <div className="site-nav-acts">
+          <a className="site-link" href="/guide">
+            How to use it
+          </a>
           <a className="site-pill" href={open}>
             {t("homeOpen")}
           </a>

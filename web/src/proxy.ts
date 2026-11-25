@@ -9,6 +9,9 @@ import { APP_URL, SITE_URL, SPLIT } from "@/lib/hosts";
  * With no names set this does nothing: the app is at "/" and the home page
  * at "/home".
  */
+/** Pages of the site, besides the home page, that answer on the site's own name. */
+const SITE_PAGES = new Set(["/guide"]);
+
 export function proxy(request: NextRequest) {
   if (!SPLIT) return NextResponse.next();
 
@@ -20,10 +23,12 @@ export function proxy(request: NextRequest) {
   if (host === site || host === `www.${site}`) {
     if (pathname === "/") return NextResponse.rewrite(new URL("/home", request.url));
     if (pathname === "/home") return NextResponse.redirect(`${SITE_URL}/`);
+    if (SITE_PAGES.has(pathname)) return NextResponse.next();
     return NextResponse.redirect(`${APP_URL}${pathname}${search}`);
   }
 
   if (host === app && pathname === "/home") return NextResponse.redirect(`${SITE_URL}/`);
+  if (host === app && SITE_PAGES.has(pathname)) return NextResponse.redirect(`${SITE_URL}${pathname}`);
 
   return NextResponse.next();
 }
