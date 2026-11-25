@@ -56,7 +56,7 @@ const check = (name, ok, detail = "") => {
 
   const PUPPET = !!process.env.PUPPET;
   if (PUPPET) {
-    const drawn = fs.readFileSync(path.join(__dirname, "fixtures", "test-presenter.json"), "utf8");
+    const drawn = fs.readFileSync(process.env.PRESENTER_FILE || path.join(__dirname, "fixtures", "test-presenter.json"), "utf8");
     await page.evaluate((p) => localStorage.setItem("popching.presenters", JSON.stringify([JSON.parse(p)])), drawn);
   }
   await page.goto(BASE + "/new", { waitUntil: "domcontentloaded" });
@@ -73,8 +73,9 @@ const check = (name, ok, detail = "") => {
   await shot("s1-studio");
 
   // Pick Leo (or the drawn one) and the second idea.
-  await page.locator(".studio .presenter", { hasText: PUPPET ? "Bolt" : "Leo" }).click();
+  await page.locator(".studio .presenter", { hasText: PUPPET ? process.env.PRESENTER_NAME || "Bolt" : "Leo" }).click();
   await page.locator(".studio .ideas .chip", { hasText: "Idea 2" }).click();
+  if (process.env.SCRIPT) await page.locator("#script").fill(process.env.SCRIPT);
   const script = await page.locator("#script").inputValue();
   check("an idea fills the script", script.length > 40, script);
   await shot("s2-script");

@@ -139,7 +139,7 @@ const DRAW = `You design original cartoon presenters for short vertical videos, 
 Drawing rules:
 - Every layer is a complete <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280"> document. The layers are stacked exactly on top of each other: body, then eyes, then mouth. Eyes and mouth must sit in the right place on the face in the body layer.
 - The head is large and sits in the upper middle: the face between y=260 and y=760, centred around x=360. The bottom third of the frame (below y=820) is covered by a chart and captions, so keep the face above it; the body can continue below.
-- The body layer fills the whole frame with a background (a simple room, colour field or setting that suits the character).
+- The body layer fills the whole frame with a background (a simple room, colour field or setting that suits the character). The top 250 pixels carry the stock name and price, so keep that strip plain background with no objects or detail.
 - Bold, clean cartoon style: flat fills, a few gradients at most, thick dark outlines, expressive and appealing. Make it look good and characterful, not clip art.
 - Plain SVG shapes only: path, circle, ellipse, rect, polygon, line, g, defs, linearGradient, radialGradient. No <script>, no <image>, no <foreignObject>, no <text>, no event attributes, no external references or fonts.
 - Mouth layers: the three mouths share the same centre; closed is a line or small shape, open shows a dark inside, wide is clearly bigger. Eyes closed are curved lids where the open eyes were.
