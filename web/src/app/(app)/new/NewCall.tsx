@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useConfig } from "wagmi";
 import { VideoIcon } from "@/components/icons";
 import { WalletSheet } from "@/components/Shell";
+import { Studio } from "@/components/Studio";
 import { TrialStart } from "@/components/TrialStart";
 import { byteLength, usd } from "@/lib/format";
 import { useHoldings } from "@/lib/holdings";
@@ -42,6 +43,7 @@ export function NewCall() {
   const [posted, setPosted] = useState<{ id: number; ticker: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
+  const [studioOpen, setStudioOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
   // Stocks the wallet holds any of, biggest holding first.
@@ -256,6 +258,11 @@ export function NewCall() {
               </div>
             </div>
             <p className="fine">{t("videoHint")}</p>
+            {chosen && canPost(chosen) && (
+              <button type="button" className="btn pick-ai" onClick={() => setStudioOpen(true)}>
+                {picked ? "Make a different one with AI" : "Don't want to film? Make it with AI"}
+              </button>
+            )}
           </div>
 
           {error && <p className="alert">{error}</p>}
@@ -268,6 +275,16 @@ export function NewCall() {
       )}
 
       {walletOpen && <WalletSheet onClose={() => setWalletOpen(false)} />}
+      {studioOpen && chosen && (
+        <Studio
+          stock={chosen.stock}
+          onClose={() => setStudioOpen(false)}
+          onUse={(file) => {
+            setPicked({ file, url: URL.createObjectURL(file) });
+            setStudioOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }
