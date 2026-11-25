@@ -11,9 +11,21 @@ export const W = 720;
 export const H = 1280;
 const FPS = 30;
 
+/** A drawn presenter in layers, each the full frame, already loaded. */
+export type Puppet = {
+  body: HTMLImageElement;
+  eyesOpen: HTMLImageElement;
+  eyesClosed: HTMLImageElement;
+  mouthClosed: HTMLImageElement;
+  mouthOpen: HTMLImageElement;
+  mouthWide: HTMLImageElement;
+};
+
 export type Scene = {
-  /** The presenter's picture, already loaded. */
+  /** The presenter's picture, already loaded. For a drawn presenter, its body layer. */
   picture: HTMLImageElement;
+  /** A drawn presenter whose mouth and eyes move. */
+  puppet?: Puppet;
   presenter: string;
   ticker: string;
   name: string;
@@ -99,7 +111,7 @@ const money = (n: number) =>
 
 /** Draws one frame at `t` seconds. `level` is how loud the voice is right now, 0 to 1. */
 export function drawFrame(ctx: CanvasRenderingContext2D, s: Scene, words: Word[], duration: number, t: number, level: number) {
-  const { picture } = s;
+  const { picture, puppet } = s;
   ctx.save();
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = "#000";
@@ -111,7 +123,23 @@ export function drawFrame(ctx: CanvasRenderingContext2D, s: Scene, words: Word[]
   const pw = picture.width * scale;
   const ph = picture.height * scale;
   const sway = Math.sin(t * 0.9) * 6;
-  ctx.drawImage(picture, (W - pw) / 2 + sway, (H - ph) / 2 - level * 8 - 30, pw, ph);
+  if (puppet) {
+    // A drawn presenter: the layers line up frame for frame. The mouth opens
+    // with the voice; the eyes blink every few seconds.
+    ctx.save();
+    const bob = Math.sin(t * 2.1) * 6 + level * 10;
+    const grow = 1 + 0.03 * (t / duration);
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(grow, grow);
+    ctx.rotate(Math.sin(t * 0.8) * 0.012);
+    ctx.translate(-W / 2, -H / 2 - bob);
+    ctx.drawImage(puppet.body, 0, 0, W, H);
+    const blink = (t + 0.7) % 3.4 < 0.13;
+    ctx.drawImage(blink ? puppet.eyesClosed : puppet.eyesOpen, 0, 0, W, H);
+    const mouth = level < 0.12 ? puppet.mouthClosed : level < 0.42 ? puppet.mouthOpen : puppet.mouthWide;
+    ctx.drawImage(mouth, 0, 0, W, H);
+    ctx.restore();
+  } else ctx.drawImage(picture, (W - pw) / 2 + sway, (H - ph) / 2 - level * 8 - 30, pw, ph);
 
   // Shade top and bottom so the text reads on any picture.
   const top = ctx.createLinearGradient(0, 0, 0, 360);
@@ -385,6 +413,7 @@ export async function recordClip(
   drawFrame(ctx, s, words, duration, 0, 0);
   rec.start(250);
 
+  let smooth = 0;
   await new Promise<void>((resolve, reject) => {
     const tick = () => {
       if (signal?.aborted) return reject(new DOMException("Stopped", "AbortError"));
@@ -394,7 +423,9 @@ export async function recordClip(
         analyser.getByteTimeDomainData(levels);
         let sum = 0;
         for (const v of levels) sum += ((v - 128) / 128) ** 2;
-        level = Math.min(1, Math.sqrt(sum / levels.length) * 5);
+        // Eased a little, so a drawn mouth moves like talking rather than flickering.
+        smooth = smooth * 0.35 + Math.min(1, Math.sqrt(sum / levels.length) * 5) * 0.65;
+        level = smooth;
       }
       drawFrame(ctx, s, words, duration, t, level);
       onProgress?.(Math.min(1, t / duration));

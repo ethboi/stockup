@@ -54,6 +54,11 @@ const check = (name, ok, detail = "") => {
   check("a guest buys $20", bought);
   await page.locator(".win .btn", { hasText: "Done" }).click();
 
+  const PUPPET = !!process.env.PUPPET;
+  if (PUPPET) {
+    const drawn = fs.readFileSync(path.join(__dirname, "fixtures", "test-presenter.json"), "utf8");
+    await page.evaluate((p) => localStorage.setItem("popching.presenters", JSON.stringify([JSON.parse(p)])), drawn);
+  }
   await page.goto(BASE + "/new", { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".compose", { timeout: 30000 });
   await hideDev();
@@ -67,8 +72,8 @@ const check = (name, ok, detail = "") => {
   check("the studio shows the presenters", presenters >= 6, `${presenters}`);
   await shot("s1-studio");
 
-  // Pick Leo and his second idea.
-  await page.locator(".studio .presenter", { hasText: "Leo" }).click();
+  // Pick Leo (or the drawn one) and the second idea.
+  await page.locator(".studio .presenter", { hasText: PUPPET ? "Bolt" : "Leo" }).click();
   await page.locator(".studio .ideas .chip", { hasText: "Idea 2" }).click();
   const script = await page.locator("#script").inputValue();
   check("an idea fills the script", script.length > 40, script);
@@ -101,6 +106,12 @@ const check = (name, ok, detail = "") => {
     fs.writeFileSync(file, Buffer.from(info.b64, "base64"));
     check("the clip is a real video file", info.size > 100_000, `${info.type} ${Math.round(info.size / 1024)} KB -> ${file}`);
     await shot("s5-done");
+    if (PUPPET) {
+      await browser.close();
+      const passed = results.filter((r) => r.ok).length;
+      console.log(`${passed} of ${results.length} passed`);
+      process.exit(passed === results.length ? 0 : 1);
+    }
 
     await page.locator(".studio .btn-main", { hasText: "Use this clip" }).click();
     const picked = await page.waitForSelector(".pick video", { timeout: 10000 }).then(() => true).catch(() => false);
