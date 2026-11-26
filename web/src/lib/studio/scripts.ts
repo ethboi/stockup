@@ -92,6 +92,17 @@ export function suggestScripts(style: Style, n: Numbers): string[] {
   }
 }
 
+/** True if the script says the link closes when the creator sells. */
+export const saysLinkCloses = (script: string) =>
+  /\b(link|clip)\b[^.!?]*\b(stop|stops|close|closes|closed|shut|shuts|dies|ends|off)\b/i.test(script) ||
+  /\b(stop|stops|close|closes|shut|shuts)\b[^.!?]*\b(link|clip)\b/i.test(script);
+
+/** A script that does not say the link closes on a sale, with that said at the end. */
+export function withLinkRule(script: string): string {
+  const text = script.trim();
+  return saysLinkCloses(text) ? text : `${text}${/[.!?]$/.test(text) ? "" : "."} If I sell, this link stops working.`;
+}
+
 /** Phrases a script may not use, whoever wrote it. */
 const BANNED = [
   /guarantee/i,

@@ -4,7 +4,7 @@ import { getCandles, getQuotes } from "@/lib/market";
 import { stockByTicker } from "@/lib/stocks";
 import { designCharacter, StudioError, writeScripts, type Numbers } from "@/lib/studio/claude";
 import { presenterById } from "@/lib/studio/presenters";
-import { checkScript, fiveDayMove } from "@/lib/studio/scripts";
+import { checkScript, fiveDayMove, withLinkRule } from "@/lib/studio/scripts";
 import { allow, visitorOf } from "@/lib/visitor";
 
 // Drawing a character can take a minute.
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
         : (body.persona ?? "").slice(0, 600) || null;
       if (!persona) return bad("Unknown presenter.");
       if (!allow("studio-scripts", who, 15, DAY)) return bad("That's a lot of scripts for one day. Try the ideas below.", 429);
-      const scripts = (await writeScripts(persona, await numbers())).filter((s) => !checkScript(s));
+      const scripts = (await writeScripts(persona, await numbers())).map(withLinkRule).filter((s) => !checkScript(s));
       if (scripts.length === 0) throw new StudioError("No usable scripts came back. Try again.");
       return Response.json({ scripts });
     }
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
       if (description.length > 400) return bad("Keep the description under 400 characters.");
       if (!allow("studio-characters", who, 4, DAY)) return bad("You've made four presenters today. Use one of those, or come back tomorrow.", 429);
       const character = await designCharacter(description, await numbers());
-      character.scripts = character.scripts.filter((s) => !checkScript(s));
+      character.scripts = character.scripts.map(withLinkRule).filter((s) => !checkScript(s));
       return Response.json({ character });
     }
 
