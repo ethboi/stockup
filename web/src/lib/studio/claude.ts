@@ -141,6 +141,20 @@ const SUGGEST = `You cast presenters for PopChing, an app of short vertical clip
 
 Suggest five characters for the art style given. Make them a mixed, surprising cast: different ages (teens to eighties), genders, backgrounds, jobs and moods, each with one specific, unexpected detail that makes them fun to watch. Avoid clichés and stereotypes: no tech bros, no wolf-of-wall-street suits, no cute mascots or talking animals, no cultural caricatures. Every character is invented, never a real person or an existing character from a film, show, game or comic. Pick each a voice from: ${VOICE_LIST}.`;
 
+// Loose starting points, five picked at random for each cast, so two casts
+// for the same style come out different.
+const SPARKS = [
+  "beekeeper", "ferry captain", "wedding DJ", "retired boxer", "museum night guard", "glassblower",
+  "rally co-driver", "lighthouse electrician", "competitive birdwatcher", "school dinner cook", "tattoo artist",
+  "submarine cook", "ice-rink zamboni driver", "puppet maker", "falconer", "street magician", "crossword setter",
+  "hospital porter", "skate shop owner", "opera prompter", "mountain rescue volunteer", "florist", "locksmith",
+  "darts champion", "bus driver on the night route", "vintage synth repairer", "allotment gardener", "jockey",
+  "theatre stagehand", "karaoke bar owner", "film projectionist", "ski patroller", "comic shop owner",
+  "harbour diver", "radio DJ at 4am", "pastry chef", "sailmaker", "chess hustler", "roller derby captain",
+  "taxidermist", "astronomer", "drag racer", "bonsai grower", "pawnbroker", "ballet teacher", "storm chaser",
+];
+const sparks = () => [...SPARKS].sort(() => Math.random() - 0.5).slice(0, 5).join(", ");
+
 /** Five characters to choose from, for a style. */
 export async function suggestCharacters(styleId: string, avoid: string[] = [], idea = ""): Promise<Concept[]> {
   ready();
@@ -157,7 +171,7 @@ export async function suggestCharacters(styleId: string, avoid: string[] = [], i
     messages: [
       {
         role: "user",
-        content: `Art style: ${style.label}: ${style.prompt}.${idea ? `\n\nThe creator's own idea, so make five different takes on it: """${idea.slice(0, 300)}"""` : ""}${avoid.length ? `\n\nAlready suggested, so make five quite different ones: ${avoid.slice(0, 15).join(", ")}.` : ""}`,
+        content: `Art style: ${style.label}: ${style.prompt}.${idea ? "" : `\n\nLoose starting points, use or ignore: ${sparks()}.`}${idea ? `\n\nThe creator's own idea, so make five different takes on it: """${idea.slice(0, 300)}"""` : ""}${avoid.length ? `\n\nAlready suggested, so make five quite different ones: ${avoid.slice(0, 15).join(", ")}.` : ""}`,
       },
     ],
   });
