@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { CreatePresenter } from "@/components/CreatePresenter";
 import { CloseIcon } from "@/components/icons";
 import { useCandles } from "@/lib/hooks";
 import { PRESENTERS, type Layers, type Presenter } from "@/lib/studio/presenters";
@@ -100,7 +101,6 @@ export function Studio({ stock, onUse, onClose }: { stock: StockView; onUse: (fi
   const [written, setWritten] = useState<Record<string, string[]>>({});
   const [writing, setWriting] = useState(false);
   const [describing, setDescribing] = useState(false);
-  const [description, setDescription] = useState("");
   const [drawing, setDrawing] = useState(false);
   const [voiceOn, setVoiceOn] = useState(true);
   const [music, setMusic] = useState(true);
@@ -152,35 +152,12 @@ export function Studio({ stock, onUse, onClose }: { stock: StockView; onUse: (fi
     }
   }
 
-  async function draw() {
-    setError(null);
-    setDrawing(true);
-    try {
-      const { character: c } = await ask<{
-        character: Layers & { name: string; blurb: string; persona: string; voice: string; accent: string; scripts: string[] };
-      }>({ kind: "character", ticker: stock.ticker, description });
-      const made: Presenter = {
-        id: `mine-${Date.now().toString(36)}`,
-        name: c.name,
-        picture: "",
-        voice: c.voice,
-        style: "dry",
-        accent: /^#[0-9a-f]{6}$/i.test(c.accent) ? c.accent : "#9ae8ff",
-        blurb: c.blurb,
-        persona: c.persona,
-        svg: { body: c.body, eyesOpen: c.eyesOpen, eyesClosed: c.eyesClosed, mouthClosed: c.mouthClosed, mouthOpen: c.mouthOpen, mouthWide: c.mouthWide },
-      };
-      const list = [made, ...mine];
-      setMine(list);
-      saveMine(list);
-      if (c.scripts.length) setWritten((w) => ({ ...w, [`${made.id}:${stock.ticker}`]: c.scripts }));
-      choose(made);
-      setDescription("");
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setDrawing(false);
-    }
+  function made(p: Presenter, scripts: string[]) {
+    const list = [p, ...mine];
+    setMine(list);
+    saveMine(list);
+    if (scripts.length) setWritten((w) => ({ ...w, [`${p.id}:${stock.ticker}`]: scripts }));
+    choose(p);
   }
 
   async function make() {
@@ -279,7 +256,7 @@ export function Studio({ stock, onUse, onClose }: { stock: StockView; onUse: (fi
                     +
                   </span>
                   <span className="presenter-name">Create your own</span>
-                  <small>Describe them, Claude draws them</small>
+                  <small>Pick a style and a character, Claude paints them</small>
                 </button>
                 {all.map((p) => (
                   <button
@@ -298,33 +275,7 @@ export function Studio({ stock, onUse, onClose }: { stock: StockView; onUse: (fi
             </fieldset>
 
             {describing ? (
-              <div className="field">
-                <label htmlFor="describe">Describe your presenter</label>
-                <textarea
-                  id="describe"
-                  className="textarea"
-                  rows={3}
-                  maxLength={400}
-                  value={description}
-                  disabled={drawing}
-                  placeholder="A grumpy robot cat in a tiny suit who thinks every chart is a personal insult"
-                  onChange={(e) => setDescription(e.target.value)}
-                />
-                {error && <p className="alert">{error}</p>}
-                <button
-                  type="button"
-                  className="btn btn-main"
-                  disabled={drawing || description.trim().length < 8}
-                  onClick={draw}
-                  style={{ marginTop: 12 }}
-                >
-                  {drawing ? "Claude is drawing them… about a minute" : "Draw my presenter"}
-                </button>
-                <p className="fine">
-                  An original cartoon character, with a voice and their own way of talking. No real people or famous
-                  characters.
-                </p>
-              </div>
+              <CreatePresenter ticker={stock.ticker} onMade={made} onBusy={setDrawing} />
             ) : (
               <>
                 <div className="field">

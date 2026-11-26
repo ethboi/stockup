@@ -2,13 +2,13 @@ import { connection } from "next/server";
 import { getStocks, mayBuy } from "@/lib/feed";
 import { getCandles, getQuotes } from "@/lib/market";
 import { stockByTicker } from "@/lib/stocks";
-import { designCharacter, StudioError, writeScripts, type Numbers } from "@/lib/studio/claude";
+import { designCharacter, StudioError, suggestCharacters, VOICES, writeScripts, type Concept, type Numbers } from "@/lib/studio/claude";
 import { presenterById } from "@/lib/studio/presenters";
 import { checkScript, fiveDayMove, withLinkRule } from "@/lib/studio/scripts";
 import { allow, visitorOf } from "@/lib/visitor";
 
-// Drawing a character can take a minute.
-export const maxDuration = 300;
+// Drawing a character takes minutes.
+export const maxDuration = 800;
 
 const DAY = 86_400_000;
 const bad = (error: string, status = 400) => Response.json({ error }, { status });
@@ -18,7 +18,8 @@ const bad = (error: string, status = 400) => Response.json({ error }, { status }
  *
  *   { kind: "scripts", ticker, presenter }      three scripts for a ready-made presenter
  *   { kind: "scripts", ticker, persona }        three scripts for a presenter made earlier
- *   { kind: "character", ticker, description }  a new cartoon presenter, with scripts
+ *   { kind: "suggest", style, avoid? }           five characters to pick from, in an art style
+ *   { kind: "character", ticker, style, concept } the picked character drawn, with scripts
  */
 export async function POST(request: Request) {
   await connection();
@@ -29,12 +30,30 @@ export async function POST(request: Request) {
     ticker?: string;
     presenter?: string;
     persona?: string;
-    description?: string;
+    style?: string;
+    avoid?: string[];
+    idea?: string;
+    concept?: Concept;
   } | null;
-  const stock = stockByTicker(body?.ticker ?? "");
-  if (!body || !stock) return bad("Unknown stock.");
-
+  if (!body) return bad("Unknown request.");
   const who = visitorOf(request.headers);
+
+  try {
+    if (body.kind === "suggest") {
+      if (!allow("studio-suggest", who, 12, DAY)) return bad("That's a lot of suggestions for one day. Pick one of these.", 429);
+      const avoid = Array.isArray(body.avoid) ? body.avoid.filter((a) => typeof a === "string").map((a) => a.slice(0, 40)) : [];
+      const idea = typeof body.idea === "string" ? body.idea.replace(/\s+/g, " ").trim().slice(0, 300) : "";
+      return Response.json({ characters: await suggestCharacters(body.style ?? "", avoid, idea) });
+    }
+  } catch (err) {
+    if (err instanceof StudioError) return bad(err.message, err.status);
+    console.error("studio failed", err);
+    return bad("Claude did not answer. Try again in a moment.", 502);
+  }
+
+  const stock = stockByTicker(body.ticker ?? "");
+  if (!stock) return bad("Unknown stock.");
+
   const numbers = async (): Promise<Numbers> => {
     const view = (await getStocks()).find((s) => s.ticker === stock.ticker);
     if (!view) throw new StudioError("No price for this stock right now.", 503);
@@ -65,11 +84,13 @@ export async function POST(request: Request) {
     }
 
     if (body.kind === "character") {
-      const description = (body.description ?? "").replace(/\s+/g, " ").trim();
-      if (description.length < 8) return bad("Describe your presenter in a few more words.");
-      if (description.length > 400) return bad("Keep the description under 400 characters.");
-      if (!allow("studio-characters", who, 4, DAY)) return bad("You've made four presenters today. Use one of those, or come back tomorrow.", 429);
-      const character = await designCharacter(description, await numbers());
+      const c = body.concept;
+      const text = (v: unknown, max: number) => typeof v === "string" && v.trim().length > 0 && v.length <= max;
+      if (!c || !text(c.name, 40) || !text(c.hook, 300) || !text(c.look, 600) || !text(c.persona, 600) || !(c.voice in VOICES)) {
+        return bad("Pick a character first.");
+      }
+      if (!allow("studio-characters", who, 3, DAY)) return bad("You've drawn three presenters today. Use one of those, or come back tomorrow.", 429);
+      const character = await designCharacter(c, body.style ?? "", await numbers());
       character.scripts = character.scripts.map(withLinkRule).filter((s) => !checkScript(s));
       return Response.json({ character });
     }

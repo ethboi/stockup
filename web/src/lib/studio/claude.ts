@@ -1,21 +1,27 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
+import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
+import { artStyleById } from "./styles";
 
 /**
- * Claude for the studio: it writes what a presenter says, and it designs new
- * cartoon presenters from a description. It draws them as layered vector
- * pictures (the body, eyes open and shut, three mouths), so the clip can move
- * the mouth with the voice and blink. Paid from the project's own API credit,
- * so every call is counted against a daily budget.
+ * Claude for the studio: it writes what a presenter says, suggests new
+ * characters in a chosen art style, and draws the one picked as layered SVG
+ * (the scene with the eyes open, a blink, three mouths), so the clip can move
+ * the mouth with the voice. Scripts come from Claude Opus 5.5; suggestions and
+ * drawings from Claude Fable 5.2, the strongest at drawing. Paid from the
+ * project's own API credit, so every call counts against a daily budget.
  */
 
-const MODEL = "claude-opus-5-5";
-// Claude Opus 5.5, dollars per token.
-const IN = 4 / 1e6;
-const OUT = 20 / 1e6;
-const DAILY_BUDGET = Number(process.env.STUDIO_DAILY_USD ?? 5);
+const WRITER = "claude-opus-5-5";
+const ARTIST = "claude-fable-5-2";
+// Dollars per token, input and output.
+const PRICE: Record<string, [number, number]> = {
+  [WRITER]: [4 / 1e6, 20 / 1e6],
+  [ARTIST]: [8 / 1e6, 40 / 1e6],
+};
+const DAILY_BUDGET = Number(process.env.STUDIO_DAILY_USD ?? 15);
 
 export const VOICES = {
   af_heart: "American woman, warm",
@@ -43,7 +49,9 @@ function spent(): number {
   const s = g.__studioSpend;
   return s && s.day === today() ? s.usd : 0;
 }
-function record(usage: Anthropic.Usage) {
+type Usage = { input_tokens: number; output_tokens: number; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null };
+function record(usage: Usage, model: string) {
+  const [IN, OUT] = PRICE[model] ?? PRICE[ARTIST];
   const usd = (usage.input_tokens + (usage.cache_read_input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0)) * IN + usage.output_tokens * OUT;
   g.__studioSpend = { day: today(), usd: spent() + usd };
 }
@@ -99,7 +107,7 @@ export async function writeScripts(persona: string, n: Numbers): Promise<string[
   ready();
   if (!available()) throw new StudioError("The script writer is resting for today. Try the ideas below.", 429);
   const res = await claude().messages.parse({
-    model: MODEL,
+    model: WRITER,
     max_tokens: 4000,
     output_config: { effort: "low", format: zodOutputFormat(Scripts) },
     system: RULES,
@@ -110,78 +118,139 @@ export async function writeScripts(persona: string, n: Numbers): Promise<string[
       },
     ],
   });
-  record(res.usage);
+  record(res.usage, WRITER);
   if (res.stop_reason === "refusal" || !res.parsed_output) throw new StudioError("No scripts came back. Try again.");
   return res.parsed_output.scripts.map((s) => s.trim());
 }
 
-const Svg = z.string().describe("A complete <svg> document with viewBox=\"0 0 720 1280\".");
-const Character = z.object({
-  ok: z.boolean().describe("false if the description had to be refused: a real person, a brand mascot, hateful, sexual or violent content"),
-  note: z.string().describe("If ok is false, one plain sentence saying why, for the creator. Otherwise empty."),
-  name: z.string().describe("A short first name or nickname, original"),
-  blurb: z.string().describe("Three to six words on how they talk"),
-  persona: z.string().describe("Two sentences on who they are and how they talk, for writing their lines later"),
+const VOICE_LIST = Object.entries(VOICES)
+  .map(([id, what]) => `${id}: ${what}`)
+  .join("; ");
+
+const Concept = z.object({
+  name: z.string().describe("A short original first name or nickname"),
+  hook: z.string().describe("One line: who they are, with a specific, surprising detail"),
+  look: z.string().describe("Two sentences on how they look: age, face, hair, clothes, one standout prop or feature, and the setting behind them"),
+  persona: z.string().describe("Two sentences on how they talk and what makes them funny or memorable on camera"),
   voice: z.enum(voiceIds),
+});
+export type Concept = z.infer<typeof Concept>;
+const Concepts = z.object({ characters: z.array(Concept).length(5) });
+
+const SUGGEST = `You cast presenters for PopChing, an app of short vertical clips about stocks. Each presenter is an original, invented character who talks to camera about a stock the creator holds.
+
+Suggest five characters for the art style given. Make them a mixed, surprising cast: different ages (teens to eighties), genders, backgrounds, jobs and moods, each with one specific, unexpected detail that makes them fun to watch. Avoid clichés and stereotypes: no tech bros, no wolf-of-wall-street suits, no cute mascots or talking animals, no cultural caricatures. Every character is invented, never a real person or an existing character from a film, show, game or comic. Pick each a voice from: ${VOICE_LIST}.`;
+
+/** Five characters to choose from, for a style. */
+export async function suggestCharacters(styleId: string, avoid: string[] = [], idea = ""): Promise<Concept[]> {
+  ready();
+  const style = artStyleById(styleId);
+  if (!style) throw new StudioError("Unknown style.", 400);
+  if (!available()) throw new StudioError("Character drawing is resting for today. Pick one of the presenters.", 429);
+  const res = await claude().beta.messages.parse({
+    model: ARTIST,
+    max_tokens: 8000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low", format: betaZodOutputFormat(Concepts) },
+    system: SUGGEST,
+    messages: [
+      {
+        role: "user",
+        content: `Art style: ${style.label}: ${style.prompt}.${idea ? `\n\nThe creator's own idea, so make five different takes on it: """${idea.slice(0, 300)}"""` : ""}${avoid.length ? `\n\nAlready suggested, so make five quite different ones: ${avoid.slice(0, 15).join(", ")}.` : ""}`,
+      },
+    ],
+  });
+  record(res.usage, ARTIST);
+  if (res.stop_reason === "refusal" || !res.parsed_output) throw new StudioError("No characters came back. Try again.");
+  return res.parsed_output.characters;
+}
+
+const Svg = z.string().describe('A complete <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280"> document.');
+const Drawing = z.object({
+  ok: z.boolean().describe("false if the character had to be refused: a real person, an existing character, hateful, sexual or violent content"),
+  note: z.string().describe("If ok is false, one plain sentence saying why, for the creator. Otherwise empty."),
+  blurb: z.string().describe("Three to six words on how they talk"),
   accent: z.string().describe("A bright hex colour that suits them, for the caption's spoken word, like #9ae8ff"),
-  body: Svg.describe("The whole scene: a full-bleed background and the character, with the face drawn but NO eyes and NO mouth"),
-  eyesOpen: Svg.describe("Only the open eyes, everything else transparent"),
-  eyesClosed: Svg.describe("Only the closed eyes (a blink), everything else transparent"),
+  body: Svg.describe("The whole picture: background and character, eyes open, but with NO mouth drawn (the face is bare where the mouth goes)"),
+  eyesClosed: Svg.describe("Only the closed eyelids for a blink, drawn exactly over the open eyes, everything else transparent"),
   mouthClosed: Svg.describe("Only the closed mouth, everything else transparent"),
   mouthOpen: Svg.describe("Only the mouth half open, everything else transparent"),
   mouthWide: Svg.describe("Only the mouth wide open, everything else transparent"),
   scripts: z.array(z.string()).length(3),
 });
-export type Character = z.infer<typeof Character>;
+type Drawing = z.infer<typeof Drawing>;
+export type Character = Omit<Drawing, "ok" | "note"> & { name: string; persona: string; voice: string; eyesOpen: string };
 
-const DRAW = `You design original cartoon presenters for short vertical videos, drawn as layered SVG so the app can animate them.
+const DRAW = `You are an illustrator who paints with SVG, making a presenter for a short vertical video, in layers so the app can move the mouth and blink.
 
-Drawing rules:
-- Every layer is a complete <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280"> document. The layers are stacked exactly on top of each other: body, then eyes, then mouth. Eyes and mouth must sit in the right place on the face in the body layer.
-- The head is large and sits in the upper middle: the face between y=260 and y=760, centred around x=360. The bottom third of the frame (below y=820) is covered by a chart and captions, so keep the face above it; the body can continue below.
-- The body layer fills the whole frame with a background (a simple room, colour field or setting that suits the character). The top 250 pixels carry the stock name and price, so keep that strip plain background with no objects or detail.
-- Bold, clean cartoon style: flat fills, a few gradients at most, thick dark outlines, expressive and appealing. Make it look good and characterful, not clip art.
-- Plain SVG shapes only: path, circle, ellipse, rect, polygon, line, g, defs, linearGradient, radialGradient. No <script>, no <image>, no <foreignObject>, no <text>, no event attributes, no external references or fonts.
-- Mouth layers: the three mouths share the same centre; closed is a line or small shape, open shows a dark inside, wide is clearly bigger. Eyes closed are curved lids where the open eyes were.
-- Keep each layer compact: under 6,000 characters for the body, under 1,500 for each eye or mouth layer.
+The picture:
+- Genuinely beautiful and true to the art style given. Use layered shapes, linear and radial gradients, soft shadows and highlights, and texture through SVG filters (feTurbulence, feDisplacementMap, feGaussianBlur, feColorMatrix, feComposite, feBlend) and patterns where the style calls for it. Detail matters.
+- Head and shoulders, looking at the viewer. The face sits in the upper middle, between y=260 and y=760, centred near x=360. The bottom third (below y=820) will be covered by a chart and captions. The top 250 pixels carry the stock name, so keep that strip calm background.
 
-Refuse (ok=false, with a note) if asked to depict a real person, a real company's mascot or a trademarked character, or anything hateful, sexual or violent. You may instead make an original character "inspired by" a type of person (a tired trader, a nan who loves tech stocks).`;
+The layers, each a complete <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280">, stacked exactly on top of each other:
+- body: everything, eyes open, but no mouth: leave the skin plain where the mouth goes.
+- eyesClosed: only the closed lids, painted over the open eyes in the same place and style, so swapping it in looks like a blink.
+- mouthClosed, mouthOpen, mouthWide: only the mouth, in the same place and style, closed, half open (dark inside, a hint of teeth) and wide open.
 
-/** A new cartoon presenter from a description, with three scripts about the stock. */
-export async function designCharacter(description: string, n: Numbers): Promise<Character> {
+Only plain drawing: path, circle, ellipse, rect, polygon, polyline, line, g, defs, linearGradient, radialGradient, stop, pattern, clipPath, mask, filter and fe* filter primitives (not feImage). No <image>, <use>, <text>, <style>, <script>, <foreignObject>, no event attributes, no external references or fonts; url() only to your own #ids. Keep the body under 30,000 characters and each small layer under 3,000.
+
+Refuse (ok=false, with a note) if the character is a real person or an existing character from a film, show, game or comic, or hateful, sexual or violent.`;
+
+/** Draws a chosen character in a style, with three scripts about the stock. */
+export async function designCharacter(c: Concept, styleId: string, n: Numbers): Promise<Character> {
   ready();
+  const style = artStyleById(styleId);
+  if (!style) throw new StudioError("Unknown style.", 400);
   if (!available()) throw new StudioError("Character drawing is resting for today. Pick one of the presenters.", 429);
-  const stream = claude().messages.stream({
-    model: MODEL,
-    max_tokens: 32000,
-    output_config: { effort: "medium", format: zodOutputFormat(Character) },
+  const stream = claude().beta.messages.stream({
+    model: ARTIST,
+    max_tokens: 64000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low", format: betaZodOutputFormat(Drawing) },
     system: `${DRAW}\n\n${RULES}`,
     messages: [
       {
         role: "user",
-        content: `Design this presenter, then write three scripts in their voice.\n\nThe creator's description: """${description.slice(0, 400)}"""\n\n${describe(n)}`,
+        content: `Draw this presenter, then write three scripts in their voice.\n\nName: ${c.name}\nWho: ${c.hook}\nLook: ${c.look}\nHow they talk: ${c.persona}\n\nArt style: ${style.label}: ${style.prompt}.\n\n${describe(n)}`,
       },
     ],
   });
   const res = await stream.finalMessage();
-  record(res.usage);
-  if (res.stop_reason === "refusal") throw new StudioError("That character can't be made. Try describing someone original.", 422);
+  record(res.usage, ARTIST);
+  if (res.stop_reason === "refusal") throw new StudioError("That character can't be made. Pick another.", 422);
   if (res.stop_reason === "max_tokens" || !res.parsed_output) throw new StudioError("The drawing came back unfinished. Try again.");
-  const c = res.parsed_output;
-  if (!c.ok) throw new StudioError(c.note || "That character can't be made. Try describing someone original.", 422);
-  for (const key of ["body", "eyesOpen", "eyesClosed", "mouthClosed", "mouthOpen", "mouthWide"] as const) c[key] = cleanSvg(c[key]);
-  return c;
+  const d = res.parsed_output;
+  if (!d.ok) throw new StudioError(d.note || "That character can't be made. Pick another.", 422);
+  return {
+    name: c.name,
+    persona: `${c.hook} ${c.persona}`,
+    voice: c.voice,
+    blurb: d.blurb,
+    accent: d.accent,
+    scripts: d.scripts,
+    body: cleanSvg(d.body, 60_000),
+    eyesOpen: EMPTY,
+    eyesClosed: cleanSvg(d.eyesClosed),
+    mouthClosed: cleanSvg(d.mouthClosed),
+    mouthOpen: cleanSvg(d.mouthOpen),
+    mouthWide: cleanSvg(d.mouthWide),
+  };
 }
+
+/** A layer with nothing on it: drawn presenters keep their open eyes in the body. */
+const EMPTY = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280"></svg>';
 
 /**
  * Only plain drawing survives: the picture is shown to every viewer of the
  * clip, so nothing in it may run, load or link to anything.
  */
-export function cleanSvg(svg: string): string {
+export function cleanSvg(svg: string, max = 12_000): string {
   const s = svg.trim();
   if (!/^<svg[\s>]/i.test(s) || !/<\/svg>\s*$/i.test(s)) throw new StudioError("The drawing came back broken. Try again.");
-  if (/<(script|foreignObject|image|iframe|use|a|style|text|animate\w*|set)\b/i.test(s)) throw new StudioError("The drawing came back with parts it may not use. Try again.");
+  if (/<(script|foreignObject|image|feImage|iframe|use|a|style|text|textPath|animate\w*|set)\b/i.test(s)) throw new StudioError("The drawing came back with parts it may not use. Try again.");
   if (/\son\w+\s*=|javascript:|(href|src)\s*=|url\(\s*['"]?(?!#)/i.test(s)) throw new StudioError("The drawing came back with parts it may not use. Try again.");
-  if (s.length > 40_000) throw new StudioError("The drawing came back too big. Try again.");
+  if (s.length > max) throw new StudioError("The drawing came back too big. Try again.");
   return s;
 }
