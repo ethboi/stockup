@@ -119,6 +119,11 @@ const CLIPS = [
     line: "They own Xbox and Call of Duty. I own a bit of them.",
     says: "Microsoft owns Xbox, Call of Duty and half the games I play. So yeah, I own a bit of Microsoft now.",
     does: "He counts quickly on his fingers, laughs, and nods twice at the end." },
+  // The demo video's shill (3 Dec): Leo hypes SpaceX, then sells, and the clip closes on camera.
+  { id: "leo-spcx", by: "leo", ticker: "SPCX", seconds: 9, sold: false, ago: 2, band: 1000, buyers: 14,
+    line: "SpaceX to Mars. Diamond hands. Never selling.",
+    says: "SpaceX is going to Mars, and this stock is going with it. Diamond hands. I am never selling. Never. Tap buy, right now.",
+    does: "He leans in towards the lens, thumps his chest once on the words diamond hands, shakes his head hard on never, and jabs a finger at the lens on the last words." },
   { id: "sofia-orcl", by: "sofia", ticker: "ORCL", seconds: 10, sold: false, ago: 160, band: 1000, buyers: 10,
     line: "Every company I have worked at ran on Oracle.",
     says: "Every company I've worked at in twenty years ran on Oracle. Nobody loves it. Nobody leaves it. That's why I own it.",

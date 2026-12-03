@@ -382,6 +382,27 @@
       "prompt": "Use pictures: leo-selfie, leo-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a good-looking man of 29 with a short fade haircut, a neat beard, bright eyes and an easy grin, in a black T-shirt with a large gaming headset resting round his neck.\n\nsummary:\n[reference generation] The target video is a single continuous 9-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock he owns, in 2 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while his expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a good-looking man of 29 with a short fade haircut, a neat beard, bright eyes and an easy grin, in a black T-shirt with a large gaming headset resting round his neck, is in a dim room lit by purple and teal LED strips, a gaming chair behind him and a wide monitor glowing out of focus. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in an energetic male voice, a bright tenor, fast and enthusiastic, <d>[English] Microsoft owns Xbox, Call of Duty and half the games I play. So yeah, I own a bit of Microsoft now.</d> He counts quickly on his fingers, laughs, and nods twice at the end. Then his mouth closes and he holds the look into the lens for a moment.\n\noverall_soundscape:\nA desktop computer's fans whirr softly and a game menu plays a faint looping tone in the background.\n\nnon_diegetic_music:\nN/A"
     },
     {
+      "id": "leo-spcx",
+      "by": "leo",
+      "ticker": "SPCX",
+      "seconds": 9,
+      "soldAfterwards": false,
+      "history": {
+        "postedHoursAgo": 2,
+        "band": 1000,
+        "buyers": 14,
+        "soldHoursAgo": null
+      },
+      "caption": "SpaceX to Mars. Diamond hands. Never selling.",
+      "spoken": "SpaceX is going to Mars, and this stock is going with it. Diamond hands. I am never selling. Never. Tap buy, right now.",
+      "words": 23,
+      "refs": [
+        "leo-selfie",
+        "leo-face"
+      ],
+      "prompt": "Use pictures: leo-selfie, leo-face\n\nsubject_definitions:\n<Subject 1> is the creator whose framing, clothes and setting come from <Picture 1> and whose face comes from the close-up in <Picture 2>: a good-looking man of 29 with a short fade haircut, a neat beard, bright eyes and an easy grin, in a black T-shirt with a large gaming headset resting round his neck.\n\nsummary:\n[reference generation] The target video is a single continuous 9-second selfie shot, composed like <Picture 1>. <Subject 1> talks straight to the phone camera about a stock he owns, in 5 short sentences.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, clothes and the setting behind are retained, while his expression and mouth follow the new speech.\n\ndetailed_description:\nThe target video is a photorealistic vertical 9:16 selfie video shot on the front camera of a phone held at arm's length, with slight wide-angle distortion, natural skin texture, small handheld movement and ordinary phone-video sharpness. There are no subtitles, captions, logos or on-screen text.\n[Shot 1] A chest-up selfie shot, the phone held at arm's length, follows the composition of <Picture 1>. <Subject 1>, a good-looking man of 29 with a short fade haircut, a neat beard, bright eyes and an easy grin, in a black T-shirt with a large gaming headset resting round his neck, is in a dim room lit by purple and teal LED strips, a gaming chair behind him and a wide monitor glowing out of focus. The camera is handheld and sways very slightly. <Subject 1> (S1) looks into the lens and says in an energetic male voice, a bright tenor, fast and enthusiastic, <d>[English] SpaceX is going to Mars, and this stock is going with it. Diamond hands. I am never selling. Never. Tap buy, right now.</d> He leans in towards the lens, thumps his chest once on the words diamond hands, shakes his head hard on never, and jabs a finger at the lens on the last words. Then his mouth closes and he holds the look into the lens for a moment.\n\noverall_soundscape:\nA desktop computer's fans whirr softly and a game menu plays a faint looping tone in the background.\n\nnon_diegetic_music:\nN/A"
+    },
+    {
       "id": "sofia-orcl",
       "by": "sofia",
       "ticker": "ORCL",
