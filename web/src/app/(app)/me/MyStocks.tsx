@@ -19,6 +19,7 @@ import { hueStyle } from "@/lib/stocks";
 import { closeCall, sellStock, TradeError } from "@/lib/trade";
 import type { Candle } from "@/lib/types";
 import { useMe } from "@/lib/wallets";
+import { GuestStart } from "@/components/GuestStart";
 
 const FIVE_DAYS = 5 * 86400;
 
@@ -105,9 +106,7 @@ export function MyStocks() {
         <>
           <h1 className="h1">{t("mineTitle")}</h1>
           <p className="lede">{t("mineConnect")}</p>
-          <button type="button" className="btn btn-main" onClick={() => setWalletOpen(true)}>
-            {t("connect")}
-          </button>
+          <GuestStart onWallet={() => setWalletOpen(true)} />
         </>
       ) : isLoading || !feed ? (
         <>

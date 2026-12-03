@@ -21,7 +21,7 @@ import { Avatar } from "./Avatar";
 import { CollectButton } from "./CollectButton";
 import { CloseIcon } from "./icons";
 
-const AMOUNTS = [5, 20, 50];
+const AMOUNTS = [5, 10, 20, 50];
 
 /** A holding band as it is written: $100+, $1,000+. */
 const bandOf = (band: number) => "$" + band.toLocaleString("en-US") + "+";
@@ -49,6 +49,9 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
   const { holdings, refetch } = useHoldings(address, [stock]);
   const held = holdings[0];
   const canPost = !!held && held.floor > 0n && held.balance >= held.floor && held.openCall === 0;
+  // How many dollars more of the stock it takes to post, rounded up with room for price moves and the fee.
+  const toPost =
+    held && held.floor > held.balance ? Math.max(1, Math.ceil((Number(held.floor - held.balance) / 1e8) * stock.price * 1.03)) : 0;
 
   const [amount, setAmount] = useState(AMOUNTS[0]);
   const [phase, setPhase] = useState<Phase>({ at: "pick" });
@@ -198,7 +201,11 @@ export function BuySheet({ stock, call, onClose }: { stock: StockView; call?: Ca
           <p className="fine">
             {canPost
               ? t("ownLinkHint", { ticker: stock.ticker })
-              : !held?.openCall && t("needHold", { usd: "$10" })}
+              : held?.openCall
+                ? null
+                : toPost > 0
+                  ? t("needMore", { usd: usd(toPost), ticker: stock.ticker })
+                  : t("needHold", { usd: "$10" })}
           </p>
         </div>
       </div>

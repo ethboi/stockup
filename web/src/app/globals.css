@@ -579,12 +579,12 @@ legend {
 
 .amounts {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 16px;
 }
 
-/* The three tiles say what they are; the legend is there for a screen reader. */
+/* The tiles say what they are; the legend is there for a screen reader. */
 .amounts legend {
   position: absolute;
   width: 1px;
@@ -616,7 +616,10 @@ legend {
 }
 
 .amounts button small {
-  font-size: 11px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 10.5px;
   font-weight: 500;
   color: var(--ink-3);
   white-space: nowrap;
@@ -797,6 +800,20 @@ legend {
 .stack {
   display: grid;
   gap: 8px;
+}
+
+/* A visitor with no wallet: try with test dollars first, a wallet of their own second. */
+.guest-start {
+  display: grid;
+  gap: 10px;
+}
+
+.guest-start-note {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-3);
+  text-align: center;
 }
 
 .fine {

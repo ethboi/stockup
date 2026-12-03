@@ -6,7 +6,7 @@ import { LogoMark } from "@/components/Logo";
 import { Move, Slide } from "@/components/Slide";
 import { StockLogo } from "@/components/StockLogo";
 import { APP_NAME } from "@/lib/brand";
-import { IS_PRETEND, MODE, TRIAL } from "@/lib/chain";
+import { IS_PRETEND, TRIAL } from "@/lib/chain";
 import { usd } from "@/lib/format";
 import { appLink } from "@/lib/hosts";
 import { useFeed, useReducedMotion } from "@/lib/hooks";
@@ -44,9 +44,6 @@ function useShowcase(initial: SharedFeed | null): Showcase | null {
   }, [live, initial]);
 }
 
-/** Where the build is: trial mode, then Base's test network, then Base. */
-const STAGES = ["homeStageTrial", "homeStageTest", "homeStageBase"] as const;
-const STAGE_NOW = TRIAL ? 0 : MODE === "base" ? 2 : 1;
 
 /**
  * The home page. One screen of words, and under it the app itself: prices
@@ -82,6 +79,7 @@ export function HomePage({ initial = null }: { initial?: SharedFeed | null }) {
             <h1>
               <span>{t("homeTitle1")}</span> <span>{t("homeTitle2")}</span>
             </h1>
+            <p className="hero-rule">{t("homeRule")}</p>
             <p className="hero-lede">{t("homeLede")}</p>
             <div className="hero-acts">
               <a className="cta" href={open}>
@@ -108,6 +106,12 @@ export function HomePage({ initial = null }: { initial?: SharedFeed | null }) {
 
         <Tape stocks={show?.stocks ?? []} />
 
+        <section className="site-in try" id="how">
+          <h2 className="visually-hidden">{t("homeHow")}</h2>
+          <HoldDemo stock={top?.stock ?? null} />
+          <SoldDemo clip={show?.clips[1] ?? top} />
+        </section>
+
         <section className="site-in wall">
           <div className="wall-head">
             <h2>{t("homeFeed")}</h2>
@@ -124,12 +128,6 @@ export function HomePage({ initial = null }: { initial?: SharedFeed | null }) {
           </div>
         </section>
 
-        <section className="site-in try" id="how">
-          <h2 className="visually-hidden">{t("homeHow")}</h2>
-          <HoldDemo stock={top?.stock ?? null} />
-          <SoldDemo clip={show?.clips[1] ?? top} />
-        </section>
-
         <section className="site-in outro">
           <div className="outro-words">
             <h2>{t("homeCreators")}</h2>
@@ -141,14 +139,6 @@ export function HomePage({ initial = null }: { initial?: SharedFeed | null }) {
 
           <div className="stages">
             <h3>{t("homeStatus")}</h3>
-            <ol>
-              {STAGES.map((key, i) => (
-                <li key={key} data-state={i < STAGE_NOW ? "done" : i === STAGE_NOW ? "now" : "next"}>
-                  {t(key)}
-                  {i === STAGE_NOW && <small>{t("homeStageNow")}</small>}
-                </li>
-              ))}
-            </ol>
             <p>{t("homeStatusBody")}</p>
           </div>
         </section>

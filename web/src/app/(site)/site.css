@@ -90,8 +90,19 @@
   display: block;
 }
 
+/* The one rule that makes it different, right under the headline. */
+.hero-rule {
+  margin-top: 22px;
+  max-width: 28em;
+  font-size: clamp(18px, 1.7vw, 22px);
+  font-weight: 750;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
 .hero-lede {
-  margin-top: 24px;
+  margin-top: 14px;
   max-width: 31em;
   font-size: clamp(17px, 1.55vw, 20px);
   line-height: 1.55;
@@ -923,8 +934,17 @@ a.clip:hover {
     display: contents;
   }
 
-  .hero-lede {
+  .hero-rule {
     margin-top: 16px;
+  }
+
+  .hero-lede {
+    margin-top: 10px;
+  }
+
+  /* On a phone the button comes straight after the words, before the phone picture. */
+  .hero-acts {
+    margin-top: 24px;
   }
 
   .hero-art {
@@ -933,14 +953,8 @@ a.clip:hover {
     margin: 34px 0 0;
   }
 
-  .hero-acts {
-    order: 2;
-    justify-content: center;
-    margin-top: 40px;
-  }
-
   .hero-note {
-    order: 3;
+    order: 2;
     margin-top: 18px;
     text-align: center;
   }

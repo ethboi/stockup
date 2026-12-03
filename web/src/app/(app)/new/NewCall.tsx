@@ -17,6 +17,7 @@ import { useLang } from "@/lib/i18n";
 import { postCall, TradeError, uploadVideo } from "@/lib/trade";
 import { trialPost } from "@/lib/trial";
 import { useMe } from "@/lib/wallets";
+import { GuestStart } from "@/components/GuestStart";
 
 const MAX_BYTES = 140;
 const MAX_VIDEO_BYTES = 40 * 1024 * 1024;
@@ -173,9 +174,7 @@ export function NewCall() {
       ) : !address ? (
         <>
           <p className="lede">{t("newConnect")}</p>
-          <button type="button" className="btn btn-main" onClick={() => setWalletOpen(true)}>
-            {t("connect")}
-          </button>
+          <GuestStart onWallet={() => setWalletOpen(true)} />
         </>
       ) : isLoading || !feed ? (
         <p className="lede">{t("loading")}</p>

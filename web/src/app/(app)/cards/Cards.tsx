@@ -17,6 +17,7 @@ import { moveOf } from "@/lib/record";
 import { collectCard } from "@/lib/trade";
 import type { CallView, StockView } from "@/lib/types";
 import { useMe, useNames } from "@/lib/wallets";
+import { GuestStart } from "@/components/GuestStart";
 
 type CardSetData = { creator: `0x${string}`; calls: CallView[]; have: number };
 
@@ -58,9 +59,7 @@ export function Cards() {
       ) : !me ? (
         <>
           <p className="lede">{t("cardsConnect")}</p>
-          <button type="button" className="btn btn-main" onClick={() => setWalletOpen(true)}>
-            {t("connect")}
-          </button>
+          <GuestStart onWallet={() => setWalletOpen(true)} />
         </>
       ) : isLoading || !feed || !ready ? (
         <p className="lede">{t("loading")}</p>

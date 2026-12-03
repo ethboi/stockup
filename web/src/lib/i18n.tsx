@@ -105,12 +105,13 @@ const en = {
 
   newTitle: "Post a clip",
   newIntro: "Pick a stock you hold, add a video and a caption, and get a link that buys it.",
-  newConnect: "Connect the wallet that holds your stock.",
+  newConnect: "Buy a stock first, then post a clip about it. You need $10 of it.",
   pickStock: "Stock",
   linePlaceholder: "Say why you hold it",
   lineLeft: "{n} left",
   lineOver: "{n} over",
   needHold: "Hold {usd} or more to post",
+  needMore: "Buy {usd} more {ticker} to post a clip about it.",
   alreadyOpen: "Your clip is already live",
   noneHeld: "You hold none of the listed stocks yet. Buy one from the feed, then come back.",
   postCall: "Post the clip",
@@ -136,7 +137,7 @@ const en = {
   yourClips: "Your clips",
   clipsBought: "{n} people bought through them",
   clipsBoughtOne: "1 person bought through them",
-  mineConnect: "Connect a wallet to see the stocks in it.",
+  mineConnect: "The stocks you buy show up here.",
   mineEmpty: "You hold no listed stocks yet.",
   sellAll: "Sell all",
   selling: "Selling…",
@@ -146,12 +147,13 @@ const en = {
   homeHow: "How it works",
   homeTitle1: "Watch the clip.",
   homeTitle2: "Buy the stock.",
+  homeRule: "When the creator sells, the buy button closes.",
   homeLede:
     "Short videos from people who hold the stock they talk about. One button on every clip buys $5 of it on Base.",
-  homeTest: "Test build on Base's test network. The stocks and dollars are pretend, so no real money moves.",
+  homeTest: "Runs on Base Sepolia, Base's test network: test stock tokens and test dollars at live prices.",
   homeNotUs: "Anyone can watch. Buying is not available in the US.",
   homeCreators: "Hold a stock? Post a clip.",
-  homeCreatorsBody: "You earn 1% of every buy made through it. $10 of the stock is enough to post.",
+  homeCreatorsBody: "You earn 1% of every buy made through it. $10 of the stock is enough to post. Don't want to film? An AI presenter can make the clip for you.",
   homeSmall:
     "Clips are their creators' own views, not investment advice. Stock tokens can lose value. Buying is not available in the US.",
   about: "About PopChing",
@@ -162,6 +164,9 @@ const en = {
 
   exampleClip: "Example clip, made with AI",
   guestWallet: "Try as a guest",
+  tryTestDollars: "Try with test dollars",
+  tryTestDollarsNote: "No wallet needed. A guest wallet in this browser gets test dollars on Base Sepolia.",
+  connectOwn: "Connect your own wallet",
   browserWallet: "Browser wallet",
   guestName: "Guest",
   guestNote: "Your guest wallet is kept in this browser. It holds test funds only.",
@@ -175,7 +180,7 @@ const en = {
   pitchBodyTest:
     "A creator's link only works while their own wallet holds the stock. If they sell, the link closes. This is the test build, so the stocks and dollars are pretend.",
   homeStatus: "Where it stands",
-  homeStatusBody: "Built in the open for Stocks Maxxing, Base's season for apps on tokenized stocks, which runs until 12 December 2026.",
+  homeStatusBody: "PopChing runs on Base Sepolia, Base's test network, with test stock tokens and test dollars at live prices. Built in the open for Stocks Maxxing, Base's season for apps on tokenized stocks, which runs until 12 December 2026.",
   homeSmallTest:
     "This is a test build: nothing here is real stock or real money. The clips are examples made with AI, and the people in them are not real.",
 
@@ -252,7 +257,7 @@ const en = {
   cardsTitle: "My cards",
   cardsLede: "Buy through a clip, then collect its card. Each trader’s clips make a set.",
   cardsEmpty: "No cards yet. Buy through a clip in the feed, then collect its card.",
-  cardsConnect: "Connect a wallet to see your cards.",
+  cardsConnect: "The cards you collect show up here.",
   cardsSetOf: "{have} of {total}",
   cardsSetDone: "Set complete",
   cardsMissing: "Buy through this clip to collect it",

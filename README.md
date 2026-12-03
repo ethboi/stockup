@@ -19,11 +19,17 @@ Open **https://app.popching.com** on a phone (or a desktop browser).
 
 1. Swipe through the clips. Each shows who posted it, how much of the stock
    they hold, when they posted, and how the stock has moved since.
-2. Press **Buy $5** on a clip and choose **Try as a guest**. The site makes a
-   wallet in your browser and gives it test ETH for gas and $100 of test
-   dollars. Hold the button to buy. 1% goes to the creator.
+2. Press **Buy $5** on a clip and choose **Try as a guest** (or press **Try
+   with test dollars** on My stocks, + or My cards). The site makes a wallet
+   in your browser and gives it test ETH for gas and $100 of test dollars.
+   Hold the button to buy. 1% goes to the creator.
 3. With $10 or more of a stock you can post a clip of your own from **+**.
-4. Sell it from **My stocks**, and your clip's link closes.
+   No video of your own? **Make it with AI**: pick an AI presenter, pick or
+   write a script (from the live price), and the clip is made in your
+   browser, labelled as made with AI.
+4. Sell it from **My stocks**, and your clip's link closes. The clip turns
+   grey and says Sold; you can see one already at
+   [app.popching.com/c/12](https://app.popching.com/c/12).
 5. **Top** ranks creators by how their picks have done since they posted.
 6. After a buy through a clip, **Collect** its card. **My cards** (from My
    stocks) keeps them by trader: each trader's clips are a set to complete.
@@ -44,7 +50,7 @@ the fee, and the buy failing once the creator sells.
 ## Built during Stocks Maxxing
 
 Every line in this repository was written during the competition (5 Nov to
-5 Dec 2026); the first commit is from 20 Nov. In order:
+12 Dec 2026); the first commit is from 20 Nov. In order:
 
 - **20 Nov:** the `StockUp` contract with its tests and a simulation against
   live Base state; the site; the short-video feed
@@ -59,6 +65,17 @@ Every line in this repository was written during the competition (5 Nov to
   tests and browser checks for the site, and CI on every push; then nine
   more example clips, a share card for every clip and creator link, and
   collectible cards (`PopChingCards`) with a My cards page
+- **24 Nov:** a security pass on both contracts (one USDC minimum buy, a
+  two-step owner for mainnet) and on the site (sell routes checked, upload
+  and faucet limits, security headers); the kit to deploy on Base mainnet,
+  run dry against live Base (the contract on Base Sepolia is still the
+  23 Nov version, so its records are kept)
+- **25 Nov:** the AI studio: make a clip with an AI presenter instead of
+  filming yourself, scripts written from the live price, the voice, chart,
+  captions and music rendered in the browser; a guide at popching.com/guide
+- **3 Dec:** finishing pass from two outside reviews: the rule up top on the
+  home page, "Try with test dollars" on every empty page, a $10 amount and an
+  exact "buy this much more to post" line
 
 `git log` has the full, dated history.
 

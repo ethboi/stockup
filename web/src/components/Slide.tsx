@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { APP_NAME } from "@/lib/brand";
 import { day, pct, usd, usdCompact } from "@/lib/format";
+import { stillOf } from "@/lib/cards";
 import { appLink } from "@/lib/hosts";
 import { priceAt, useCandles } from "@/lib/hooks";
 import { useLang } from "@/lib/i18n";
@@ -65,6 +66,8 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
   const { data: candles } = useCandles(stock.ticker, active || !!still);
 
   const video = call?.video ?? null;
+  // An example clip's first clear frame, shown until the video can play, so it never opens on a black box.
+  const poster = call ? stillOf(call) : undefined;
   const sold = !!call && !call.open;
   // An example clip is on no chain, so it has no date, no holding and no buyers to show.
   const stamped = !!call && call.postedAt > 0;
@@ -157,10 +160,11 @@ export function Slide({ stock, call, tape, active, canBuy, onBuy, still, preview
             loop
             muted
             playsInline
+            poster={poster}
             preload={active || still ? "auto" : "metadata"}
             onLoadedData={() => setReady(true)}
           />
-          <div className="media media-wait" data-gone={ready} />
+          <div className="media media-wait" data-gone={ready || !!poster} />
         </>
       ) : (
         <div className="media market" />

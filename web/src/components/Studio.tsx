@@ -10,6 +10,9 @@ import { checkScript, suggestScripts } from "@/lib/studio/scripts";
 import { speak } from "@/lib/studio/voice";
 import type { StockView } from "@/lib/types";
 
+/** "Create your own" (Claude paints a presenter) is off: the drawings were not good enough to show. */
+const CREATE_OWN = false;
+
 type Stage =
   | { kind: "edit" }
   | { kind: "voice"; loading: number | null }
@@ -146,7 +149,8 @@ export function Studio({ stock, onUse, onClose }: { stock: StockView; onUse: (fi
       setWritten((w) => ({ ...w, [key]: scripts }));
       setOwn(scripts[0]);
     } catch (err) {
-      setError((err as Error).message);
+      // The three ideas are written here in the browser, so they still work when Claude does not.
+      setError(`${(err as Error).message} The ideas above still work.`);
     } finally {
       setWriting(false);
     }
@@ -246,7 +250,7 @@ export function Studio({ stock, onUse, onClose }: { stock: StockView; onUse: (fi
             <fieldset className="field" disabled={busy}>
               <legend>Presenter</legend>
               <div className="presenters">
-                <button
+{CREATE_OWN && (<button
                   type="button"
                   className="presenter presenter-new"
                   aria-pressed={describing}
@@ -257,7 +261,7 @@ export function Studio({ stock, onUse, onClose }: { stock: StockView; onUse: (fi
                   </span>
                   <span className="presenter-name">Create your own</span>
                   <small>Pick a style and a character, Claude paints them</small>
-                </button>
+                </button>)}
                 {all.map((p) => (
                   <button
                     key={p.id}
